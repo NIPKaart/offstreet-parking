@@ -3,7 +3,7 @@ name: PR Labels
 
 # yamllint disable-line rule:truthy
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - labeled
@@ -15,6 +15,9 @@ jobs:
   validate:
     name: Verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: 🏷 Verify PR has a valid label
         uses: klaasnicolaas/action-pr-labels@v3.1.1
