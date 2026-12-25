@@ -257,16 +257,16 @@ wheels = [
 
 [[package]]
 name = "hamburg"
-version = "4.0.0"
+version = "5.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
-    { name = "pytz" },
+    { name = "tzdata" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/02/d3/80dd8ce38dc19e68b792f1d2900ba4930e6717a13a2026355adc5c1b93b0/hamburg-4.0.0.tar.gz", hash = "sha256:2705bb371c4ed77da614d8fa57c85a54950f4d81c0fa8cb9bb419958f8434181", size = 11120, upload-time = "2026-10-10T20:48:53.421Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/f1/d2c1913c57a72f9c0611001546be01fb64c89d057c680c0b0863774cf24a/hamburg-5.0.0.tar.gz", hash = "sha256:86de3d9861f14768a9c36dafcddc3ff784b0d13630bf8fd29ba510afb209711f", size = 11069, upload-time = "2026-12-25T00:31:43.517Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fc/b5/1dc45d47fb9d22ab8340028545fbd284831d06b083e5d45890c8665f66b4/hamburg-4.0.0-py3-none-any.whl", hash = "sha256:a1bb6d89ec45827ba8e3abc6a8a4fd8e1eeb5f6ff66195b22885548419b50335", size = 12144, upload-time = "2026-10-10T20:48:52.013Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/59/bef17ab2b60e9117e145357e49c77908bdefb28c08904348a23df355c71d/hamburg-5.0.0-py3-none-any.whl", hash = "sha256:79fdf858586984cb11ec26d06cae64fe0ce1a04033f0975ea6f9f82d8cb03e54", size = 12131, upload-time = "2026-12-25T00:31:41.86Z" },
 ]
 
 [[package]]
@@ -502,7 +502,7 @@ requires-dist = [{ name = "boto3", specifier = ">=1.40,<2" }]
 
 [package.metadata.requires-dev]
 cities = [
-    { name = "hamburg", specifier = "==4.0.0" },
+    { name = "hamburg", specifier = "==5.0.0" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
     { name = "odp-gent", specifier = "==1.0.0" },
 ]
@@ -689,15 +689,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pytz"
-version = "2024.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3a/31/3c70bf7603cc2dca0f19bdc53b4537a797747a58875b552c8c413d963a3f/pytz-2024.2.tar.gz", hash = "sha256:2aa355083c50a0f93fa581709deac0c9ad65cca8a9e9beac660adcbd493c798a", size = 319692, upload-time = "2024-09-11T02:24:47.91Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/c3/005fcca25ce078d2cc29fd559379817424e94885510568bc1bc53d7d5846/pytz-2024.2-py2.py3-none-any.whl", hash = "sha256:31c7c1817eb7fae7ca4b8c7ee50c72f93aa2dd863de768e1ef4245d426aa0725", size = 508002, upload-time = "2024-09-11T02:24:45.8Z" },
-]
-
-[[package]]
 name = "pyyaml"
 version = "6.0.4"
 source = { registry = "https://pypi.org/simple" }
@@ -803,6 +794,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c9/85/4a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec/tomlkit-0.15.3.tar.gz", hash = "sha256:b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81", size = 204435, upload-time = "2026-11-24T07:21:10.422Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl", hash = "sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1", size = 55467, upload-time = "2026-11-24T07:21:11.239Z" },
+]
+
+[[package]]
+name = "tzdata"
+version = "2026.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz", hash = "sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d", size = 201017, upload-time = "2026-10-28T09:57:09.137Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl", hash = "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec", size = 348210, upload-time = "2026-10-28T09:57:07.276Z" },
 ]
 
 [[package]]

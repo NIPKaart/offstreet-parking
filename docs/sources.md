@@ -1,6 +1,6 @@
 # Sources
 
-Source HTTP and parsing belong to the universal packages; the collector maps their records to the [delivery formats](formats.md). Source packages are pinned exactly in `pyproject.toml` and `uv.lock`: `odp-amsterdam==7.2.0`, `hamburg==4.0.0` and `odp-gent==1.0.0`. Update those pins deliberately and validate both streams before delivery.
+Source HTTP and parsing belong to the universal packages; the collector maps their records to the [delivery formats](formats.md). Source packages are pinned exactly in `pyproject.toml` and `uv.lock`: `odp-amsterdam==7.2.1`, `hamburg==5.0.0` and `odp-gent==1.0.0`. Update those pins deliberately and validate both streams before delivery.
 
 | City | Dataset / selection | Package retrieval |
 | --- | --- | --- |
