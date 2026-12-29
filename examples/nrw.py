@@ -12,12 +12,10 @@ from typing import TYPE_CHECKING
 
 from mobidrom import MOBIDROMDataError, ParkingFeed, ParkingPublication, ParkingSite
 
-from app.cities.germany.nrw import validate_ids
+from app.cities.germany.nrw import catalog_record, observation, validate_ids
 from app.records import (
     SourceError,
     timestamp,
-    validate_observation,
-    validate_record,
 )
 
 if TYPE_CHECKING:
@@ -64,30 +62,6 @@ def facility_type(city: str, row: ParkingSite) -> str | None:
     return None
 
 
-def observation(row: ParkingSite) -> dict:
-    """Keep the source clock, closure flag and general counts separate."""
-    total = row.number_of_spaces or None
-    free = row.available_spaces
-    opened = row.is_open_now
-    status = None
-    if opened is False:
-        status = "closed"
-    elif total is not None and free is not None:
-        status = "counting"
-    elif opened is True:
-        status = "open"
-    record = {
-        "external_id": row.id,
-        "observed_at": timestamp(row.last_update),
-        "source_state": "ok",
-        "status": status,
-        "capacity": total,
-        "available": free if total is not None else None,
-    }
-    validate_observation(record)
-    return record
-
-
 def read_snapshot(
     path: Path, feed: ParkingFeed, fetched: datetime
 ) -> ParkingPublication:
@@ -116,19 +90,7 @@ def map_sites(
         kind = facility_type(city, row)
         if kind is None:
             continue
-        if not row.name:
-            raise ValueError(row.id)
-        record = {
-            "external_id": row.id,
-            "name": row.name.strip(),
-            "source_name": row.name,
-            "facility_type": kind,
-            "geometry": {
-                "type": "Point",
-                "coordinates": [row.longitude, row.latitude],
-            },
-        }
-        validate_record(record)
+        record = catalog_record(row, kind)
         catalog.append(record)
         observations.append(observation(row))
     if not catalog:
