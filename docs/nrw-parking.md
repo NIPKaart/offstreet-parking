@@ -25,7 +25,27 @@ done
 uv run python -m unittest tests.test_nrw
 ```
 
-## What the sample showed
+## Verify the bundled sample offline
+
+The [saved responses and attribution](../tests/fixtures/nrw/) cover a separate two-poll sample per city on 2026-12-29 at 10:32–10:34 UTC. The original twelve responses per city were not included in #730. The table below can be reproduced independently of the earlier study.
+
+```bash
+for city in duesseldorf koeln; do
+  uv run python -m examples.nrw --summary "$city" tests/fixtures/nrw/"$city"/*.json
+done
+```
+
+| Metric | Düsseldorf | Köln |
+| --- | ---: | ---: |
+| Candidate rows without capacity / selected | 60 / 126 | 2 / 64 |
+| Median age of dated free counts with capacity | 312.313 s | 598.9095 s |
+| Older than 10 minutes | 0 / 58 | 29 / 62 |
+| Changed free counts / comparable pairs | 0 / 29 | 0 / 31 |
+| Clock regressions / comparable time pairs | 0 / 63 | 0 / 32 |
+
+Use the same command with your own saved files for one city. The summary reports minimum and maximum source rows and reported counts, distinct IDs per type and the intersection of selected IDs across polls. It pools individual ages before taking the median. Missing counts still allow clock comparisons. A missing site breaks the sequence. Duplicate retrieval times are rejected.
+
+## Original twelve-poll sample
 
 Twelve successful retrievals per city, Düsseldorf first, on 2026-12-29 from 09:25 to 09:58 UTC. These irregular spot checks describe the sample only. A poll can repeat an earlier measurement.
 

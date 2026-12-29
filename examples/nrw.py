@@ -1,11 +1,14 @@
 """Replay saved NRW Parking Light snapshots locally. See docs/nrw-parking.md."""
 
+from __future__ import annotations
+
 import argparse
 import json
 import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from statistics import median
+from typing import TYPE_CHECKING
 
 from app.records import (
     capacity,
@@ -13,6 +16,19 @@ from app.records import (
     validate_observation,
     validate_record,
     validate_text,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+
+ADDITIVE_METRICS = (
+    "selected",
+    "without_capacity",
+    "dated_free",
+    "older_than_10m",
+    "comparable",
+    "changed",
 )
 
 # Check both the feed and the local evidence before revisiting these IDs.
@@ -131,19 +147,20 @@ def compare(
     }, counts
 
 
-def main() -> None:
-    """Print a local JSON result per UTC-named file, in retrieval order."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("city", choices=tuple(ON_HOLD))
-    parser.add_argument("files", type=Path, nargs="+")
-    args = parser.parse_args()
+def replay(city: str, files: list[Path]) -> Iterator[dict]:
+    """Yield snapshots in UTC order, comparing only adjacent retrievals."""
+    seen = set()
     previous = {}
-    for path in sorted(args.files, key=lambda file: file.stem):
+    for path in sorted(files, key=lambda file: file.stem):
         fetched = datetime.strptime(path.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+        if fetched in seen:
+            message = f"Duplicate retrieval time: {fetched}"
+            raise ValueError(message)
+        seen.add(fetched)
         sites = json.loads(path.read_bytes())["parkingPublicationLight"]["parkingSite"]
-        catalog, observations = trial(args.city, sites)
+        catalog, observations = trial(city, sites)
         metrics, previous = compare(observations, fetched, previous)
-        result = {
+        yield {
             "fetched_at": timestamp(fetched),
             "source_rows": len(sites),
             "source_free": sum(i.get("availableSpaces") is not None for i in sites),
@@ -152,6 +169,67 @@ def main() -> None:
             "catalog": catalog,
             "observations": observations,
         }
+
+
+def summarize(results: Iterator[dict]) -> dict:
+    """Pool individual readings and compare source clocks even without counts."""
+    by_type = {"garage": set(), "park_and_ride": set()}
+    shared = None
+    sizes, reported, ages = [], [], []
+    previous = {}
+    totals = dict.fromkeys(ADDITIVE_METRICS, 0)
+    totals.update(time_pairs=0, clock_regressions=0)
+    for result in results:
+        sizes.append(result["source_rows"])
+        reported.append(result["source_free"])
+        for key in ADDITIVE_METRICS:
+            totals[key] += result[key]
+        for site in result["catalog"]:
+            by_type[site["facility_type"]].add(site["external_id"])
+        ids = {site["external_id"] for site in result["catalog"]}
+        shared = ids if shared is None else shared & ids
+        current = {
+            item["external_id"]: datetime.fromisoformat(item["observed_at"])
+            for item in result["observations"]
+            if item["observed_at"] is not None
+        }
+        common = current.keys() & previous.keys()
+        totals["time_pairs"] += len(common)
+        totals["clock_regressions"] += sum(
+            current[key] < previous[key] for key in common
+        )
+        fetched = datetime.fromisoformat(result["fetched_at"])
+        ages.extend(
+            fetched - current[item["external_id"]]
+            for item in result["observations"]
+            if item["available"] is not None and item["observed_at"] is not None
+        )
+        previous = current
+    return {
+        "polls": len(sizes),
+        "source_rows": [min(sizes), max(sizes)],
+        "source_free": [min(reported), max(reported)],
+        "distinct": {kind: len(ids) for kind, ids in by_type.items()},
+        "present_every_poll": len(shared or set()),
+        **totals,
+        "median_age_s": median(ages).total_seconds() if ages else None,
+    }
+
+
+def main() -> None:
+    """Print one JSON line per snapshot or a single summary for the series."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("city", choices=tuple(ON_HOLD))
+    parser.add_argument("files", type=Path, nargs="+")
+    parser.add_argument(
+        "--summary", action="store_true", help="Aggregate all snapshots for one city"
+    )
+    args = parser.parse_args()
+    results = replay(args.city, args.files)
+    if args.summary:
+        print(json.dumps(summarize(results), allow_nan=False))
+        return
+    for result in results:
         print(json.dumps(result, allow_nan=False))
 
 
