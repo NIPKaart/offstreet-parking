@@ -8,7 +8,7 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 | Hamburg | `de-hamburg-pr` / `pr-all` | `hamburg.park_and_ride_collection()`: count/ID-verified pagination. |
 | Gent | `be-gent-parking` / `live-facilities-all` | `odp_gent.parking_collection()`: count/ID-verified pagination of the unified live feed. |
 
-The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. Neither feed is registered for delivery.
+The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf pilot](duesseldorf.md) uses `mobidrom==0.1.0` for paired local exports. Neither feed is registered for delivery.
 
 ## Amsterdam
 

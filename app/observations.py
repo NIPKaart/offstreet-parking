@@ -14,6 +14,9 @@ from app.records import timestamp
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from app.datasets import Dataset
+    from app.records import Collection
+
 FORMAT = "nipkaart-offstreet-observations-2"
 
 
@@ -23,6 +26,13 @@ async def collect_observations(city: str) -> dict:
     fetched_at = datetime.now(UTC)
     async with asyncio.timeout(FETCH_TIMEOUT):
         result = await dataset.source().observe()
+    return observation_payload(dataset, result, fetched_at)
+
+
+def observation_payload(
+    dataset: Dataset, result: Collection, fetched_at: datetime
+) -> dict:
+    """Validate and wrap a single retrieval, including local snapshot replays."""
     if (
         not result.complete
         or result.pages_fetched < 1

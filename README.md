@@ -53,6 +53,8 @@ Source HTTP and parsing live in the universal packages; this collector selects a
 
 See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
 
+The [Düsseldorf pilot](docs/duesseldorf.md) exports 31 reviewed garages locally for core review.
+
 ## Contributing
 
 Would you like to contribute to the development of this project? Then read the prepared [contribution guidelines](CONTRIBUTING.md) and go ahead!
