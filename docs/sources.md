@@ -8,7 +8,7 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 | Hamburg | `de-hamburg-pr` / `pr-all` | `hamburg.park_and_ride_collection()`: count/ID-verified pagination. |
 | Gent | `be-gent-parking` / `live-facilities-all` | `odp_gent.parking_collection()`: count/ID-verified pagination of the unified live feed. |
 
-The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf pilot](duesseldorf.md) uses `mobidrom==0.1.0` for paired local exports. Neither feed is registered for delivery.
+The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md) pilots use `mobidrom==0.1.0` for paired local exports. No NRW feed is registered for delivery.
 
 ## Amsterdam
 
@@ -70,6 +70,7 @@ Checked 2026-12-29 using [mobidrom 0.1.0](https://github.com/NIPKaart/python-mob
 | Distribution and provider | Scope and route | Evidence from the sample (UTC) |
 | --- | --- | --- |
 | [Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf) · Stadt Düsseldorf · BY | Primary for reviewed Düsseldorf garages under [#734](https://github.com/NIPKaart/offstreet-parking/issues/734). Keep district totals, P+R and the [trial holds](nrw-parking.md#düsseldorf) outside that selection. | Published 15:00 on Dec 29. 73 rows, 39 site free counts. Earlier reads ranged from 50 to 73 rows. |
+| [Wuppertal](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-wuppertal) · Stadt Wuppertal · Zero | [Five public garages](wuppertal.md) for local review. Exclude all assignments and avoid parallel operator imports. | 29 Dec 23:41–23:45 UTC, 61 IDs matched the bundle, 26 had general counts. |
 | [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln) · Stadt Köln · Zero | Primary for reviewed Köln garages under [#735](https://github.com/NIPKaart/offstreet-parking/issues/735). Keep event lots and disputed closures out. | Published 14:59 on Dec 29. 41 rows with counts. Check the original site clock and closure evidence before using a reading. |
 | [APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa) · APCOA Deutschland GmbH · BY | NRW operator catalog candidates only, after screening for public access and municipal overlap. | Published 13:00 on Dec 29. 81 rows with update times, no general free counts. |
 | [Contipark](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-contipark) · Contipark · BY | Same review under [#738](https://github.com/NIPKaart/offstreet-parking/issues/738). No parallel import of a municipal facility. | Published 17:00 on Dec 28. 143 rows without site update times or general free counts. |

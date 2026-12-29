@@ -7,14 +7,20 @@ from datetime import UTC, datetime
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from mobidrom import MOBIDROMError, ParkingFeed
+from mobidrom import MOBIDROM, MOBIDROMError, ParkingFeed
 
-from app.records import SourceError, timestamp, validate_observation, validate_record
+from app.records import (
+    Collection,
+    SourceError,
+    timestamp,
+    validate_observation,
+    validate_record,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from mobidrom import MOBIDROM, ParkingPublication, ParkingSite
+    from mobidrom import ParkingPublication, ParkingSite
 
 
 def validate_ids(publication: ParkingPublication) -> None:
@@ -37,6 +43,7 @@ class ReviewedGarages:
     bounds: tuple[float, float, float, float]
     expected: Mapping[str, str]
     excluded: frozenset[str] = frozenset()
+    require_full_roster: bool = False
 
     def __post_init__(self) -> None:
         """Require a nonempty reference independent of the current response."""
@@ -72,6 +79,11 @@ class ReviewedGarages:
             msg = f"{context}: missing bundle publication time"
             raise SourceError(msg)
         validate_ids(publication)
+        if self.require_full_roster:
+            actual = {site.id for site in publication.sites}
+            if actual != self.expected.keys() | self.excluded:
+                msg = f"{context}: municipal roster changed"
+                raise SourceError(msg)
 
     def select(self, publication: ParkingPublication) -> tuple[ParkingSite, ...]:
         """Return all reviewed sites or reject the whole fetch before mapping."""
@@ -143,3 +155,40 @@ def observation(row: ParkingSite) -> dict:
     }
     validate_observation(record)
     return record
+
+
+class GarageSource:
+    """Validate the entire reviewed list before building either delivery."""
+
+    garages: ReviewedGarages
+
+    def __init__(self, snapshot: ParkingPublication | None = None) -> None:
+        """Optionally replay a saved response for local review."""
+        self.snapshot = snapshot
+
+    async def _sites(self) -> tuple[ParkingSite, ...]:
+        if self.snapshot is not None:
+            return self.garages.select(self.snapshot)
+        async with MOBIDROM() as client:
+            return await self.garages.fetch(client)
+
+    async def collect(self) -> Collection:
+        """Only the independently reviewed set has a known total."""
+        sites = await self._sites()
+        return Collection(
+            [catalog_record(site) for site in sites],
+            len(self.garages.expected),
+            1,
+            complete=True,
+        )
+
+    async def observe(self) -> Collection:
+        """Preserve each source clock, even when it regresses or is absent."""
+        sites = await self._sites()
+        return Collection(
+            [observation(site) for site in sites],
+            len(self.garages.expected),
+            1,
+            complete=True,
+            identity_records=[catalog_record(site) for site in sites],
+        )
