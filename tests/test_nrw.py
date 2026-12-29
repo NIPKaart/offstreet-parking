@@ -1,9 +1,14 @@
 """Offline checks for the NRW trial with synthetic source rows."""
 
+import json
 import unittest
 from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from examples import nrw
+
+FIXTURES = Path(__file__).parent / "fixtures" / "nrw"
 
 
 def site(identity: str, **values: object) -> dict:
@@ -128,3 +133,58 @@ class NRWTests(unittest.TestCase):
                 nrw.trial("koeln", [site("PH01"), bad])
         with self.assertRaises(ValueError):
             nrw.trial("koeln", [site("W_P001")])
+
+    def test_saved_snapshots(self) -> None:
+        """Replay both actual feeds including hidden sites and missing capacities."""
+        for city, garages, rides, missing, dated, stale, age in (
+            ("duesseldorf", 41, 22, 60, 58, 0, 312.313),
+            ("koeln", 32, 0, 2, 62, 29, 598.9095),
+        ):
+            with self.subTest(city=city):
+                paths = sorted((FIXTURES / city).glob("*.json"), reverse=True)
+                summary = nrw.summarize(nrw.replay(city, paths))
+                self.assertEqual(summary["polls"], 2)
+                self.assertEqual(
+                    summary["distinct"], {"garage": garages, "park_and_ride": rides}
+                )
+                self.assertEqual(summary["present_every_poll"], garages + rides)
+                self.assertEqual(summary["without_capacity"], missing)
+                self.assertEqual(summary["dated_free"], dated)
+                self.assertEqual(summary["older_than_10m"], stale)
+                self.assertEqual(summary["median_age_s"], age)
+                with self.assertRaisesRegex(ValueError, "Duplicate retrieval"):
+                    list(nrw.replay(city, paths * 2))
+
+    def test_summary_compares_adjacent_source_times_and_pools_ages(self) -> None:
+        """A missing count still has a clock. A missing site breaks both pairs."""
+
+        def reading(key: str, minute: int, free: int | None) -> dict:
+            return site(
+                key,
+                numberOfSpaces=10,
+                availableSpaces=free,
+                lastUpdate=f"2026-01-02T11:{minute}:00Z",
+            )
+
+        rows = [
+            [reading("PH01", 59, 0), reading("PH02", 58, 1)],
+            [reading("PH01", 57, None)],
+            [reading("PH01", 59, 2), reading("PH02", 58, None)],
+        ]
+        with TemporaryDirectory() as directory:
+            files = []
+            for index, sites in enumerate(rows):
+                path = Path(directory) / f"20260102T120{index}00Z.json"
+                path.write_text(
+                    json.dumps({"parkingPublicationLight": {"parkingSite": sites}}),
+                    encoding="utf-8",
+                )
+                files.append(path)
+            summary = nrw.summarize(nrw.replay("koeln", files[::-1]))
+        self.assertEqual(summary["source_rows"], [1, 2])
+        self.assertEqual(summary["source_free"], [0, 2])
+        self.assertEqual(summary["present_every_poll"], 1)
+        self.assertEqual(summary["time_pairs"], 2)
+        self.assertEqual(summary["clock_regressions"], 1)
+        self.assertEqual(summary["comparable"], 0)
+        self.assertEqual(summary["median_age_s"], 120)
