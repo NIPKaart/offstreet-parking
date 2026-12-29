@@ -8,6 +8,8 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 | Hamburg | `de-hamburg-pr` / `pr-all` | `hamburg.park_and_ride_collection()`: count/ID-verified pagination. |
 | Gent | `be-gent-parking` / `live-facilities-all` | `odp_gent.parking_collection()`: count/ID-verified pagination of the unified live feed. |
 
+The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. Neither feed is registered for delivery.
+
 ## Amsterdam
 
 The selection includes car garages and P+R, with general short-stay counts only. Long-stay counts are excluded. Capacity `0` can be a source placeholder for unknown capacity; see the [format rules](formats.md#rules).
