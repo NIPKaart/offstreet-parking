@@ -10,8 +10,10 @@ from pathlib import Path
 from statistics import median
 from typing import TYPE_CHECKING
 
+from mobidrom import MOBIDROMDataError, ParkingFeed, ParkingPublication, ParkingSite
+
 from app.records import (
-    capacity,
+    SourceError,
     timestamp,
     validate_observation,
     validate_record,
@@ -21,6 +23,11 @@ from app.records import (
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+
+FEEDS = {
+    "duesseldorf": ParkingFeed.PARKING_DUESSELDORF,
+    "koeln": ParkingFeed.PARKING_KOELN,
+}
 
 ADDITIVE_METRICS = (
     "selected",
@@ -38,10 +45,10 @@ ON_HOLD = {
 }
 
 
-def facility_type(city: str, row: dict) -> str | None:
+def facility_type(city: str, row: ParkingSite) -> str | None:
     """Select candidates using the evidence and review holds in the trial notes."""
-    identity = row["id"]
-    if row["type"] != "carPark" or identity in ON_HOLD[city]:
+    identity = row.id
+    if row.type != "carPark" or identity in ON_HOLD[city]:
         return None
     if city == "koeln":
         if identity in {"D_P001", "D_P002", "D_P004", "D_P006"} or re.fullmatch(
@@ -49,21 +56,19 @@ def facility_type(city: str, row: dict) -> str | None:
         ):
             return "garage"
         return None
-    if "P+R" in row["name"] or "Park and Ride" in (row.get("description") or ""):
+    name = row.name or ""
+    if "P+R" in name or "Park and Ride" in (row.description or ""):
         return "park_and_ride"
-    if row["name"].startswith("PH ") or identity == "103[Heerdt]":
+    if name.startswith("PH ") or identity == "103[Heerdt]":
         return "garage"
     return None
 
 
-def observation(row: dict) -> dict:
+def observation(row: ParkingSite) -> dict:
     """Keep the source clock, closure flag and general counts separate."""
-    updated = row.get("lastUpdate")
-    total = capacity(row.get("numberOfSpaces")) or None
-    free = capacity(row.get("availableSpaces"))
-    opened = row.get("isOpenNow")
-    if opened is not None and not isinstance(opened, bool):
-        raise TypeError(opened)
+    total = row.number_of_spaces or None
+    free = row.available_spaces
+    opened = row.is_open_now
     status = None
     if opened is False:
         status = "closed"
@@ -72,10 +77,8 @@ def observation(row: dict) -> dict:
     elif opened is True:
         status = "open"
     record = {
-        "external_id": row["id"],
-        "observed_at": timestamp(
-            datetime.fromisoformat(updated) if updated is not None else None
-        ),
+        "external_id": row.id,
+        "observed_at": timestamp(row.last_update),
         "source_state": "ok",
         "status": status,
         "capacity": total,
@@ -85,30 +88,48 @@ def observation(row: dict) -> dict:
     return record
 
 
-def trial(city: str, sites: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Map one snapshot into paired record lists without asserting completeness."""
-    seen = set()
-    for row in sites:
-        identity = row["id"]
-        validate_text(identity)
-        if identity in seen or identity != identity.strip() or len(identity) > 255:
-            raise ValueError(identity)
-        seen.add(identity)
+def read_snapshot(
+    path: Path, feed: ParkingFeed, fetched: datetime
+) -> ParkingPublication:
+    """Parse saved bytes with the same model as the published async client."""
+    try:
+        return ParkingPublication.from_dict(
+            json.loads(path.read_bytes()), resource_url=feed.value, fetched_at=fetched
+        )
+    except (ValueError, MOBIDROMDataError) as error:
+        message = f"{feed} at {timestamp(fetched)}: {error}"
+        raise SourceError(message) from error
 
+
+def validate_ids(publication: ParkingPublication) -> None:
+    """Check all rows before selection or indexing by source ID."""
+    if duplicates := publication.duplicate_ids:
+        message = f"Duplicate IDs in {publication.resource_url}: {sorted(duplicates)}"
+        raise SourceError(message)
+    for row in publication.sites:
+        validate_text(row.id)
+        if row.id != row.id.strip() or len(row.id) > 255:
+            raise ValueError(row.id)
+
+
+def trial(city: str, publication: ParkingPublication) -> tuple[list[dict], list[dict]]:
+    """Reject ambiguous IDs before filtering. The result is only a local sample."""
+    validate_ids(publication)
     catalog, observations = [], []
-    for row in sorted(sites, key=lambda site: site["id"]):
+    for row in sorted(publication.sites, key=lambda site: site.id):
         kind = facility_type(city, row)
         if kind is None:
             continue
-        point = row["locationAndDimension"]["coordinatesForDisplay"]
+        if not row.name:
+            raise ValueError(row.id)
         record = {
-            "external_id": row["id"],
-            "name": row["name"].strip(),
-            "source_name": row["name"],
+            "external_id": row.id,
+            "name": row.name.strip(),
+            "source_name": row.name,
             "facility_type": kind,
             "geometry": {
                 "type": "Point",
-                "coordinates": [point["longitude"], point["latitude"]],
+                "coordinates": [row.longitude, row.latitude],
             },
         }
         validate_record(record)
@@ -157,13 +178,19 @@ def replay(city: str, files: list[Path]) -> Iterator[dict]:
             message = f"Duplicate retrieval time: {fetched}"
             raise ValueError(message)
         seen.add(fetched)
-        sites = json.loads(path.read_bytes())["parkingPublicationLight"]["parkingSite"]
-        catalog, observations = trial(city, sites)
+        publication = read_snapshot(path, FEEDS[city], fetched)
+        catalog, observations = trial(city, publication)
         metrics, previous = compare(observations, fetched, previous)
         yield {
             "fetched_at": timestamp(fetched),
-            "source_rows": len(sites),
-            "source_free": sum(i.get("availableSpaces") is not None for i in sites),
+            "publication_time": publication.raw["parkingPublicationLight"].get(
+                "publicationTime"
+            ),
+            "complete": publication.complete,
+            "source_rows": publication.received_count,
+            "source_free": sum(
+                i.available_spaces is not None for i in publication.sites
+            ),
             "selected": len(catalog),
             **metrics,
             "catalog": catalog,

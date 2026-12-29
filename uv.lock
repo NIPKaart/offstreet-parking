@@ -336,6 +336,19 @@ wheels = [
 ]
 
 [[package]]
+name = "mobidrom"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d2/0d/1b99ada7b5081efa0660e73408dadfa07e587127e3e0adb5411f616db082/mobidrom-0.1.0.tar.gz", hash = "sha256:f5801e240c9a504fc8338cf07916af59a5a3647a8cccf0ac53ddc4bb99b564b9", size = 11223, upload-time = "2026-12-29T14:19:30.03Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bd/1a/e5d9f3856001c2fee71aa8cb2a4531892b744398f12a4bcaad0866e8f71f/mobidrom-0.1.0-py3-none-any.whl", hash = "sha256:44c588288d7f823a4c4ee161795fabdf6130981a731c33cf7c40a8928d32f084", size = 12339, upload-time = "2026-12-29T14:19:29.076Z" },
+]
+
+[[package]]
 name = "multidict"
 version = "7.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -486,6 +499,7 @@ dependencies = [
 [package.dev-dependencies]
 cities = [
     { name = "hamburg" },
+    { name = "mobidrom" },
     { name = "odp-amsterdam" },
     { name = "odp-gent" },
 ]
@@ -503,6 +517,7 @@ requires-dist = [{ name = "boto3", specifier = ">=1.40,<2" }]
 [package.metadata.requires-dev]
 cities = [
     { name = "hamburg", specifier = "==5.0.0" },
+    { name = "mobidrom", specifier = "==0.1.0" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
     { name = "odp-gent", specifier = "==1.0.0" },
 ]
