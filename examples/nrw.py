@@ -12,12 +12,12 @@ from typing import TYPE_CHECKING
 
 from mobidrom import MOBIDROMDataError, ParkingFeed, ParkingPublication, ParkingSite
 
+from app.cities.germany.nrw import validate_ids
 from app.records import (
     SourceError,
     timestamp,
     validate_observation,
     validate_record,
-    validate_text,
 )
 
 if TYPE_CHECKING:
@@ -101,22 +101,18 @@ def read_snapshot(
         raise SourceError(message) from error
 
 
-def validate_ids(publication: ParkingPublication) -> None:
-    """Check all rows before selection or indexing by source ID."""
-    if duplicates := publication.duplicate_ids:
-        message = f"Duplicate IDs in {publication.resource_url}: {sorted(duplicates)}"
-        raise SourceError(message)
-    for row in publication.sites:
-        validate_text(row.id)
-        if row.id != row.id.strip() or len(row.id) > 255:
-            raise ValueError(row.id)
-
-
 def trial(city: str, publication: ParkingPublication) -> tuple[list[dict], list[dict]]:
     """Reject ambiguous IDs before filtering. The result is only a local sample."""
     validate_ids(publication)
+    return map_sites(city, publication.sites)
+
+
+def map_sites(
+    city: str, sites: tuple[ParkingSite, ...]
+) -> tuple[list[dict], list[dict]]:
+    """Apply the local mapping rules after source validation."""
     catalog, observations = [], []
-    for row in sorted(publication.sites, key=lambda site: site.id):
+    for row in sorted(sites, key=lambda site: site.id):
         kind = facility_type(city, row)
         if kind is None:
             continue

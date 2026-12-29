@@ -1,0 +1,103 @@
+"""Check an independently reviewed garage selection before mapping either stream."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from types import MappingProxyType
+from typing import TYPE_CHECKING
+
+from mobidrom import MOBIDROMError, ParkingFeed
+
+from app.records import SourceError, timestamp
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from mobidrom import MOBIDROM, ParkingPublication, ParkingSite
+
+
+def validate_ids(publication: ParkingPublication) -> None:
+    """Reject ambiguous source identities before indexing or filtering."""
+    context = f"{publication.resource_url} at {timestamp(publication.fetched_at)}"
+    if duplicates := publication.duplicate_ids:
+        msg = f"{context}: duplicate IDs {sorted(duplicates)}"
+        raise SourceError(msg)
+    for row in publication.sites:
+        if row.id != row.id.strip() or len(row.id) > 255:
+            msg = f"{context}: invalid ID {row.id!r}"
+            raise SourceError(msg)
+
+
+@dataclass(frozen=True)
+class ReviewedGarages:
+    """One distribution and reviewed bounds in west/south/east/north order."""
+
+    feed: ParkingFeed
+    bounds: tuple[float, float, float, float]
+    expected: Mapping[str, str]
+    excluded: frozenset[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        """Require a nonempty reference independent of the current response."""
+        west, south, east, north = self.bounds
+        if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+            msg = "Invalid reviewed area"
+            raise ValueError(msg)
+        if not self.expected or self.excluded.intersection(self.expected):
+            msg = "Missing or conflicting reviewed IDs"
+            raise ValueError(msg)
+
+        object.__setattr__(self, "expected", MappingProxyType(dict(self.expected)))
+
+    async def fetch(self, client: MOBIDROM) -> tuple[ParkingSite, ...]:
+        """Read only the chosen resource and keep request context on failure."""
+        started = datetime.now(UTC)
+        try:
+            publication = await client.parking_collection(self.feed)
+        except MOBIDROMError as error:
+            msg = f"{self.feed} at {timestamp(started)}: {error}"
+            raise SourceError(msg) from error
+        return self.select(publication)
+
+    def _check_source(self, publication: ParkingPublication) -> None:
+        context = f"{publication.resource_url} at {timestamp(publication.fetched_at)}"
+        if publication.resource_url != self.feed:
+            msg = f"{context}: expected source {self.feed}"
+            raise SourceError(msg)
+        if (
+            self.feed == ParkingFeed.PARKING_NRW
+            and publication.publication_time is None
+        ):
+            msg = f"{context}: missing bundle publication time"
+            raise SourceError(msg)
+        validate_ids(publication)
+
+    def select(self, publication: ParkingPublication) -> tuple[ParkingSite, ...]:
+        """Return all reviewed sites or reject the whole fetch before mapping."""
+        self._check_source(publication)
+        west, south, east, north = self.bounds
+        selected = {}
+        problems = []
+        for site in publication.sites:
+            inside = west <= site.longitude <= east and south <= site.latitude <= north
+            if site.id not in self.expected:
+                if inside and site.id not in self.excluded:
+                    problems.append(f"new candidate {site.id!r}")
+                continue
+            if not inside:
+                problems.append(f"outside area {site.id!r}")
+            if site.name != self.expected[site.id]:
+                problems.append(f"renamed {site.id!r} to {site.name!r}")
+            if site.type != "carPark":
+                problems.append(f"changed type {site.id!r} to {site.type!r}")
+            selected[site.id] = site
+        if missing := self.expected.keys() - selected.keys():
+            problems.append(f"missing IDs {sorted(missing)}")
+        if problems:
+            context = (
+                f"{publication.resource_url} at {timestamp(publication.fetched_at)}"
+            )
+            msg = f"{context}: {', '.join(problems)}"
+            raise SourceError(msg)
+        return tuple(selected[key] for key in sorted(selected))
