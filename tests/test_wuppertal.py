@@ -1,0 +1,92 @@
+"""Protect the reviewed garage selection and its general counts."""
+
+import asyncio
+import json
+import unittest
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from app.cities.germany.wuppertal import GARAGES, Municipality
+from app.datasets import DATASETS
+from app.records import SourceError
+from examples.nrw import read_snapshot
+from examples.wuppertal import DATASET, export_pair
+
+FILE = Path(__file__).parent / "fixtures/nrw/wuppertal/20261229T234144Z.json"
+
+
+class WuppertalTests(unittest.TestCase):
+    """Replay the full municipal feed without contacting R2."""
+
+    def setUp(self) -> None:
+        """Read the recorded publication using the package parser."""
+        fetched = datetime.fromisoformat(FILE.stem).replace(tzinfo=UTC)
+        self.snapshot = read_snapshot(FILE, GARAGES.feed, fetched)
+
+    def test_pair(self) -> None:
+        """Keep closed garages closed even with a positive general count."""
+        self.assertNotIn(DATASET.code, {d.code for d in DATASETS.values()})
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.assertEqual(asyncio.run(export_pair(directory, FILE)), 5)
+            catalog = json.loads((directory / "catalog.json").read_bytes())
+            live = json.loads((directory / "observations.json").read_bytes())
+        self.assertEqual(catalog["format"], "nipkaart-offstreet-catalog-3")
+        self.assertEqual(live["format"], "nipkaart-offstreet-observations-3")
+        self.assertEqual(catalog["records"], live["identity_records"])
+        self.assertEqual(catalog["source"]["area"]["municipality"]["code"], "05124000")
+        self.assertEqual(catalog["source"]["licence"], "DL-DE-ZERO-2.0")
+        rows = {r["external_id"]: r for r in live["records"]}
+        self.assertEqual(set(rows), GARAGES.expected.keys())
+        city = rows["18[City Arkaden]"]
+        self.assertEqual(city["status"], "closed")
+        self.assertEqual(city["available"], 650)
+        self.assertEqual(city["observed_at"], "2026-12-29T23:39:50.773000Z")
+        self.assertNotIn("assignedFor", json.dumps([catalog, live]))
+
+    def test_repeat(self) -> None:
+        """A new general reading must leave the catalog and closure intact."""
+        path = FILE.with_name("20261229T234541Z.json")
+        fetched = datetime.fromisoformat(path.stem).replace(tzinfo=UTC)
+        latest = read_snapshot(path, GARAGES.feed, fetched)
+        first = asyncio.run(Municipality(self.snapshot).observe())
+        second = asyncio.run(Municipality(latest).observe())
+        self.assertEqual(first.identity_records, second.identity_records)
+        for batch, count in ((first, 233), (second, 234)):
+            row = next(
+                r for r in batch.records if r["external_id"] == "35[Hofaue City]"
+            )
+            self.assertEqual(row["available"], count)
+            self.assertEqual(row["status"], "closed")
+
+    def test_assignment_independence(self) -> None:
+        """No subgroup may supply a count, capacity or catalog attribute."""
+        source = Municipality(self.snapshot)
+        sites = tuple(replace(s, assigned_for=None) for s in self.snapshot.sites)
+        stripped = Municipality(replace(self.snapshot, sites=sites))
+        self.assertEqual(asyncio.run(source.collect()), asyncio.run(stripped.collect()))
+        self.assertEqual(asyncio.run(source.observe()), asyncio.run(stripped.observe()))
+        sites = tuple(
+            replace(s, available_spaces=None, is_open_now=True)
+            for s in self.snapshot.sites
+        )
+        missing = Municipality(replace(self.snapshot, sites=sites))
+        for row in asyncio.run(missing.observe()).records:
+            self.assertIsNone(row["available"])
+            self.assertEqual(row["status"], "open")
+
+    def test_changed_roster(self) -> None:
+        """Block both streams on partial, duplicate or unreviewed publications."""
+        sites = self.snapshot.sites
+        for changed in (
+            sites[1:],
+            tuple(s for s in sites if s.id != "18[City Arkaden]"),
+            (*sites, sites[0]),
+            (*sites, replace(sites[0], id="62[New]")),
+        ):
+            source = Municipality(replace(self.snapshot, sites=changed))
+            for method in (source.collect, source.observe):
+                with self.assertRaises(SourceError):
+                    asyncio.run(method())

@@ -1,16 +1,8 @@
 """Reviewed public garages in Düsseldorf. See docs/duesseldorf.md."""
 
-from __future__ import annotations
+from mobidrom import ParkingFeed
 
-from typing import TYPE_CHECKING
-
-from mobidrom import MOBIDROM, ParkingFeed
-
-from app.cities.germany.nrw import ReviewedGarages, catalog_record, observation
-from app.records import Collection
-
-if TYPE_CHECKING:
-    from mobidrom import ParkingPublication, ParkingSite
+from app.cities.germany.nrw import GarageSource, ReviewedGarages
 
 GARAGES = ReviewedGarages(
     feed=ParkingFeed.PARKING_DUESSELDORF,
@@ -76,36 +68,7 @@ GARAGES = ReviewedGarages(
 )
 
 
-class Municipality:
-    """Validate the entire reviewed list before building either delivery."""
+class Municipality(GarageSource):
+    """Use only Düsseldorf's reviewed municipal garages."""
 
-    def __init__(self, snapshot: ParkingPublication | None = None) -> None:
-        """Optionally replay a saved response for local review."""
-        self.snapshot = snapshot
-
-    async def _sites(self) -> tuple[ParkingSite, ...]:
-        if self.snapshot is not None:
-            return GARAGES.select(self.snapshot)
-        async with MOBIDROM() as client:
-            return await GARAGES.fetch(client)
-
-    async def collect(self) -> Collection:
-        """Only the independently reviewed set has a known total."""
-        sites = await self._sites()
-        return Collection(
-            [catalog_record(site) for site in sites],
-            len(GARAGES.expected),
-            1,
-            complete=True,
-        )
-
-    async def observe(self) -> Collection:
-        """Preserve each source clock, even when it regresses or is absent."""
-        sites = await self._sites()
-        return Collection(
-            [observation(site) for site in sites],
-            len(GARAGES.expected),
-            1,
-            complete=True,
-            identity_records=[catalog_record(site) for site in sites],
-        )
+    garages = GARAGES

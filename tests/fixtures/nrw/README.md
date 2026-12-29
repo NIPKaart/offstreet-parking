@@ -8,3 +8,5 @@ Two saved JSON responses each for Düsseldorf and Köln from MOBIDROM on 2026-12
 The separate Bottrop fixture is the full [Stadt Bottrop parking publication](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-bottrop) ([JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parking-bottrop.json), [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0)), retrieved on 2026-12-29 at 14:48:44 UTC with only a trailing newline added. It exercises conflicting IDs before selection.
 
 See the [trial notes](../../../docs/nrw-parking.md) for the selection and offline replay commands.
+
+[Wuppertal](../../../docs/wuppertal.md) includes two full [Stadt Wuppertal responses](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-wuppertal) from the [municipal feed](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-wuppertal.json), [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0). Filenames use the same UTC convention. Only a trailing newline was added.
