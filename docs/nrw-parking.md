@@ -2,6 +2,14 @@
 
 For [#704](https://github.com/NIPKaart/offstreet-parking/issues/704), **keep both feeds local**. Düsseldorf offers a useful garage subset but very little measured P+R coverage. Köln can return a free count for every site even when every count is stale. Neither response supplies an independent total to establish a complete catalog.
 
+## Published client check ([#732](https://github.com/NIPKaart/offstreet-parking/issues/732))
+
+The offline replay uses [mobidrom 0.1.0](https://github.com/NIPKaart/python-mobidrom/releases/tag/v0.1.0) from the locked `cities` group. Run `uv sync --locked` and `uv run python -m unittest tests.test_nrw`. The client parses the saved publication. The trial applies the local selection and general occupancy rules.
+
+On 2026-12-29 all four [saved responses](../tests/fixtures/nrw/README.md) produced the same catalog, observations and metrics as [#731](https://github.com/NIPKaart/offstreet-parking/pull/731). Each Düsseldorf snapshot selected 63 of 73 rows and each Köln snapshot selected 32 of 41. Two snapshot fields are new. `publication_time` keeps the exact source string, separate from the filename's retrieval time and each site's update time. `complete` remains null, even when counts agree. For example, replacing one ID can leave the row count unchanged while reducing the intersection across snapshots.
+
+Negative availability is unknown and zero stays zero. An empty publication fails before selection. The Bottrop conflict fixture exercises 33 rows with 18 distinct IDs. The client preserves all rows and the trial rejects all 14 repeated IDs before filtering. The fixture is for validation only. No fallback, delivery or removal follows a failed or partial read.
+
 ## Reproduce with saved responses
 
 Run this block from the repository root in Bash. Repeat the loop a few minutes apart, keeping the same scratch directory. The filename records UTC retrieval completion to the second.
@@ -81,7 +89,7 @@ Age is retrieval time minus the site's `lastUpdate`. It measures the age of the 
 
 Both lists share the same sorted source IDs. Only the observations carry general counts. Preserve zero free with known capacity, suppress free counts without a positive capacity, and let an explicit closure take precedence over counts. No count describes accessible bays. `source_state=ok` means the saved source record decoded successfully. Missing measurement times remain unknown. [Core](https://github.com/NIPKaart/core/blob/main/docs/adr/0007-offstreet-live-data-is-facility-wide-and-freshness-aware.md) owns freshness and replacement of older readings. The age metric never rewrites a source timestamp or claims live availability.
 
-The figures above are filtered and aggregated from MOBIDROM's Parking Light responses. A production proposal would still need a universal source client, evidence of complete selections, stable identity across renames and source review in core.
+The figures above are filtered and aggregated from MOBIDROM's Parking Light responses. A production proposal would still need independent evidence of complete selections under [#733](https://github.com/NIPKaart/offstreet-parking/issues/733), stable identity across renames and source review in core.
 
 - Stadt Düsseldorf, [Parkplätze Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf), [Datenlizenz Deutschland – Namensnennung – Version 2.0](https://www.govdata.de/dl-de/by-2-0).
 - Stadt Köln, [Parkplätze Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln), [Datenlizenz Deutschland – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0).

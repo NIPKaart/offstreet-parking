@@ -1,11 +1,22 @@
-"""Offline checks for the NRW trial with synthetic source rows."""
+"""Offline checks for the NRW trial with saved and synthetic responses."""
 
 import json
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import AsyncMock, MagicMock
 
+from mobidrom import (
+    MOBIDROM,
+    MOBIDROMConnectionError,
+    MOBIDROMDataError,
+    ParkingFeed,
+    ParkingPublication,
+    ParkingSite,
+)
+
+from app.records import SourceError
 from examples import nrw
 
 FIXTURES = Path(__file__).parent / "fixtures" / "nrw"
@@ -24,6 +35,15 @@ def site(identity: str, **values: object) -> dict:
     }
 
 
+def publication(rows: list[dict]) -> ParkingPublication:
+    """Pass synthetic rows through the release parser too."""
+    return ParkingPublication.from_dict(
+        {"parkingPublicationLight": {"parkingSite": rows}},
+        resource_url="fixture",
+        fetched_at=datetime(2026, 1, 2, tzinfo=UTC),
+    )
+
+
 class NRWTests(unittest.TestCase):
     """Exercise candidate selection and general observations together."""
 
@@ -39,7 +59,7 @@ class NRWTests(unittest.TestCase):
             site("47[PH 47 - Rheinterrasse]"),
             site("2[Other]", name="Other"),
         ]
-        catalog, observations = nrw.trial("duesseldorf", sites)
+        catalog, observations = nrw.trial("duesseldorf", publication(sites))
         for records in (catalog, observations):
             self.assertEqual(
                 [row["external_id"] for row in records], ["10[Garage]", "1[Example S ]"]
@@ -64,7 +84,7 @@ class NRWTests(unittest.TestCase):
     def test_koeln_holds_conflicts_and_event_parking(self) -> None:
         """Generic carPark alone does not establish a publicly usable garage."""
         sites = [site(key) for key in ("W_P001", "PH03", "D_P003", "D_P002", "PH02")]
-        catalog, observations = nrw.trial("koeln", sites)
+        catalog, observations = nrw.trial("koeln", publication(sites))
         for records in (catalog, observations):
             self.assertEqual(
                 [row["external_id"] for row in records], ["D_P002", "PH02"]
@@ -75,7 +95,11 @@ class NRWTests(unittest.TestCase):
         now = datetime(2026, 1, 2, 12, tzinfo=UTC)
         rows = [
             nrw.observation(
-                site(key, numberOfSpaces=10, availableSpaces=free, lastUpdate=updated)
+                ParkingSite.from_dict(
+                    site(
+                        key, numberOfSpaces=10, availableSpaces=free, lastUpdate=updated
+                    )
+                )
             )
             for key, free, updated in (
                 ("a", 0, "2026-01-02T11:50:00Z"),
@@ -104,7 +128,7 @@ class NRWTests(unittest.TestCase):
             numberOfSpaces=12,
         )
         self.assertEqual(
-            nrw.observation(row),
+            nrw.observation(ParkingSite.from_dict(row)),
             {
                 "external_id": "PH02",
                 "observed_at": "2026-01-01T00:00:00Z",
@@ -114,7 +138,9 @@ class NRWTests(unittest.TestCase):
                 "available": 6,
             },
         )
-        unknown = nrw.observation(site("PH01", availableSpaces=0, isOpenNow=True))
+        unknown = nrw.observation(
+            ParkingSite.from_dict(site("PH01", availableSpaces=0, isOpenNow=True))
+        )
         self.assertIsNone(unknown["available"])
         self.assertEqual(unknown["status"], "open")
 
@@ -125,14 +151,16 @@ class NRWTests(unittest.TestCase):
             site("PH01 "),
             site("PH01", type="offStreetParkingGround"),
             site("PH02", lastUpdate="2026-01-01T02:00:00"),
-            site("PH02", availableSpaces=-1),
             site("PH02", numberOfSpaces=True),
             site("PH02", isOpenNow="false"),
         ):
-            with self.subTest(row=bad), self.assertRaises((ValueError, TypeError)):
-                nrw.trial("koeln", [site("PH01"), bad])
+            with (
+                self.subTest(row=bad),
+                self.assertRaises((ValueError, MOBIDROMDataError, SourceError)),
+            ):
+                nrw.trial("koeln", publication([site("PH01"), bad]))
         with self.assertRaises(ValueError):
-            nrw.trial("koeln", [site("W_P001")])
+            nrw.trial("koeln", publication([site("W_P001")]))
 
     def test_saved_snapshots(self) -> None:
         """Replay both actual feeds including hidden sites and missing capacities."""
@@ -188,3 +216,102 @@ class NRWTests(unittest.TestCase):
         self.assertEqual(summary["clock_regressions"], 1)
         self.assertEqual(summary["comparable"], 0)
         self.assertEqual(summary["median_age_s"], 120)
+
+    def test_bottrop_conflicts_before_selection(self) -> None:
+        """All rows remain inspectable even when mapping by ID would lose sites."""
+        path = FIXTURES / "bottrop" / "20261229T144844Z.json"
+        result = nrw.read_snapshot(
+            path,
+            ParkingFeed.PARKING_BOTTROP,
+            datetime(2026, 12, 29, 14, 48, 44, tzinfo=UTC),
+        )
+        self.assertEqual(result.received_count, 33)
+        self.assertEqual(len({s.id for s in result.sites}), 18)
+        self.assertEqual(len(result.duplicate_ids), 14)
+        key = "parking-citycenter-bottrop-11"
+        self.assertCountEqual(
+            [s.number_of_spaces for s in result.sites if s.id == key], [45, 71, 71]
+        )
+        with self.assertRaisesRegex(SourceError, key):
+            nrw.validate_ids(result)
+
+    def test_empty_response_has_context(self) -> None:
+        """A missing or empty list cannot yield a snapshot or a regional fallback."""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "20261229T130207Z.json"
+            for payload in ({}, {"parkingSite": []}):
+                path.write_text(
+                    json.dumps(
+                        {"modelBaseVersion": "3", "parkingPublicationLight": payload}
+                    ),
+                    encoding="utf-8",
+                )
+                with self.assertRaises(SourceError) as error:
+                    nrw.read_snapshot(
+                        path,
+                        ParkingFeed.PR_BONN,
+                        datetime(2026, 12, 29, 13, 2, 7, tzinfo=UTC),
+                    )
+                self.assertIsInstance(error.exception.__cause__, MOBIDROMDataError)
+                self.assertIn("pr-bonn.json", str(error.exception))
+                self.assertIn("2026-12-29T13:02:07Z", str(error.exception))
+
+    def test_replacement_at_equal_count_is_not_completeness_evidence(self) -> None:
+        """Report a local sample even when the expected set cannot be established."""
+        published = "2026-01-02T11:59:30.123456789Z"
+        with TemporaryDirectory() as directory:
+            paths = []
+            for index, key in enumerate(("PH02", "PH04")):
+                path = Path(directory) / f"20260102T120{index}00Z.json"
+                rows = [
+                    site("PH01", numberOfSpaces=10, availableSpaces=0),
+                    site(key, numberOfSpaces=10, availableSpaces=-1),
+                ]
+                path.write_text(
+                    json.dumps(
+                        {
+                            "parkingPublicationLight": {
+                                "publicationTime": published,
+                                "parkingSite": rows,
+                            }
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                paths.append(path)
+            results = list(nrw.replay("koeln", paths))
+        for result in results:
+            self.assertIsNone(result["complete"])
+            self.assertEqual(result["publication_time"], published)
+            self.assertEqual(result["source_free"], 1)
+            self.assertEqual(
+                [x["available"] for x in result["observations"]], [0, None]
+            )
+            self.assertIsNone(result["observations"][0]["observed_at"])
+        summary = nrw.summarize(iter(results))
+        self.assertEqual(summary["source_rows"], [2, 2])
+        self.assertEqual(summary["present_every_poll"], 1)
+
+
+class ClientTests(unittest.IsolatedAsyncioTestCase):
+    """Exercise the installed client with offline HTTP responses."""
+
+    async def test_no_fallback(self) -> None:
+        """Neither an empty HTTP 200 nor a partial HTTP response yields records."""
+        session = MagicMock()
+        response = session.get.return_value.__aenter__.return_value
+        response.raise_for_status = MagicMock()
+        response.read = AsyncMock(
+            return_value=b'{"modelBaseVersion":"3","parkingPublicationLight":{}}'
+        )
+        async with MOBIDROM(session=session) as client:
+            response.status = 200
+            with self.assertRaises(MOBIDROMDataError):
+                await client.parking_collection(ParkingFeed.PR_BONN)
+            response.status = 206
+            with self.assertRaises(MOBIDROMConnectionError):
+                await client.parking_collection(ParkingFeed.PR_BONN)
+        self.assertEqual(
+            [str(call.args[0]) for call in session.get.call_args_list],
+            [ParkingFeed.PR_BONN.value] * 2,
+        )

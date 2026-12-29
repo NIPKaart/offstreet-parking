@@ -1,8 +1,10 @@
 # NRW Parking Light test data
 
-Two saved JSON responses per city from MOBIDROM on 2026-12-29. Filenames give UTC retrieval completion, rounded down to seconds. Only a trailing newline was added. These data retain the source terms below.
+Two saved JSON responses each for Düsseldorf and Köln from MOBIDROM on 2026-12-29. Filenames give UTC retrieval completion, rounded down to seconds. Only a trailing newline was added. These data retain the source terms below.
 
 - Landeshauptstadt Düsseldorf, [Parkplätze Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf), [JSON feed](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-duesseldorf.json), [Datenlizenz Deutschland – Namensnennung – Version 2.0](https://www.govdata.de/dl-de/by-2-0).
 - Stadt Köln, [Parkplätze Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln), [JSON feed](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-koeln.json), [Datenlizenz Deutschland – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0).
+
+The separate Bottrop fixture is the full [Stadt Bottrop parking publication](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-bottrop) ([JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parking-bottrop.json), [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0)), retrieved on 2026-12-29 at 14:48:44 UTC with only a trailing newline added. It exercises conflicting IDs before selection.
 
 See the [trial notes](../../../docs/nrw-parking.md) for the selection and offline replay commands.
