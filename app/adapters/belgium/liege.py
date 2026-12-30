@@ -2,7 +2,7 @@
 
 from liege import Garage, ODPLiege, ODPLiegeError
 
-from app.adapters.belgium.selection import check_names
+from app.adapters.belgium.selection import check_names, garage_catalog, garage_record
 from app.records import Collection, SourceError
 
 # The city has reassigned gids. Review by source name and preserve the current gid.
@@ -53,9 +53,9 @@ class Municipality:
 
         rows = [row for row in rows if is_candidate(row)]
         check_names("Liège", [row.name for row in rows], GARAGES, EXCLUDED)
-        records = [catalog_record(row) for row in rows if row.name in GARAGES]
-        records.sort(key=lambda record: record["external_id"])
-        return Collection(records, len(records), 1, complete=True)
+        return garage_catalog(
+            [garage_record(row, row.name) for row in rows if row.name in GARAGES]
+        )
 
 
 def is_candidate(row: Garage) -> bool:
@@ -67,18 +67,3 @@ def is_candidate(row: Garage) -> bool:
         msg = f"Review restricted access for Liège garage {row.garage_id}"
         raise SourceError(msg)
     return False
-
-
-def catalog_record(row: Garage) -> dict:
-    """Keep the municipal ID and original name."""
-    return {
-        "external_id": str(row.garage_id),
-        "name": row.name,
-        "source_name": row.name,
-        "facility_type": "garage",
-        # Match core's precision across portal reprojections and ID changes.
-        "geometry": {
-            "type": "Point",
-            "coordinates": [round(row.longitude, 7), round(row.latitude, 7)],
-        },
-    }

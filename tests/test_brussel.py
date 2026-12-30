@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 from brussel import ODPBrussel, ODPBrusselError
 
-from app.adapters.belgium.brussel import Municipality, catalog_record
+from app.adapters.belgium.brussel import Municipality
+from app.adapters.belgium.selection import garage_record
 from app.records import SourceError
 from tests.samples import brussel_garage
 
@@ -44,8 +45,9 @@ class BrusselTests(IsolatedAsyncioTestCase):
             latitude=50.84929700393285,
         )
         self.assertEqual(
-            catalog_record(previous),
-            catalog_record(current) | {"external_id": "previous-id"},
+            garage_record(previous, "Ecuyer", "Schildknaap"),
+            garage_record(current, "Ecuyer", "Schildknaap")
+            | {"external_id": "previous-id"},
         )
 
     async def test_new_candidate(self) -> None:
@@ -59,4 +61,4 @@ class BrusselTests(IsolatedAsyncioTestCase):
         ):
             result = await Municipality().collect()
         self.assertIn("Added ['New']", logs.output[0])
-        self.assertEqual(result.records, [catalog_record(rows[0])])
+        self.assertEqual([r["source_name"] for r in result.records], ["Ecuyer"])

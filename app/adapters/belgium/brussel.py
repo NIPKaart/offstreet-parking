@@ -1,8 +1,8 @@
 """Reviewed public garages in the City of Brussels."""
 
-from brussel import Garage, ODPBrussel, ODPBrusselError
+from brussel import ODPBrussel, ODPBrusselError
 
-from app.adapters.belgium.selection import check_names
+from app.adapters.belgium.selection import check_names, garage_catalog, garage_record
 from app.records import Collection, SourceError
 
 # Portal record IDs change on refresh. Select by the reviewed French source
@@ -56,21 +56,10 @@ class Municipality:
             raise SourceError(msg) from error
 
         check_names("Brussels", [row.name["fr"] for row in rows], GARAGES, EXCLUDED)
-        records = [catalog_record(row) for row in rows if row.name["fr"] in GARAGES]
-        records.sort(key=lambda record: record["external_id"])
-        return Collection(records, len(records), 1, complete=True)
-
-
-def catalog_record(row: Garage) -> dict:
-    """Keep the original French name alongside the Dutch display name."""
-    return {
-        "external_id": row.garage_id,
-        "name": row.name["nl"] or row.name["fr"],
-        "source_name": row.name["fr"],
-        "facility_type": "garage",
-        # Match core's precision across portal reprojections and ID changes.
-        "geometry": {
-            "type": "Point",
-            "coordinates": [round(row.longitude, 7), round(row.latitude, 7)],
-        },
-    }
+        return garage_catalog(
+            [
+                garage_record(row, row.name["fr"], row.name["nl"])
+                for row in rows
+                if row.name["fr"] in GARAGES
+            ]
+        )

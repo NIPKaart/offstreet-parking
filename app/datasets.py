@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from inspect import iscoroutinefunction
+from typing import TYPE_CHECKING
 
 from app.adapters import CatalogSource, ObservationSource
 from app.adapters.belgium import brussel, gent, liege
@@ -19,6 +20,9 @@ from app.adapters.germany import (
     wuppertal,
 )
 from app.adapters.netherlands import amsterdam
+
+if TYPE_CHECKING:
+    from app.providers.mobidrom import MobidromCatalog
 
 
 @dataclass(frozen=True)
@@ -37,7 +41,7 @@ class SourceDescription:
     municipality_code: str
     municipality_name: str
     bounds: tuple[float, float, float, float]
-    expected_interval_hours: int
+    expected_interval_hours: int = 24
 
     def as_dict(self) -> dict[str, object]:
         """Return the `source` block sent in every catalog delivery."""
@@ -111,6 +115,59 @@ def register(*datasets: Dataset) -> dict[str, Dataset]:
     return registry
 
 
+_NRW_LICENCES = {
+    "DL-DE-ZERO-2.0": (
+        "Datenlizenz Deutschland - Zero - Version 2.0",
+        "https://www.govdata.de/dl-de/zero-2-0",
+    ),
+    "DL-DE-BY-2.0": (
+        "Datenlizenz Deutschland - Namensnennung - Version 2.0",
+        "https://www.govdata.de/dl-de/by-2-0",
+    ),
+    "CC-BY-4.0": ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"),
+}
+
+
+def nrw_dataset(  # noqa: PLR0913 - keep attribution and area fields explicit
+    code: str,
+    source: type[MobidromCatalog],
+    *,
+    name: str,
+    publisher: str,
+    licence: str,
+    municipality: str,
+    ags: str,
+    selection: str = "reviewed-garages",
+    attribution_url: str | None = None,
+) -> Dataset:
+    """Use the adapter's own MOBIDROM feed and reviewed area."""
+    licence_name, terms_url = _NRW_LICENCES[licence]
+    reference = f"{attribution_url}, " if attribution_url else ""
+    return Dataset(
+        code=code,
+        selection=selection,
+        source=source,
+        description=SourceDescription(
+            name=name,
+            publisher=publisher,
+            source_url=source.selection.feed.value,
+            licence=licence,
+            terms_url=terms_url,
+            attribution=(
+                f"{publisher}, {name} (MOBIDROM), "
+                f"{reference}{licence_name} ({terms_url}), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code=ags,
+            municipality_name=municipality,
+            bounds=source.selection.bounds,
+        ),
+    )
+
+
 DATASETS = register(
     Dataset(
         code="be-brussel-garages",
@@ -135,7 +192,6 @@ DATASETS = register(
             municipality_code="21004",
             municipality_name="Brussel",
             bounds=(4.34, 50.83, 4.38, 50.89),
-            expected_interval_hours=24,
         ),
     ),
     Dataset(
@@ -161,7 +217,6 @@ DATASETS = register(
             municipality_code="62063",
             municipality_name="Liège",
             bounds=(5.55, 50.62, 5.59, 50.66),
-            expected_interval_hours=24,
         ),
     ),
     Dataset(
@@ -186,7 +241,6 @@ DATASETS = register(
             municipality_code="44021",
             municipality_name="Gent",
             bounds=(3.65, 50.98, 3.80, 51.12),
-            expected_interval_hours=24,
         ),
     ),
     Dataset(
@@ -214,7 +268,6 @@ DATASETS = register(
             municipality_code="02000000",
             municipality_name="Hamburg",
             bounds=(9.7, 53.35, 10.35, 53.8),
-            expected_interval_hours=24,
         ),
     ),
     Dataset(
@@ -238,211 +291,80 @@ DATASETS = register(
             municipality_code="GM0363",
             municipality_name="Amsterdam",
             bounds=(4.65, 52.2, 5.15, 52.5),
-            expected_interval_hours=24,
         ),
     ),
-    Dataset(
-        code="de-koeln-garages",
-        selection="reviewed-garages",
-        source=koeln.Municipality,
-        description=SourceDescription(
-            name="Parkplätze Köln",
-            publisher="Stadt Köln",
-            source_url=koeln.SELECTION.feed.value,
-            licence="DL-DE-ZERO-2.0",
-            terms_url="https://www.govdata.de/dl-de/zero-2-0",
-            attribution=(
-                "Stadt Köln, Parkplätze Köln (MOBIDROM), "
-                "Datenlizenz Deutschland - Zero - Version 2.0 "
-                "(https://www.govdata.de/dl-de/zero-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05315000",
-            municipality_name="Köln",
-            bounds=koeln.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-koeln-garages",
+        koeln.Municipality,
+        name="Parkplätze Köln",
+        publisher="Stadt Köln",
+        licence="DL-DE-ZERO-2.0",
+        municipality="Köln",
+        ags="05315000",
     ),
-    Dataset(
-        code="de-koeln-contipark",
-        selection="reviewed-garages",
-        source=contipark_koeln.Contipark,
-        description=SourceDescription(
-            name="Parkplätze Contipark",
-            publisher=(
-                "Contipark Parkgaragen GmbH und Contipark International Parking GmbH"
-            ),
-            source_url=contipark_koeln.SELECTION.feed.value,
-            licence="DL-DE-BY-2.0",
-            terms_url="https://www.govdata.de/dl-de/by-2-0",
-            attribution=(
-                "Contipark Parkgaragen GmbH und Contipark International Parking GmbH, "
-                "Parkplätze Contipark (MOBIDROM), "
-                "Datenlizenz Deutschland - Namensnennung - Version 2.0 "
-                "(https://www.govdata.de/dl-de/by-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05315000",
-            municipality_name="Köln",
-            bounds=contipark_koeln.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-koeln-contipark",
+        contipark_koeln.Contipark,
+        name="Parkplätze Contipark",
+        publisher="Contipark Parkgaragen GmbH und Contipark International Parking GmbH",
+        licence="DL-DE-BY-2.0",
+        municipality="Köln",
+        ags="05315000",
     ),
-    Dataset(
-        code="de-dortmund-garages",
-        selection="reviewed-garages",
-        source=dortmund.Municipality,
-        description=SourceDescription(
-            name="Parkplätze Dortmund",
-            publisher="Stadt Dortmund",
-            source_url=dortmund.SELECTION.feed.value,
-            licence="DL-DE-ZERO-2.0",
-            terms_url="https://www.govdata.de/dl-de/zero-2-0",
-            attribution=(
-                "Stadt Dortmund, Parkplätze Dortmund (MOBIDROM), "
-                "Datenlizenz Deutschland - Zero - Version 2.0 "
-                "(https://www.govdata.de/dl-de/zero-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05913000",
-            municipality_name="Dortmund",
-            bounds=dortmund.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-dortmund-garages",
+        dortmund.Municipality,
+        name="Parkplätze Dortmund",
+        publisher="Stadt Dortmund",
+        licence="DL-DE-ZERO-2.0",
+        municipality="Dortmund",
+        ags="05913000",
     ),
-    Dataset(
-        code="de-duesseldorf-garages",
-        selection="reviewed-garages",
-        source=duesseldorf.Municipality,
-        description=SourceDescription(
-            name="Parkplätze Düsseldorf",
-            publisher="Landeshauptstadt Düsseldorf",
-            source_url=duesseldorf.SELECTION.feed.value,
-            licence="DL-DE-BY-2.0",
-            terms_url="https://www.govdata.de/dl-de/by-2-0",
-            attribution=(
-                "Landeshauptstadt Düsseldorf, Parkplätze Düsseldorf (MOBIDROM), "
-                "Datenlizenz Deutschland - Namensnennung - Version 2.0 "
-                "(https://www.govdata.de/dl-de/by-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05111000",
-            municipality_name="Düsseldorf",
-            bounds=duesseldorf.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-duesseldorf-garages",
+        duesseldorf.Municipality,
+        name="Parkplätze Düsseldorf",
+        publisher="Landeshauptstadt Düsseldorf",
+        licence="DL-DE-BY-2.0",
+        municipality="Düsseldorf",
+        ags="05111000",
     ),
-    Dataset(
-        code="de-wuppertal-garages",
-        selection="reviewed-garages",
-        source=wuppertal.Municipality,
-        description=SourceDescription(
-            name="Parkplätze Wuppertal",
-            publisher="Stadt Wuppertal",
-            source_url=wuppertal.SELECTION.feed.value,
-            licence="DL-DE-ZERO-2.0",
-            terms_url="https://www.govdata.de/dl-de/zero-2-0",
-            attribution=(
-                "Stadt Wuppertal, Parkplätze Wuppertal (MOBIDROM), "
-                "Datenlizenz Deutschland - Zero - Version 2.0 "
-                "(https://www.govdata.de/dl-de/zero-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05124000",
-            municipality_name="Wuppertal",
-            bounds=wuppertal.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-wuppertal-garages",
+        wuppertal.Municipality,
+        name="Parkplätze Wuppertal",
+        publisher="Stadt Wuppertal",
+        licence="DL-DE-ZERO-2.0",
+        municipality="Wuppertal",
+        ags="05124000",
     ),
-    Dataset(
-        code="de-dortmund-pr",
+    nrw_dataset(
+        "de-dortmund-pr",
+        dortmund_pr.ParkAndRide,
+        name="Park+Ride Dortmund",
+        publisher="Stadt Dortmund",
+        licence="DL-DE-ZERO-2.0",
+        municipality="Dortmund",
+        ags="05913000",
         selection="pr-all",
-        source=dortmund_pr.ParkAndRide,
-        description=SourceDescription(
-            name="Park+Ride Dortmund",
-            publisher="Stadt Dortmund",
-            source_url=dortmund_pr.SELECTION.feed.value,
-            licence="DL-DE-ZERO-2.0",
-            terms_url="https://www.govdata.de/dl-de/zero-2-0",
-            attribution=(
-                "Stadt Dortmund, Park+Ride Dortmund (MOBIDROM), "
-                "Datenlizenz Deutschland - Zero - Version 2.0 "
-                "(https://www.govdata.de/dl-de/zero-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05913000",
-            municipality_name="Dortmund",
-            bounds=dortmund_pr.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
     ),
-    Dataset(
-        code="de-bielefeld-garages",
-        selection="reviewed-garages",
-        source=bielefeld.Municipality,
-        description=SourceDescription(
-            name="Parkplätze Bielefeld",
-            publisher="Stadt Bielefeld",
-            source_url=bielefeld.SELECTION.feed.value,
-            licence="CC-BY-4.0",
-            terms_url="https://creativecommons.org/licenses/by/4.0/",
-            attribution=(
-                "Stadt Bielefeld, Parkplätze Bielefeld (MOBIDROM), "
-                "https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/"
-                "parkplaetze-bielefeld, "
-                "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05711000",
-            municipality_name="Bielefeld",
-            bounds=bielefeld.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-bielefeld-garages",
+        bielefeld.Municipality,
+        name="Parkplätze Bielefeld",
+        publisher="Stadt Bielefeld",
+        licence="CC-BY-4.0",
+        municipality="Bielefeld",
+        ags="05711000",
+        attribution_url="https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bielefeld",
     ),
-    Dataset(
-        code="de-herne-garages",
-        selection="reviewed-garages",
-        source=herne.Municipality,
-        description=SourceDescription(
-            name="Parkplätze Herne",
-            publisher="Stadt Herne",
-            source_url=herne.SELECTION.feed.value,
-            licence="DL-DE-ZERO-2.0",
-            terms_url="https://www.govdata.de/dl-de/zero-2-0",
-            attribution=(
-                "Stadt Herne, Parkplätze Herne (MOBIDROM), "
-                "Datenlizenz Deutschland - Zero - Version 2.0 "
-                "(https://www.govdata.de/dl-de/zero-2-0), "
-                "durch NIPKaart ausgewählt und normalisiert."
-            ),
-            country="DE",
-            subdivision="DE-NW",
-            municipality_scheme="de-ags",
-            municipality_code="05916000",
-            municipality_name="Herne",
-            bounds=herne.SELECTION.bounds,
-            expected_interval_hours=24,
-        ),
+    nrw_dataset(
+        "de-herne-garages",
+        herne.Municipality,
+        name="Parkplätze Herne",
+        publisher="Stadt Herne",
+        licence="DL-DE-ZERO-2.0",
+        municipality="Herne",
+        ags="05916000",
     ),
 )
