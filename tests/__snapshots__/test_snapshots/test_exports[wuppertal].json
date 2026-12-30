@@ -1,0 +1,215 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-wuppertal-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "18[City Arkaden]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.149317741394043,
+            51.256996154785156
+          ],
+          "type": "Point"
+        },
+        "name": "City Arkaden",
+        "source_name": "City Arkaden"
+      },
+      {
+        "external_id": "27[Johannisberg]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.145181655883789,
+            51.25398635864258
+          ],
+          "type": "Point"
+        },
+        "name": "Johannisberg",
+        "source_name": "Johannisberg"
+      },
+      {
+        "external_id": "34[St. Josef]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.142617702484131,
+            51.259029388427734
+          ],
+          "type": "Point"
+        },
+        "name": "St. Josef",
+        "source_name": "St. Josef"
+      },
+      {
+        "external_id": "35[Hofaue City]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.151179313659668,
+            51.256996154785156
+          ],
+          "type": "Point"
+        },
+        "name": "Hofaue City",
+        "source_name": "Hofaue City"
+      },
+      {
+        "external_id": "4[PH Alter Markt]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.196012496948242,
+            51.270076751708984
+          ],
+          "type": "Point"
+        },
+        "name": "PH Alter Markt",
+        "source_name": "PH Alter Markt"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05124000",
+          "name": "Wuppertal",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Wuppertal, Parkplätze Wuppertal (MOBIDROM), Datenlizenz Deutschland - Zero - Version 2.0 (https://www.govdata.de/dl-de/zero-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        7.13,
+        51.25,
+        7.21,
+        51.28
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-ZERO-2.0",
+      "name": "Parkplätze Wuppertal",
+      "publisher": "Stadt Wuppertal",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-wuppertal.json",
+      "terms_url": "https://www.govdata.de/dl-de/zero-2-0"
+    },
+    "source_count": 5
+  },
+  "observations": {
+    "dataset": "de-wuppertal-garages",
+    "format": "nipkaart-offstreet-observations-3",
+    "identity_records": [
+      {
+        "external_id": "18[City Arkaden]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.149317741394043,
+            51.256996154785156
+          ],
+          "type": "Point"
+        },
+        "name": "City Arkaden",
+        "source_name": "City Arkaden"
+      },
+      {
+        "external_id": "27[Johannisberg]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.145181655883789,
+            51.25398635864258
+          ],
+          "type": "Point"
+        },
+        "name": "Johannisberg",
+        "source_name": "Johannisberg"
+      },
+      {
+        "external_id": "34[St. Josef]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.142617702484131,
+            51.259029388427734
+          ],
+          "type": "Point"
+        },
+        "name": "St. Josef",
+        "source_name": "St. Josef"
+      },
+      {
+        "external_id": "35[Hofaue City]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.151179313659668,
+            51.256996154785156
+          ],
+          "type": "Point"
+        },
+        "name": "Hofaue City",
+        "source_name": "Hofaue City"
+      },
+      {
+        "external_id": "4[PH Alter Markt]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.196012496948242,
+            51.270076751708984
+          ],
+          "type": "Point"
+        },
+        "name": "PH Alter Markt",
+        "source_name": "PH Alter Markt"
+      }
+    ],
+    "records": [
+      {
+        "available": 650,
+        "capacity": 650,
+        "external_id": "18[City Arkaden]",
+        "observed_at": "2026-12-29T23:39:50.773000Z",
+        "source_state": "ok",
+        "status": "closed"
+      },
+      {
+        "available": 155,
+        "capacity": 338,
+        "external_id": "27[Johannisberg]",
+        "observed_at": "2026-12-29T23:39:40.297000Z",
+        "source_state": "ok",
+        "status": "closed"
+      },
+      {
+        "available": 139,
+        "capacity": 180,
+        "external_id": "34[St. Josef]",
+        "observed_at": "2026-12-29T23:39:39.797000Z",
+        "source_state": "ok",
+        "status": "closed"
+      },
+      {
+        "available": 233,
+        "capacity": 343,
+        "external_id": "35[Hofaue City]",
+        "observed_at": "2026-12-29T23:39:48.798000Z",
+        "source_state": "ok",
+        "status": "closed"
+      },
+      {
+        "available": 200,
+        "capacity": 200,
+        "external_id": "4[PH Alter Markt]",
+        "observed_at": "2026-12-29T23:39:59.423000Z",
+        "source_state": "ok",
+        "status": "closed"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source_count": 5
+  }
+}

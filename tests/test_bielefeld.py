@@ -47,7 +47,6 @@ class BielefeldTests(unittest.TestCase):
         self.assertEqual(source["licence"], "CC-BY-4.0")
         self.assertTrue(source["source_url"].endswith("/parkplaetze-bielefeld.json"))
         rows = {r["external_id"]: r for r in catalog["records"]}
-        self.assertEqual(set(rows), SELECTION.expected.keys())
         self.assertEqual(
             rows["parking-parking-spaces-bielefeld-8529865201903"]["geometry"][
                 "coordinates"
@@ -85,23 +84,27 @@ class BielefeldTests(unittest.TestCase):
                 replace(self.snapshot, resource_url=ParkingFeed.PARKING_NRW.value)
             )
 
-    def test_invalid_fetch(self) -> None:
-        """Keep the last catalog on partial, replaced or moved identities."""
-        sites = self.snapshot.sites
-        self.assertEqual(len(sites), 17)
+    def test_changed_metadata_reaches_core(self) -> None:
+        """Pass current names and in-area display points through to catalog review."""
         first = SELECTION.select(self.snapshot)[0]
-        responses = [
-            tuple(s for s in sites if s.id != first.id),
-            (*sites, sites[0]),
-            (*sites, first),
-        ]
+        changed = replace(first, name="Renamed", longitude=first.longitude + 0.001)
+        source = DATASET.source(replace(self.snapshot, sites=(changed,)))
+        result = asyncio.run(source.collect())
+        self.assertEqual(result.total_count, 1)
+        record = result.records[0]
+        self.assertEqual(record["external_id"], first.id)
+        self.assertEqual(record["name"], "Renamed")
+        self.assertEqual(record["geometry"]["coordinates"][0], changed.longitude)
+
+    def test_invalid_fetch(self) -> None:
+        """Keep the last catalog on invalid data or an empty selection."""
+        sites = self.snapshot.sites
+        first = SELECTION.select(self.snapshot)[0]
+        responses = [(), (*sites, first)]
         mutations = (
-            replace(first, id="parking-bielefeld-new"),
-            replace(first, name="Other"),
+            replace(first, name=" "),
             replace(first, type="carPark"),
-            replace(first, longitude=first.longitude + 0.001),
-            replace(first, location_descriptor="Other"),
-            replace(first, specific_access_information=("Other",)),
+            replace(first, longitude=first.latitude),
         )
         responses.extend(
             tuple(updated if s == first else s for s in sites) for updated in mutations

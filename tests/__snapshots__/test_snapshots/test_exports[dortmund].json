@@ -1,0 +1,204 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-dortmund-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "parking-dortmund-101052",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.46717,
+            51.510227
+          ],
+          "type": "Point"
+        },
+        "name": "Friedensplatz",
+        "source_name": "Friedensplatz"
+      },
+      {
+        "external_id": "parking-dortmund-101054",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.463947300000025,
+            51.511364
+          ],
+          "type": "Point"
+        },
+        "name": "Rathaus / Stadtgarten",
+        "source_name": "Rathaus / Stadtgarten"
+      },
+      {
+        "external_id": "parking-dortmund-101057",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.4643874,
+            51.51304
+          ],
+          "type": "Point"
+        },
+        "name": "Hansaplatz / Karstadt",
+        "source_name": "Hansaplatz / Karstadt"
+      },
+      {
+        "external_id": "parking-dortmund-101063",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.460323,
+            51.51269
+          ],
+          "type": "Point"
+        },
+        "name": "Thier - Galerie",
+        "source_name": "Thier - Galerie"
+      },
+      {
+        "external_id": "parking-dortmund-101065",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.464931,
+            51.515503
+          ],
+          "type": "Point"
+        },
+        "name": "Bissenkamp",
+        "source_name": "Bissenkamp"
+      },
+      {
+        "external_id": "parking-dortmund-101067",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.467940299999969,
+            51.517082
+          ],
+          "type": "Point"
+        },
+        "name": "Konzerthaus / Burgwall",
+        "source_name": "Konzerthaus / Burgwall"
+      },
+      {
+        "external_id": "parking-dortmund-101070",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.46234,
+            51.51601
+          ],
+          "type": "Point"
+        },
+        "name": "Freistuhl / Bibliothek",
+        "source_name": "Freistuhl / Bibliothek"
+      },
+      {
+        "external_id": "parking-dortmund-101073",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.458649,
+            51.515232
+          ],
+          "type": "Point"
+        },
+        "name": "Doc",
+        "source_name": "Doc"
+      },
+      {
+        "external_id": "parking-dortmund-101075",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.456634,
+            51.515114
+          ],
+          "type": "Point"
+        },
+        "name": "Westentor",
+        "source_name": "Westentor"
+      },
+      {
+        "external_id": "parking-dortmund-101090",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.462009,
+            51.52121
+          ],
+          "type": "Point"
+        },
+        "name": "Dietrich - Keuning - Haus",
+        "source_name": "Dietrich - Keuning - Haus"
+      },
+      {
+        "external_id": "parking-dortmund-101092",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.457335,
+            51.51672
+          ],
+          "type": "Point"
+        },
+        "name": "Hauptbahnhof",
+        "source_name": "Hauptbahnhof"
+      },
+      {
+        "external_id": "parking-dortmund-103824",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.46911,
+            51.516224
+          ],
+          "type": "Point"
+        },
+        "name": "Kuckelke",
+        "source_name": "Kuckelke"
+      },
+      {
+        "external_id": "parking-dortmund-107380",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.461676599999951,
+            51.511166
+          ],
+          "type": "Point"
+        },
+        "name": "Theater",
+        "source_name": "Theater"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05913000",
+          "name": "Dortmund",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Dortmund, Parkplätze Dortmund (MOBIDROM), Datenlizenz Deutschland - Zero - Version 2.0 (https://www.govdata.de/dl-de/zero-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        7.45,
+        51.5,
+        7.48,
+        51.53
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-ZERO-2.0",
+      "name": "Parkplätze Dortmund",
+      "publisher": "Stadt Dortmund",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkpltaeze-dortmund.json",
+      "terms_url": "https://www.govdata.de/dl-de/zero-2-0"
+    },
+    "source_count": 13
+  }
+}

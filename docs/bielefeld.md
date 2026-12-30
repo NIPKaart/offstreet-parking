@@ -45,6 +45,6 @@ Compare [GOLDBECK](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplae
 
 ## Delivery boundary
 
-Local v3 catalog only, de-bielefeld-garages / reviewed-garages. Require the exact municipal feed, unique source IDs and all 16 reviewed names, types, addresses, access descriptions and points. Ignore unrelated IDs after identity validation. A change to a reviewed identity blocks replacement of the previous catalog. Completeness refers only to the selection.
+Local v3 catalog only, de-bielefeld-garages / reviewed-garages. The [adapter](../app/adapters/germany/bielefeld.py) selects the reviewed IDs from the municipal feed and passes through current names and in-bounds points. The addresses above document the original review. They are not current routing guidance.
 
 Both delivery streams are disabled. The municipal counts have no site times. Do not copy regional timestamps, infer accessible availability, or combine this selection with P+R or municipal disabled bays.

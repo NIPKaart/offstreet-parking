@@ -1,0 +1,79 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-hamburg-pr",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "12675697",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            10.16169,
+            53.64967
+          ],
+          "type": "Point"
+        },
+        "name": "Volksdorf",
+        "source_name": "Volksdorf"
+      }
+    ],
+    "selection": "pr-all",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "02000000",
+          "name": "Hamburg",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-HH"
+      },
+      "attribution": "Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende (BVM); Park + Ride Anlagen Hamburg; Datenlizenz Deutschland - Namensnennung - Version 2.0; durch NIPKaart normalisiert.",
+      "bounds": [
+        9.7,
+        53.35,
+        10.35,
+        53.8
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-BY-2.0",
+      "name": "Hamburg Park + Ride Anlagen",
+      "publisher": "Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende",
+      "source_url": "https://api.hamburg.de/datasets/v1/p_und_r/collections/p_und_r/items",
+      "terms_url": "https://suche.transparenz.hamburg.de/dataset/park-ride-anlagen-hamburg32"
+    },
+    "source_count": 1
+  },
+  "observations": {
+    "dataset": "de-hamburg-pr",
+    "format": "nipkaart-offstreet-observations-3",
+    "identity_records": [
+      {
+        "external_id": "12675697",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            10.16169,
+            53.64967
+          ],
+          "type": "Point"
+        },
+        "name": "Volksdorf",
+        "source_name": "Volksdorf"
+      }
+    ],
+    "records": [
+      {
+        "available": 0,
+        "capacity": 357,
+        "external_id": "12675697",
+        "observed_at": "2026-10-10T20:00:00Z",
+        "source_state": "ok",
+        "status": "counting"
+      }
+    ],
+    "selection": "pr-all",
+    "source_count": 1
+  }
+}

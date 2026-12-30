@@ -37,9 +37,11 @@ Use Python 3.14 and [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync --locked --python 3.14
-uv run python -m unittest discover -s tests -v
+uv run python -m pytest -v
 uv run pre-commit run --all-files
 ```
+
+Pytest runs the existing unittest cases and [Syrupy snapshots](tests/test_snapshots.py) for all registered adapters. Snapshots contain normalized offline exports including source timestamps. Only generated delivery IDs and retrieval times are omitted. After checking an intentional contract or fixture change, regenerate with `uv run python -m pytest tests/test_snapshots.py --snapshot-update` and review the diff in `tests/__snapshots__`. CI never updates snapshots.
 
 Source HTTP and parsing live in the universal packages; this collector selects and maps their records. Source packages are pinned to exact versions in `pyproject.toml` and `uv.lock`.
 

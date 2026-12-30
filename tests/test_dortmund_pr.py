@@ -47,7 +47,6 @@ class DortmundPRTests(unittest.TestCase):
         self.assertEqual(source["licence"], "DL-DE-ZERO-2.0")
         self.assertTrue(source["source_url"].endswith("/pr-dortmund.json"))
         rows = {r["external_id"]: r for r in catalog["records"]}
-        self.assertEqual(set(rows), SELECTION.expected.keys())
         self.assertEqual(
             rows["park-and-ride-dortmund-553258"]["geometry"]["coordinates"],
             [7.465905, 51.49663],
@@ -81,22 +80,27 @@ class DortmundPRTests(unittest.TestCase):
                 )
             )
 
-    def test_invalid_fetch(self) -> None:
-        """Keep the last catalog on partial, replaced or moved identities."""
-        sites = self.snapshot.sites
-        self.assertEqual(len(sites), 4)
+    def test_changed_metadata_reaches_core(self) -> None:
+        """Pass current names and in-area display points through to catalog review."""
         first = SELECTION.select(self.snapshot)[0]
-        responses = [
-            tuple(s for s in sites if s.id != first.id),
-            (*sites, replace(first, id="unknown")),
-            (*sites, first),
-        ]
+        changed = replace(first, name="Renamed", longitude=first.longitude + 0.001)
+        source = DATASET.source(replace(self.snapshot, sites=(changed,)))
+        result = asyncio.run(source.collect())
+        self.assertEqual(result.total_count, 1)
+        record = result.records[0]
+        self.assertEqual(record["external_id"], first.id)
+        self.assertEqual(record["name"], "Renamed")
+        self.assertEqual(record["geometry"]["coordinates"][0], changed.longitude)
+
+    def test_invalid_fetch(self) -> None:
+        """Keep the last catalog on invalid data or an empty selection."""
+        sites = self.snapshot.sites
+        first = SELECTION.select(self.snapshot)[0]
+        responses = [(), (*sites, first)]
         mutations = (
-            replace(first, id="parking-dortmund-new"),
-            replace(first, name="Other"),
+            replace(first, name=" "),
             replace(first, type="carPark"),
-            replace(first, longitude=first.longitude + 0.001),
-            replace(first, location_descriptor="Other"),
+            replace(first, longitude=first.latitude),
         )
         responses.extend(
             tuple(updated if s == first else s for s in sites) for updated in mutations
@@ -116,3 +120,15 @@ class DortmundPRTests(unittest.TestCase):
                     asyncio.run(export_catalog(output))
                 fetch.assert_awaited_once_with(ParkingFeed.PR_DORTMUND)
                 self.assertEqual(output.read_bytes(), previous)
+
+    def test_new_pr(self) -> None:
+        """Accept new P+R IDs while keeping VRR and garage copies separate."""
+        site = self.snapshot.sites[0]
+        new = replace(site, id="park-and-ride-dortmund-999999")
+        copies = (
+            replace(site, id="park-and-ride-vrr-12"),
+            replace(site, id="parking-dortmund-123"),
+        )
+        publication = replace(self.snapshot, sites=(*self.snapshot.sites, new, *copies))
+        self.assertEqual(len(SELECTION.select(publication)), 5)
+        self.assertIn(new, SELECTION.select(publication))

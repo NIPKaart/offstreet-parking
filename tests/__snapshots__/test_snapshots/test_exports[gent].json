@@ -1,0 +1,64 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "be-gent-parking",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "https://stad.gent/parking/example",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            3.72,
+            51.05
+          ],
+          "type": "Point"
+        },
+        "name": "Example",
+        "source_name": "Example"
+      }
+    ],
+    "selection": "live-facilities-all",
+    "source": {
+      "area": {
+        "country": "BE",
+        "municipality": {
+          "code": "44021",
+          "name": "Gent",
+          "scheme": "be-ins"
+        },
+        "subdivision": "BE-VOV"
+      },
+      "attribution": "Mobiliteitsbedrijf Gent; Real time bezetting parkeergarages Gent; Modellicentie Gratis Hergebruik; door NIPKaart geselecteerd en genormaliseerd.",
+      "bounds": [
+        3.65,
+        50.98,
+        3.8,
+        51.12
+      ],
+      "expected_interval_hours": 24,
+      "licence": null,
+      "name": "Gent realtime parkeervoorzieningen",
+      "publisher": "Mobiliteitsbedrijf Gent",
+      "source_url": "https://data.stad.gent/api/records/1.0/search/?dataset=bezetting-parkeergarages-real-time",
+      "terms_url": "https://www.vlaanderen.be/digitaal-vlaanderen/onze-diensten-en-platformen/open-data/voorwaarden-voor-het-hergebruik-van-overheidsinformatie/modellicentie-gratis-hergebruik"
+    },
+    "source_count": 1
+  },
+  "observations": {
+    "dataset": "be-gent-parking",
+    "format": "nipkaart-offstreet-observations-2",
+    "records": [
+      {
+        "available": 0,
+        "capacity": 100,
+        "external_id": "https://stad.gent/parking/example",
+        "observed_at": "2026-10-13T10:03:00Z",
+        "source_state": "ok",
+        "status": "counting"
+      }
+    ],
+    "selection": "live-facilities-all",
+    "source_count": 1
+  }
+}

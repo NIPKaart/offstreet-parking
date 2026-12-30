@@ -77,7 +77,6 @@ class OperatorTests(unittest.TestCase):
                 {"external_id", "geometry", "name", "source_name", "facility_type"},
             )
             self.assertEqual(row["facility_type"], "garage")
-            self.assertIn(row["external_id"], SELECTION.expected)
 
     def test_no_observations(self) -> None:
         """Reject observation requests for the registered catalog."""
@@ -92,27 +91,20 @@ class OperatorTests(unittest.TestCase):
             replace(first, temporary_closed=True),
             replace(first, temporary_closed=None),
             replace(first, specific_access_information=("Private",)),
+            replace(first, specific_access_information=("Nur für Dauerparker",)),
+            replace(first, specific_access_information=("",)),
             replace(first, opening_times_description=None),
-            replace(first, longitude=first.longitude + 0.001),
+            replace(first, longitude=50),
         ):
             sites = tuple(changed if s == first else s for s in self.snapshot.sites)
             with self.assertRaises(SourceError):
                 SELECTION.select(replace(self.snapshot, sites=sites))
 
-    def test_roster(self) -> None:
-        """Reject loss of any local ID even at an unchanged response size."""
-        sites = self.snapshot.sites
-        self.assertEqual(len(SELECTION.excluded), 18)
-        for identity in (*SELECTION.expected, *SELECTION.excluded):
-            changed = tuple(
-                replace(s, id="replacement") if s.id == identity else s for s in sites
-            )
-            with self.assertRaises(SourceError):
-                SELECTION.select(replace(self.snapshot, sites=changed))
-        with self.assertRaisesRegex(SourceError, "roster"):
-            SELECTION.select(
-                replace(
-                    self.snapshot,
-                    sites=tuple(s for s in sites if s.id not in SELECTION.excluded),
-                )
-            )
+    def test_overlap(self) -> None:
+        """Keep unrelated operator records out of the municipal selection."""
+        first = SELECTION.select(self.snapshot)[0]
+        changed = replace(first, name="Renamed", longitude=first.longitude + 0.001)
+        other = replace(first, id="parking-contipark-unknown")
+        self.assertEqual(
+            SELECTION.select(replace(self.snapshot, sites=(other, changed))), (changed,)
+        )

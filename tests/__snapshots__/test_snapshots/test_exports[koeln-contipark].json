@@ -1,0 +1,113 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-koeln-contipark",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "parking-contipark-030f3d7e-3b7b-43ef-ba67-4ee3926d3317",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.976415,
+            50.958346
+          ],
+          "type": "Point"
+        },
+        "name": "Am Zoo",
+        "source_name": "Am Zoo"
+      },
+      {
+        "external_id": "parking-contipark-3846f4f8-fa3a-4a19-911b-20006dea3ef3",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.005528,
+            50.960295
+          ],
+          "type": "Point"
+        },
+        "name": "Mülheim",
+        "source_name": "Mülheim"
+      },
+      {
+        "external_id": "parking-contipark-9dc013ba-43d7-4cdb-b19b-58ba07af2428",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.005994,
+            50.963252
+          ],
+          "type": "Point"
+        },
+        "name": "Galerie Wiener Platz",
+        "source_name": "Galerie Wiener Platz"
+      },
+      {
+        "external_id": "parking-contipark-be23a81c-d32e-40c3-a8fd-673b7dbf2d17",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.008757,
+            50.939153
+          ],
+          "type": "Point"
+        },
+        "name": "Kalk",
+        "source_name": "Kalk"
+      },
+      {
+        "external_id": "parking-contipark-e38098b5-6ed7-4c18-97c7-140b3c4607dd",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.918699,
+            50.946589
+          ],
+          "type": "Point"
+        },
+        "name": "Neptunplatz",
+        "source_name": "Neptunplatz"
+      },
+      {
+        "external_id": "parking-contipark-f9c1adb1-c774-4f78-bd87-0e24c2bc9389",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.945611,
+            50.938444
+          ],
+          "type": "Point"
+        },
+        "name": "Am Willy-Millowitsch-Platz",
+        "source_name": "Am Willy-Millowitsch-Platz"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05315000",
+          "name": "Köln",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Contipark Parkgaragen GmbH und Contipark International Parking GmbH, Parkplätze Contipark (MOBIDROM), Datenlizenz Deutschland - Namensnennung - Version 2.0 (https://www.govdata.de/dl-de/by-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        6.91,
+        50.93,
+        7.02,
+        50.97
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-BY-2.0",
+      "name": "Parkplätze Contipark",
+      "publisher": "Contipark Parkgaragen GmbH und Contipark International Parking GmbH",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-contipark.json",
+      "terms_url": "https://www.govdata.de/dl-de/by-2-0"
+    },
+    "source_count": 6
+  }
+}

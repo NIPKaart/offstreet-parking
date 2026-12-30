@@ -27,7 +27,7 @@ class KoelnTests(unittest.TestCase):
         self.snapshot = read_snapshot(FILES[0], SELECTION.feed, fetched)
 
     def test_catalog(self) -> None:
-        """Only fixed identities survive changes in occupancy."""
+        """Occupancy changes leave catalog identities unchanged."""
         self.assertIs(DATASET, DATASETS["koeln"])
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "catalog.json"
@@ -42,7 +42,8 @@ class KoelnTests(unittest.TestCase):
                 self.assertTrue(catalog["complete"])
                 rows = catalog["records"]
                 self.assertEqual(
-                    [r["external_id"] for r in rows], sorted(SELECTION.expected)
+                    [r["external_id"] for r in rows],
+                    sorted(r["external_id"] for r in rows),
                 )
                 for row in rows:
                     self.assertEqual(row["facility_type"], "garage")
@@ -66,15 +67,21 @@ class KoelnTests(unittest.TestCase):
         """Keep Hauptbahnhof despite missing capacity and block all readings."""
         sites = SELECTION.select(self.snapshot)
         self.assertIn("PH01", {s.id for s in sites})
-        self.assertEqual(
-            SELECTION.excluded,
-            {"PH03", "PH11", "D_P003"}
-            | {s.id for s in self.snapshot.sites if s.id.startswith("W_")},
-        )
+        self.assertTrue({"PH03", "PH11", "D_P003"}.isdisjoint(s.id for s in sites))
+        self.assertFalse(any(s.id.startswith("W_") for s in sites))
         self.assertFalse(DATASET.supports_observations)
 
+    def test_current_selection(self) -> None:
+        """Forward additions, renames and absences without guessing arena access."""
+        first = next(s for s in self.snapshot.sites if s.id == "PH01")
+        changed = replace(first, name="New name")
+        new = replace(first, id="PH99")
+        unknown = replace(first, id="D_P999")
+        result = SELECTION.select(replace(self.snapshot, sites=(new, unknown, changed)))
+        self.assertEqual(result, (changed, new))
+
     def test_invalid_fetch(self) -> None:
-        """A missing exclusion or changed identity cannot replace a valid file."""
+        """An invalid selection cannot replace a valid file."""
         sites = self.snapshot.sites
         selected = next(s for s in sites if s.id == "PH01")
         with TemporaryDirectory() as tmp:
@@ -82,10 +89,10 @@ class KoelnTests(unittest.TestCase):
             asyncio.run(export_catalog(output, FILES[0]))
             previous = output.read_bytes()
             for bad in (
-                tuple(s for s in sites if s.id != "PH03"),
-                tuple(s for s in sites if s != selected),
-                tuple(replace(s, name="Other") if s == selected else s for s in sites),
-                (*sites, replace(selected, id="new")),
+                (),
+                (*sites, selected),
+                (replace(selected, longitude=50),),
+                (replace(selected, type="other"),),
             ):
                 with (
                     patch(

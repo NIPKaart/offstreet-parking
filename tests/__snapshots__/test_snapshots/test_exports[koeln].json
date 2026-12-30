@@ -1,0 +1,438 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-koeln-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "D_P001",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.981067180633545,
+            50.93946838378906
+          ],
+          "type": "Point"
+        },
+        "name": "LANXESS arena P1",
+        "source_name": "LANXESS arena P1"
+      },
+      {
+        "external_id": "D_P002",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.981043815612793,
+            50.93883514404297
+          ],
+          "type": "Point"
+        },
+        "name": "LANXESS arena P2",
+        "source_name": "LANXESS arena P2"
+      },
+      {
+        "external_id": "D_P004",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.985129356384277,
+            50.93889236450195
+          ],
+          "type": "Point"
+        },
+        "name": "LANXESS arena P4",
+        "source_name": "LANXESS arena P4"
+      },
+      {
+        "external_id": "D_P006",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.9976067543029785,
+            50.93817138671875
+          ],
+          "type": "Point"
+        },
+        "name": "Köln Arcaden",
+        "source_name": "Köln Arcaden"
+      },
+      {
+        "external_id": "PH01",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.961307525634766,
+            50.94286346435547
+          ],
+          "type": "Point"
+        },
+        "name": "Hauptbahnhof",
+        "source_name": "Hauptbahnhof"
+      },
+      {
+        "external_id": "PH02",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.959582805633545,
+            50.94032287597656
+          ],
+          "type": "Point"
+        },
+        "name": "Am Dom",
+        "source_name": "Am Dom"
+      },
+      {
+        "external_id": "PH04",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.955428123474121,
+            50.937660217285156
+          ],
+          "type": "Point"
+        },
+        "name": "Brückenstraße",
+        "source_name": "Brückenstraße"
+      },
+      {
+        "external_id": "PH05",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.9566826820373535,
+            50.935550689697266
+          ],
+          "type": "Point"
+        },
+        "name": "REWE",
+        "source_name": "REWE"
+      },
+      {
+        "external_id": "PH06",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.937963485717773,
+            50.938758850097656
+          ],
+          "type": "Point"
+        },
+        "name": "Maastrichter Straße",
+        "source_name": "Maastrichter Straße"
+      },
+      {
+        "external_id": "PH07",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.9432291984558105,
+            50.941314697265625
+          ],
+          "type": "Point"
+        },
+        "name": "Im Klapperhof",
+        "source_name": "Im Klapperhof"
+      },
+      {
+        "external_id": "PH09",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.961406230926514,
+            50.940643310546875
+          ],
+          "type": "Point"
+        },
+        "name": "Philharmonie",
+        "source_name": "Philharmonie"
+      },
+      {
+        "external_id": "PH10",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.950930118560791,
+            50.935035705566406
+          ],
+          "type": "Point"
+        },
+        "name": "Stadtmitte",
+        "source_name": "Stadtmitte"
+      },
+      {
+        "external_id": "PH13",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.951236248016357,
+            50.9357795715332
+          ],
+          "type": "Point"
+        },
+        "name": "Schildergasse",
+        "source_name": "Schildergasse"
+      },
+      {
+        "external_id": "PH14",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.949469566345215,
+            50.93742370605469
+          ],
+          "type": "Point"
+        },
+        "name": "Theater",
+        "source_name": "Theater"
+      },
+      {
+        "external_id": "PH15",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.9519476890563965,
+            50.9387092590332
+          ],
+          "type": "Point"
+        },
+        "name": "Opern Passagen",
+        "source_name": "Opern Passagen"
+      },
+      {
+        "external_id": "PH16",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.961847305297852,
+            50.93560791015625
+          ],
+          "type": "Point"
+        },
+        "name": "Maritim",
+        "source_name": "Maritim"
+      },
+      {
+        "external_id": "PH17",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.947202205657959,
+            50.93475341796875
+          ],
+          "type": "Point"
+        },
+        "name": "Am Neumarkt",
+        "source_name": "Am Neumarkt"
+      },
+      {
+        "external_id": "PH18",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.941671848297119,
+            50.93991470336914
+          ],
+          "type": "Point"
+        },
+        "name": "Am Friesenplatz (Alte Wallgasse)",
+        "source_name": "Am Friesenplatz (Alte Wallgasse)"
+      },
+      {
+        "external_id": "PH19",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.957489490509033,
+            50.936988830566406
+          ],
+          "type": "Point"
+        },
+        "name": "Am Gürzenich",
+        "source_name": "Am Gürzenich"
+      },
+      {
+        "external_id": "PH20",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.9485602378845215,
+            50.938636779785156
+          ],
+          "type": "Point"
+        },
+        "name": "Karstadt",
+        "source_name": "Karstadt"
+      },
+      {
+        "external_id": "PH22",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.961359977722168,
+            50.93641662597656
+          ],
+          "type": "Point"
+        },
+        "name": "Heumarkt",
+        "source_name": "Heumarkt"
+      },
+      {
+        "external_id": "PH23",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.946129322052002,
+            50.934749603271484
+          ],
+          "type": "Point"
+        },
+        "name": "Lungengasse",
+        "source_name": "Lungengasse"
+      },
+      {
+        "external_id": "PH24",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.946985244750977,
+            50.93815612792969
+          ],
+          "type": "Point"
+        },
+        "name": "Wolfsstraße",
+        "source_name": "Wolfsstraße"
+      },
+      {
+        "external_id": "PH25",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.943629741668701,
+            50.93753433227539
+          ],
+          "type": "Point"
+        },
+        "name": "Bazaar de Cologne",
+        "source_name": "Bazaar de Cologne"
+      },
+      {
+        "external_id": "PH26",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.950332164764404,
+            50.939300537109375
+          ],
+          "type": "Point"
+        },
+        "name": "Quincy",
+        "source_name": "Quincy"
+      },
+      {
+        "external_id": "PH29",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.94165563583374,
+            50.94404220581055
+          ],
+          "type": "Point"
+        },
+        "name": "Kaiser-Wilhelm-Ring",
+        "source_name": "Kaiser-Wilhelm-Ring"
+      },
+      {
+        "external_id": "PH30",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.938235282897949,
+            50.935997009277344
+          ],
+          "type": "Point"
+        },
+        "name": "Rudolfplatz",
+        "source_name": "Rudolfplatz"
+      },
+      {
+        "external_id": "PH31",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.957529544830322,
+            50.93824005126953
+          ],
+          "type": "Point"
+        },
+        "name": "An Farina",
+        "source_name": "An Farina"
+      },
+      {
+        "external_id": "PH33",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.944527626037598,
+            50.94768142700195
+          ],
+          "type": "Point"
+        },
+        "name": "Mediapark",
+        "source_name": "Mediapark"
+      },
+      {
+        "external_id": "PH35",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.940913677215576,
+            50.94126510620117
+          ],
+          "type": "Point"
+        },
+        "name": "Ring Karree",
+        "source_name": "Ring Karree"
+      },
+      {
+        "external_id": "PH38",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.961766719818115,
+            50.9441032409668
+          ],
+          "type": "Point"
+        },
+        "name": "Altstadt-Nord/Hbf",
+        "source_name": "Altstadt-Nord/Hbf"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05315000",
+          "name": "Köln",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Köln, Parkplätze Köln (MOBIDROM), Datenlizenz Deutschland - Zero - Version 2.0 (https://www.govdata.de/dl-de/zero-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        6.93,
+        50.93,
+        7.005,
+        50.955
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-ZERO-2.0",
+      "name": "Parkplätze Köln",
+      "publisher": "Stadt Köln",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-koeln.json",
+      "terms_url": "https://www.govdata.de/dl-de/zero-2-0"
+    },
+    "source_count": 31
+  }
+}

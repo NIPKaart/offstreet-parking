@@ -59,7 +59,7 @@ class DuesseldorfTests(unittest.TestCase):
                 for payload in (catalog, observations):
                     self.assertEqual(
                         [r["external_id"] for r in payload["records"]],
-                        sorted(SELECTION.expected),
+                        sorted(r["external_id"] for r in catalog["records"]),
                     )
                 for row in catalog["records"]:
                     self.assertEqual(row["facility_type"], "garage")
@@ -119,7 +119,7 @@ class DuesseldorfTests(unittest.TestCase):
             self.assertEqual(row["observed_at"], timestamp(clock))
 
     def test_drift_preserves_both_files(self) -> None:
-        """Never replace a valid pair when a garage disappears or changes ID."""
+        """Reject invalid geometry before replacing either output."""
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
             asyncio.run(export_pair(directory, FILES[0]))
@@ -131,8 +131,6 @@ class DuesseldorfTests(unittest.TestCase):
             rows.remove(site)
             point = site["locationAndDimension"]["coordinatesForDisplay"]
             for replacement in (
-                None,
-                {**site, "id": "999[PH 34 - Kaiser-Park]"},
                 *(
                     {
                         **site,
@@ -155,3 +153,18 @@ class DuesseldorfTests(unittest.TestCase):
                 with self.assertRaisesRegex(SourceError, "34.*Kaiser-Park"):
                     asyncio.run(export_pair(directory, path))
                 self.assertEqual(previous, {p: p.read_bytes() for p in previous})
+
+    def test_selection_changes(self) -> None:
+        """Use PH numbers for holds, preserving the full upstream identity."""
+        first = next(site for site in self.snapshot.sites if site.id == KAISER)
+        new = replace(first, id="999[PH 99 - New]", name="New")
+        held = replace(first, id="999[PH 07 - Renamed]")
+        copies = (
+            held,
+            replace(first, id="999[P+R New]"),
+            replace(first, id="999[PQu 03 - New]"),
+        )
+        source = Municipality(replace(self.snapshot, sites=(new, *copies)))
+        for result in (asyncio.run(source.collect()), asyncio.run(source.observe())):
+            self.assertEqual(result.total_count, 1)
+            self.assertEqual(result.records[0]["external_id"], new.id)

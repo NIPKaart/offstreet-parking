@@ -17,7 +17,7 @@ Omit the snapshot argument for a fresh local request. The [city dataset](https:/
 | 553203 | Schulte-Rödding | 289 | 1281 | 34 m |
 | 553286 | Hauptfriedhof | 324 | 1306 | 4 m |
 
-The v3 catalog keeps full IDs, names, park_and_ride type and longitude-first display points under de-dortmund-pr / pr-all (Dortmund, AGS 05913000). A complete response means all four reviewed identities. A changed roster, name, type, city or point requires review. Keep VRR counterparts out and leave the [13 garages](dortmund.md) separate.
+The v3 catalog keeps full IDs, names, park_and_ride type and longitude-first display points under de-dortmund-pr / pr-all (Dortmund, AGS 05913000). Select numeric IDs with the park-and-ride-dortmund- prefix in the dedicated city feed. The sample contained four. Keep VRR counterparts out and leave the [13 garages](dortmund.md) separate.
 
 Capacity is comparison evidence only. No entrance, accessible vacancy or opening status is inferred. At 01:26 UTC the four site times were 23:57–23:59 UTC the previous day. The bundle supplied different, untimed counts (Hafen 48 versus 209). Neither distribution supports live readings here. Ignore assignments for occupancy.
 
