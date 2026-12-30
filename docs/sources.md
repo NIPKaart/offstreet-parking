@@ -4,7 +4,7 @@ Use `uv run offstreet list --json` for the current [registry](../app/datasets.py
 
 The reviews below document source decisions at the time of research. A complete feed does not establish municipal coverage.
 
-- [Amsterdam](#amsterdam), [Hamburg](#hamburg) and [Gent](#gent)
+- [Amsterdam](#amsterdam), [Hamburg](#hamburg), [Gent](#gent) and [Brussels](#brussels)
 - [NRW comparison](nrw-parking.md) and [distribution decisions](#nrw-distribution-decisions)
 - [Dortmund garages](dortmund.md), [Dortmund P+R](nrw-pr.md), [Köln garages](koeln.md), [operators including Contipark](operators.md), [Bielefeld](bielefeld.md), [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md)
 
@@ -66,6 +66,14 @@ Other source `carPark` rows map to `garage`; other `offStreetParkingGround` rows
 `totalcapacity` is theoretical general capacity and explicitly includes reserved/accessibility spaces; `availablecapacity` is the reported general free count. Neither proves accessible availability. `temporaryclosed=true` or `isopennow=false` maps to `closed` without rewriting counts. Otherwise known counts map to `counting`, or an explicit open flag to `open`. Unknown counts remain null; zero remains zero. `source_state=ok` means a successfully retrieved and decoded source record, not verified sensor health; the source has no separate sensor-health guarantee. Failed retrieval delivers nothing. Missing/invalid/undated source times stay unknown, and core does not replace newer dated measurements with them.
 
 The collector pins the published [odp-gent v1.0.0](https://github.com/klaasnicolaas/python-odp-gent/releases/tag/v1.0.0) in both dependency files; no Git dependency is required. Deploy the compatible core `parking_lot` consumer/migration first. Real local exports and the isolated core acceptance test are evidence of contract behavior; live R2 uptake, administrator approval/publication in the target environment and production activation under core#1303 remain separate gates.
+
+## Brussels
+
+On 2026-12-30 the [City of Brussels and mobilite.brussels](https://opendata.brussels.be/explore/assets/bruxelles_parkings_publics/) published 28 paid parking locations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [adapter](../app/adapters/belgium/brussel.py) selects 22 reviewed garages. Public access evidence includes [Interparking](https://www.interparking.be/en/parkings/brussels/city-2/), [Q-Park](https://www.q-park.be/nl-be/parkeren/brussel/pacheco/), [Indigo](https://www.indigoneo.be/en/parkings/14915/parking-up-site), [Rouppe](https://www.parkme.com/lot/143227/rouppe-fontainas-brussels-belgium) and the [Warwick non-guest tariff](https://www.warwickhotels.com/nl/warwick-brussels/contact-en-locatie).
+
+The [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/geojson/LAU_RG_01M_2024_4326.geojson) boundary screen for BE_21004 placed CCN, Vleurgat and Porte de Hal - Parvis outside the city and Rogier on the margin. Hold these four for address review. Exclude P+R Heysel and Passage 44 (current public access unconfirmed). Keep display points separate from entrances.
+
+`ODPBrussel.all_garages()` checks the full feed against `nhits` and rejects duplicate IDs. All ten portal IDs in the [2024 sample](https://github.com/klaasnicolaas/python-brussel/blob/ee615e5f22bf22fe9f85cc2ed9b1306695c5a8d3/tests/fixtures/garages.json) changed by December 2026. French names select the reviewed set. Preserve each current `recordid` for core identity reconciliation and display the Dutch name where available. No capacity, availability or portal update times are delivered.
 
 ## NRW distribution decisions
 

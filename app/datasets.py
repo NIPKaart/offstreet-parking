@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from inspect import iscoroutinefunction
 
 from app.adapters import CatalogSource, ObservationSource
-from app.adapters.belgium import gent
+from app.adapters.belgium import brussel, gent
 from app.adapters.germany import (
     bielefeld,
     contipark_koeln,
@@ -112,6 +112,32 @@ def register(*datasets: Dataset) -> dict[str, Dataset]:
 
 
 DATASETS = register(
+    Dataset(
+        code="be-brussel-garages",
+        selection="reviewed-garages",
+        source=brussel.Municipality,
+        description=SourceDescription(
+            name="Openbare parkings",
+            publisher="Ville de Bruxelles/Data Management",
+            source_url="https://bruxellesdata.opendatasoft.com/api/records/1.0/search/?dataset=bruxelles_parkings_publics",
+            licence="CC-BY-4.0",
+            terms_url="https://creativecommons.org/licenses/by/4.0/",
+            attribution=(
+                "Ville de Bruxelles/Data Management, mobilite.brussels, "
+                "Openbare parkings (https://opendata.brussels.be/explore/"
+                "assets/bruxelles_parkings_publics/), "
+                "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), "
+                "selected and normalised by NIPKaart."
+            ),
+            country="BE",
+            subdivision="BE-BRU",
+            municipality_scheme="be-ins",
+            municipality_code="21004",
+            municipality_name="Brussel",
+            bounds=(4.34, 50.83, 4.38, 50.89),
+            expected_interval_hours=24,
+        ),
+    ),
     Dataset(
         code="be-gent-parking",
         selection="live-facilities-all",

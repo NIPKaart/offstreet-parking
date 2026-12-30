@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from brussel import Garage as BrusselGarage
 from hamburg import ParkAndRide
 from mobidrom import ParkingFeed
 from odp_amsterdam import Garage
@@ -100,4 +101,17 @@ def hamburg_facility(**changes: object) -> ParkAndRide:
             updated_at=datetime(2026, 10, 10, 20, tzinfo=UTC),
         ),
         **changes,
+    )
+
+
+def brussel_garage(name: str = "Ecuyer") -> BrusselGarage:
+    """Build a portal record with a different Dutch display name."""
+    return BrusselGarage(
+        garage_id="source-id" if name == "Ecuyer" else "other-id",
+        name={"fr": name, "nl": "Schildknaap" if name == "Ecuyer" else name},
+        capacity=484,
+        provider="Interparking",
+        longitude=4.353419,
+        latitude=50.849297,
+        updated_at=datetime(2026, 12, 30, tzinfo=UTC),
     )
