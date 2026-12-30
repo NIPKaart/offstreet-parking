@@ -33,7 +33,6 @@ class DortmundPRTests(unittest.TestCase):
     def test_catalog(self) -> None:
         """Preserve the exact source identities with independently reviewed types."""
         self.assertIs(DATASET, DATASETS["de-dortmund-pr"])
-        self.assertFalse(DATASET.catalog_enabled)
         self.assertFalse(DATASET.observations_enabled)
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "catalog.json"

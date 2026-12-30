@@ -1,4 +1,4 @@
-"""Register datasets independently of delivery settings."""
+"""Register catalogs and opt into observation delivery."""
 
 from __future__ import annotations
 
@@ -69,7 +69,6 @@ class Dataset:
     selection: str
     source: type[CatalogSource]
     description: SourceDescription
-    catalog_enabled: bool = False
     observations_enabled: bool = False
 
     def __post_init__(self) -> None:
@@ -84,10 +83,8 @@ class Dataset:
         ):
             msg = f"{self.code} requires an async observe method"
             raise TypeError(msg)
-        if self.observations_enabled and not (
-            self.supports_observations and self.catalog_enabled
-        ):
-            msg = f"{self.code} requires observation support and catalog delivery"
+        if self.observations_enabled and not self.supports_observations:
+            msg = f"{self.code} requires observation support"
             raise ValueError(msg)
 
     @property
@@ -98,7 +95,7 @@ class Dataset:
     def enabled_for(self, kind: str) -> bool:
         """Apply the same delivery policy to scheduling, collection and retries."""
         if kind == "catalog":
-            return self.catalog_enabled
+            return True
         if kind == "observations":
             return self.observations_enabled
         raise ValueError(kind)
@@ -118,7 +115,6 @@ DATASETS = register(
         code="be-gent-parking",
         selection="live-facilities-all",
         source=gent.Municipality,
-        catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
             name="Gent realtime parkeervoorzieningen",
@@ -144,7 +140,6 @@ DATASETS = register(
         code="de-hamburg-pr",
         selection="pr-all",
         source=hamburg.Municipality,
-        catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
             name="Hamburg Park + Ride Anlagen",
@@ -174,7 +169,6 @@ DATASETS = register(
         selection="car-garages-and-pr",
         source=amsterdam.Municipality,
         # Licence and terms verified on data.overheid.nl on 2026-09-28.
-        catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
             name="Amsterdam parkeergarages en P+R",
@@ -198,7 +192,6 @@ DATASETS = register(
         code="de-koeln-garages",
         selection="reviewed-garages",
         source=koeln.Municipality,
-        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Köln",
             publisher="Stadt Köln",
@@ -224,7 +217,6 @@ DATASETS = register(
         code="de-koeln-contipark",
         selection="reviewed-garages",
         source=contipark_koeln.Contipark,
-        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Contipark",
             publisher=(
@@ -253,7 +245,6 @@ DATASETS = register(
         code="de-dortmund-garages",
         selection="reviewed-garages",
         source=dortmund.Municipality,
-        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Dortmund",
             publisher="Stadt Dortmund",

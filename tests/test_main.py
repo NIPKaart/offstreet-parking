@@ -49,9 +49,9 @@ class CommandTests(unittest.TestCase):
         rows = json.loads(result.stdout)
         self.assertEqual(len(rows), len(DATASETS))
         states = {row["dataset"]: (row["catalog"], row["observations"]) for row in rows}
-        self.assertEqual(states["de-dortmund-pr"], ("local-only", "unsupported"))
+        self.assertEqual({row["catalog"] for row in rows}, {"enabled"})
         self.assertEqual(states["de-dortmund-garages"], ("enabled", "unsupported"))
-        self.assertEqual(states["de-wuppertal-garages"], ("local-only", "local-only"))
+        self.assertEqual(states["de-wuppertal-garages"], ("enabled", "local-only"))
         self.assertEqual(states["de-hamburg-pr"], ("enabled", "enabled"))
         self.assertEqual(
             json.loads(filtered.stdout), [r for r in rows if r["country"] == "DE"]
@@ -62,7 +62,7 @@ class CommandTests(unittest.TestCase):
         with patch("socket.getaddrinfo", side_effect=AssertionError):
             result = CliRunner().invoke(app, ["info", "de-bielefeld-garages"])
         self.assertEqual(result.exit_code, 0, result.output)
-        for value in ("Stadt Bielefeld", "CC-BY-4.0", "local-only", "unsupported"):
+        for value in ("Stadt Bielefeld", "CC-BY-4.0", "enabled", "unsupported"):
             self.assertIn(value, result.stdout)
 
     def test_compact_list(self) -> None:
@@ -136,7 +136,7 @@ class CommandTests(unittest.TestCase):
             ["list", "--country", "ZZ"],
             ["validate", "be-gent-parking", "--kind", "invalid"],
             ["validate", "dortmund"],
-            ["collect", "de-dortmund-pr"],
+            ["collect", "de-wuppertal-garages", "--kind", "observations"],
             ["collect", "de-koeln-garages", "--kind", "observations"],
             ["validate", "de-koeln-garages", "--kind", "observations"],
             ["validate", "be-gent-parking", "--snapshot", "missing.json"],

@@ -18,7 +18,7 @@ def summary(dataset: Dataset) -> dict[str, str]:
         "dataset": dataset.code,
         "municipality": dataset.description.municipality_name,
         "country": dataset.description.country,
-        "catalog": "enabled" if dataset.catalog_enabled else "local-only",
+        "catalog": "enabled",
         "observations": observations
         if dataset.supports_observations
         else "unsupported",

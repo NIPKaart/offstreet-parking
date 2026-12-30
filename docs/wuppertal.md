@@ -41,4 +41,4 @@ uv run python -m examples.wuppertal --directory /tmp/wup-next --snapshot tests/f
 uv run python -m examples.wuppertal --directory /tmp/wup-live
 ```
 
-Each run produces local v3 catalog and observation files for `de-wuppertal-garages` / `reviewed-garages` from one response. Replays use the UTC retrieval time in the filename and fresh delivery UUIDs. Keep these out of the scheduler pending isolated core acceptance and review of overlap and polling limits.
+Each run produces local v3 catalog and observation files for `de-wuppertal-garages` / `reviewed-garages` from one response. Replays use the UTC retrieval time in the filename and fresh delivery UUIDs. Keep observations local pending confirmation of measurement times and polling limits.

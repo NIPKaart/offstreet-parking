@@ -1,6 +1,7 @@
 """Enforce shared registry and export guarantees for every registered dataset."""
 
 import asyncio
+import json
 import re
 import socket
 from dataclasses import replace
@@ -12,7 +13,7 @@ import pytest
 from pytest_socket import SocketBlockedError
 
 from app.datasets import DATASETS
-from app.delivery import deliver_observations
+from app.delivery import deliver_observations, run_once
 from app.export import export_dataset
 from app.observations import export_observations
 from app.providers.mobidrom import MobidromCatalog
@@ -50,7 +51,7 @@ def test_registry() -> None:
 
 @pytest.mark.parametrize("code", sorted(DATASETS))
 def test_registration(code: str) -> None:
-    """Check source attribution, area identifiers and opt-in delivery policy."""
+    """Check source attribution, area identifiers and observation policy."""
     dataset = DATASETS[code]
     source = dataset.description
     assert re.fullmatch(r"[a-z]{2}(?:-[a-z0-9]+)+", code)
@@ -66,10 +67,8 @@ def test_registration(code: str) -> None:
     if source.licence is not None:
         assert source.licence.strip()
     assert source.expected_interval_hours > 0
-    assert isinstance(dataset.catalog_enabled, bool)
     assert isinstance(dataset.observations_enabled, bool)
     if dataset.observations_enabled:
-        assert dataset.catalog_enabled
         assert dataset.supports_observations
 
 
@@ -92,6 +91,22 @@ def test_area(code: str) -> None:
     if issubclass(dataset.source, MobidromCatalog):
         assert dataset.source.selection.feed.value == source.source_url
         assert dataset.source.selection.bounds == source.bounds
+
+
+@pytest.mark.parametrize("code", sorted(DATASETS))
+def test_catalog_delivery(offline_dataset: Dataset, tmp_path: Path) -> None:
+    """Deliver each registered catalog through the pending file to mock storage."""
+    client = MagicMock()
+    code = offline_dataset.code
+    key = run_once(client, "test", tmp_path, code)
+    client.put_object.assert_called_once()
+    body = client.put_object.call_args.kwargs["Body"]
+    assert body == (tmp_path / code / "last.json").read_bytes()
+    payload = json.loads(body)
+    assert key == f"offstreet/{code}/{payload['delivery_id']}.json"
+    assert payload["dataset"] == code
+    assert payload["format"] == "nipkaart-offstreet-catalog-3"
+    assert payload["source_count"] == len(payload["records"]) > 0
 
 
 def invalid_record(complete: Collection) -> Collection:
