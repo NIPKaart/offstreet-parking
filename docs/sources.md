@@ -4,7 +4,7 @@ Use `uv run offstreet list --json` for the current [registry](../app/datasets.py
 
 The reviews below document source decisions at the time of research. A complete feed does not establish municipal coverage.
 
-- [Amsterdam](#amsterdam), [Hamburg](#hamburg), [Gent](#gent) and [Brussels](#brussels)
+- [Amsterdam](#amsterdam), [Hamburg](#hamburg), [Gent](#gent), [Brussels](#brussels) and [Liège](#liège)
 - [NRW comparison](nrw-parking.md) and [distribution decisions](#nrw-distribution-decisions)
 - [Dortmund garages](dortmund.md), [Dortmund P+R](nrw-pr.md), [Köln garages](koeln.md), [operators including Contipark](operators.md), [Bielefeld](bielefeld.md), [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md)
 
@@ -74,6 +74,14 @@ On 2026-12-30 the [City of Brussels and mobilite.brussels](https://opendata.brus
 The [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/geojson/LAU_RG_01M_2024_4326.geojson) boundary screen for BE_21004 placed CCN, Vleurgat and Porte de Hal - Parvis outside the city and Rogier on the margin. Hold these four for address review. Exclude P+R Heysel and Passage 44 (current public access unconfirmed). Keep display points separate from entrances.
 
 `ODPBrussel.all_garages()` checks the full feed against `nhits` and rejects duplicate IDs. All ten portal IDs in the [2024 sample](https://github.com/klaasnicolaas/python-brussel/blob/ee615e5f22bf22fe9f85cc2ed9b1306695c5a8d3/tests/fixtures/garages.json) changed by December 2026. French names select the reviewed set. Preserve each current `recordid` for core identity reconciliation and display the Dutch name where available. Round WGS84 points to core's seven decimal places. The nine overlapping garages in the 2024 sample moved by less than a millimetre between projections. No capacity, availability or portal update times are delivered.
+
+## Liège
+
+Checked on 2026-12-30. [Ville de Liège](https://opendata.liege.be/api/explore/v2.1/catalog/datasets/parkings-voitures-hors-voirie) publishes 35 offstreet locations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The newest record-level `last_modified` was 2026-10-16. The daily catalog contains no observations. All selected points are within [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/) BE_62063.
+
+The [adapter](../app/adapters/belgium/liege.py) selects 12 public garages by exact source name. Evidence comes from [Effia](https://parking.effia.be/villes/liege) (five garages), [Cité](https://www.interparking.be/fr/parkings/liege/cite/), [Saint-Georges](https://www.interparking.be/fr/parkings/liege/saint-georges/), [Aquarium](https://www.illico-park.be/parkings/aquarium/), [Neujean](https://www.indigoneo.be/fr/parkings/26716/parking-neujean), [Central Park](https://parkingcentral-park.be/), [Saint-Paul](https://www.parkingstpaul.be/) and [Anneau d'Or](https://parkinganneaudor.be/). Exclude [P+R including Guillemins](https://www.liege.be/mes-services/mobilite/se-stationner/parkings-relais-p-r), subscription or reservation sites and unverified locations. The city lists two Sauvenière entries.
+
+`ODPLiege.all_garages()` checks the [full response](https://opendata.liege.be/api/records/1.0/search/?dataset=parkings-voitures-hors-voirie&rows=100) against `nhits` and requires unique municipal IDs. All five selected names also found in the [older sample](https://github.com/klaasnicolaas/python-liege/blob/e861a0e48ec2345a565823532112f7f8faa56e5e/tests/fixtures/garages.json) have different IDs today. Export the current `gid` unchanged as text. Core reviews identity changes.
 
 ## NRW distribution decisions
 

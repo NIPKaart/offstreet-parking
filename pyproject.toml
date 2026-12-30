@@ -17,6 +17,7 @@ dependencies = [
     "rich>=15.0.0",
     "typer>=0.31.1",
     "brussel==2.0.0",
+    "liege==2.0.1",
 ]
 
 [project.scripts]

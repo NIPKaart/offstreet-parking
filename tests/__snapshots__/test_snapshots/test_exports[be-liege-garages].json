@@ -1,0 +1,48 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "be-liege-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "1272",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            5.5716,
+            50.6408
+          ],
+          "type": "Point"
+        },
+        "name": "Parking Cathédrale",
+        "source_name": "Parking Cathédrale"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "BE",
+        "municipality": {
+          "code": "62063",
+          "name": "Liège",
+          "scheme": "be-ins"
+        },
+        "subdivision": "BE-WLG"
+      },
+      "attribution": "Ville de Liège, Les parkings voitures hors voirie (https://opendata.liege.be/explore/dataset/parkings-voitures-hors-voirie/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), selected and normalised by NIPKaart.",
+      "bounds": [
+        5.55,
+        50.62,
+        5.59,
+        50.66
+      ],
+      "expected_interval_hours": 24,
+      "licence": "CC-BY-4.0",
+      "name": "Les parkings voitures hors voirie",
+      "publisher": "Ville de Liège",
+      "source_url": "https://opendata.liege.be/api/records/1.0/search/?dataset=parkings-voitures-hors-voirie",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "source_count": 1
+  }
+}
