@@ -538,21 +538,18 @@ wheels = [
 [[package]]
 name = "offstreet-parking"
 version = "0.0.0"
-source = { virtual = "." }
-default-groups = ["cities", "dev"]
+source = { editable = "." }
 dependencies = [
     { name = "boto3" },
+    { name = "hamburg" },
+    { name = "mobidrom" },
+    { name = "odp-amsterdam" },
+    { name = "odp-gent" },
     { name = "rich" },
     { name = "typer" },
 ]
 
 [package.dev-dependencies]
-cities = [
-    { name = "hamburg" },
-    { name = "mobidrom" },
-    { name = "odp-amsterdam" },
-    { name = "odp-gent" },
-]
 dev = [
     { name = "pre-commit" },
     { name = "pre-commit-hooks" },
@@ -566,17 +563,15 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
+    { name = "hamburg", specifier = "==5.0.0" },
+    { name = "mobidrom", specifier = "==0.1.0" },
+    { name = "odp-amsterdam", specifier = "==7.2.1" },
+    { name = "odp-gent", specifier = "==1.0.0" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "typer", specifier = ">=0.31.1" },
 ]
 
 [package.metadata.requires-dev]
-cities = [
-    { name = "hamburg", specifier = "==5.0.0" },
-    { name = "mobidrom", specifier = "==0.1.0" },
-    { name = "odp-amsterdam", specifier = "==7.2.1" },
-    { name = "odp-gent", specifier = "==1.0.0" },
-]
 dev = [
     { name = "pre-commit", specifier = "==3.8.0" },
     { name = "pre-commit-hooks", specifier = "==4.6.0" },

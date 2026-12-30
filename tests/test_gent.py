@@ -15,10 +15,10 @@ from odp_gent.exceptions import ODPGentError
 
 from app.adapters.belgium import gent
 from app.datasets import DATASETS
+from app.delivery import deliver_observations, run_once
 from app.export import export_dataset
 from app.observations import collect_observations
 from app.records import SourceError
-from collector import deliver_observations, run_once
 
 
 def facility(**changes: object) -> ParkingFacility:
@@ -194,7 +194,7 @@ class GentTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as directory,
             patch.object(gent, "fetch_collection", new=AsyncMock(return_value=rows)),
-            patch("collector.put") as upload,
+            patch("app.delivery.put") as upload,
         ):
             run_once(MagicMock(), "test", Path(directory), city="gent")
             catalog_key, catalog_bytes = upload.call_args.args[2:]

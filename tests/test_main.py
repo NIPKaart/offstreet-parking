@@ -84,6 +84,56 @@ class CommandTests(unittest.TestCase):
         for value in ("Stadt Bielefeld", "CC-BY-4.0", "local-only", "unsupported"):
             self.assertIn(value, result.stdout)
 
+    def test_compact_list(self) -> None:
+        """Keep all registered codes legible on a narrow terminal."""
+        result = CliRunner().invoke(
+            main.app, ["list", "-c", "DE"], env={"COLUMNS": "48"}
+        )
+        self.assertEqual(result.exit_code, 0, result.output)
+        for dataset in DATASETS.values():
+            self.assertEqual(
+                dataset.code in result.stdout, dataset.description.country == "DE"
+            )
+        self.assertNotIn("…", result.stdout)
+
+    def test_suggestions(self) -> None:
+        """Suggest exact codes without delivering anything on a typo."""
+        with patch("app.delivery.boto3.client") as client:
+            result = CliRunner().invoke(main.app, ["collect", "de-koeln"])
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("de-koeln-contipark", result.stderr)
+        self.assertIn("de-koeln-garages", result.stderr)
+        client.assert_not_called()
+
+    def test_installed_command(self) -> None:
+        """Run the installed executable outside the repository with short options."""
+        snapshot = (
+            Path(__file__).resolve().parent
+            / "fixtures/nrw/wuppertal/20261229T234144Z.json"
+        )
+        with TemporaryDirectory() as directory:
+            result = subprocess.run(  # noqa: S603 - fixed arguments and venv script
+                [
+                    str(Path(sys.executable).with_name("offstreet")),
+                    "export",
+                    "de-wuppertal-garages",
+                    "-k",
+                    "observations",
+                    "--snapshot",
+                    str(snapshot),
+                    "-o",
+                    "output.json",
+                ],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads((Path(directory) / "output.json").read_bytes())
+            self.assertEqual(payload["dataset"], "de-wuppertal-garages")
+            self.assertEqual(payload["fetched_at"], "2026-12-29T23:41:44Z")
+
     def test_completion(self) -> None:
         """Complete the two distinct Köln codes through Typer's shell interface."""
         result = subprocess.run(
@@ -106,6 +156,8 @@ class CommandTests(unittest.TestCase):
         """Reject conflicting, unsupported or disabled requests before any I/O."""
         for args in (
             ["collect"],
+            ["collect", "de-koeln-garages", "--city", "koeln"],
+            ["validate", "de-hamburg-pr", "--dataset", "be-gent-parking"],
             ["info"],
             ["list", "--country", "ZZ"],
             ["validate", "--city", "gent", "--kind", "invalid"],
@@ -130,7 +182,7 @@ class CommandTests(unittest.TestCase):
         )
         with (
             TemporaryDirectory() as directory,
-            patch("collector.boto3.client", side_effect=AssertionError),
+            patch("app.delivery.boto3.client", side_effect=AssertionError),
             patch("app.providers.mobidrom.MOBIDROM", side_effect=AssertionError),
         ):
             for kind, field in (
@@ -202,12 +254,10 @@ class CommandTests(unittest.TestCase):
         }
         with (
             patch.dict(os.environ, env),
-            patch("collector.boto3.client") as client,
-            patch("collector.run_once") as deliver,
+            patch("app.delivery.boto3.client") as client,
+            patch("app.delivery.run_once") as deliver,
         ):
-            self.assertEqual(
-                main.main(["collect", "--dataset", "de-koeln-contipark"]), 0
-            )
+            self.assertEqual(main.main(["collect", "de-koeln-contipark"]), 0)
             deliver.assert_called_once_with(
                 client.return_value, "test", Path("/data"), "koeln-contipark"
             )

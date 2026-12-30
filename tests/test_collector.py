@@ -19,8 +19,8 @@ from botocore.stub import Stubber
 
 from app.adapters.netherlands.amsterdam import observation_record
 from app.datasets import DATASETS
+from app.delivery import deliver_observations, run_once, upload
 from app.export import encode
-from collector import deliver_observations, run_once, upload
 from tests.test_catalog import garage, record
 
 DATASET = "nl-amsterdam-garages"
@@ -82,7 +82,7 @@ class CollectorTests(unittest.TestCase):
                 expected_params=self.parameters,
             )
             stub.add_response("put_object", {}, self.parameters)
-            with patch("collector.export_dataset", new_callable=AsyncMock) as fetch:
+            with patch("app.delivery.export_dataset", new_callable=AsyncMock) as fetch:
                 with self.assertRaises(self.client.exceptions.ClientError):
                     run_once(self.client, "test", root)
                 self.assertEqual(pending.read_bytes(), self.data)
@@ -135,7 +135,7 @@ class CollectorTests(unittest.TestCase):
             path.mkdir()
             (path / "last.json").write_bytes(b"last good")
             with (
-                patch("collector.export_dataset", side_effect=TimeoutError),
+                patch("app.delivery.export_dataset", side_effect=TimeoutError),
                 self.assertRaises(TimeoutError),
             ):
                 run_once(self.client, "test", root)
@@ -150,7 +150,7 @@ class CollectorTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory, Stubber(self.client) as stub:
             stub.add_response("put_object", {}, self.parameters)
-            with patch("collector.export_dataset", side_effect=collect):
+            with patch("app.delivery.export_dataset", side_effect=collect):
                 run_once(self.client, "test", Path(directory))
             self.assertEqual(
                 (Path(directory) / DATASET / "last.json").read_bytes(), self.data
@@ -161,7 +161,7 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, Stubber(self.client):
             pending = Path(directory) / "pending.json"
             pending.write_bytes(self.data)
-            with patch("collector.MAX_BYTES", 1), self.assertRaises(ValueError):
+            with patch("app.delivery.MAX_BYTES", 1), self.assertRaises(ValueError):
                 upload(self.client, "test", pending)
             self.assertEqual(pending.read_bytes(), self.data)
 
@@ -186,7 +186,9 @@ class CollectorTests(unittest.TestCase):
                 pending = path / "pending.json"
                 raw = json.dumps({**json.loads(self.data), **changes}).encode()
                 pending.write_bytes(raw)
-                with patch("collector.export_dataset", new_callable=AsyncMock) as fetch:
+                with patch(
+                    "app.delivery.export_dataset", new_callable=AsyncMock
+                ) as fetch:
                     with self.assertRaises(ValueError):
                         run_once(self.client, "test", root)
                     fetch.assert_not_awaited()
@@ -200,7 +202,9 @@ class CollectorTests(unittest.TestCase):
             path.mkdir()
             with (path / "delivery.lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                with patch("collector.export_dataset", new_callable=AsyncMock) as fetch:
+                with patch(
+                    "app.delivery.export_dataset", new_callable=AsyncMock
+                ) as fetch:
                     with self.assertRaises(BlockingIOError):
                         run_once(self.client, "test", root)
                     fetch.assert_not_awaited()
@@ -251,7 +255,7 @@ class ObservationCollectorTests(unittest.TestCase):
                 },
             )
             with patch(
-                "collector.collect_observations",
+                "app.delivery.collect_observations",
                 new_callable=AsyncMock,
                 return_value=self.payload,
             ):
@@ -262,7 +266,7 @@ class ObservationCollectorTests(unittest.TestCase):
         """A source failure makes no bucket request."""
         with (
             Stubber(self.client),
-            patch("collector.collect_observations", side_effect=TimeoutError),
+            patch("app.delivery.collect_observations", side_effect=TimeoutError),
             self.assertRaises(TimeoutError),
         ):
             deliver_observations(self.client, "test")

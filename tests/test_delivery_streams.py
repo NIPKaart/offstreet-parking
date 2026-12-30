@@ -11,6 +11,7 @@ from threading import Event
 from unittest.mock import patch
 
 import collector
+from app import delivery
 from app.datasets import DATASETS, Dataset
 from app.records import SourceError
 from examples.nrw import read_snapshot
@@ -70,7 +71,7 @@ class StreamTests(unittest.TestCase):
         local = {city: DATASETS[city] for city in LOCAL}
         with (
             patch.dict(DATASETS, local, clear=True),
-            patch("collector.boto3.client") as client,
+            patch("app.delivery.boto3.client") as client,
         ):
             for kind in ("catalog", "observations"):
                 args = ["--kind", kind]
@@ -86,23 +87,23 @@ class StreamTests(unittest.TestCase):
         """Guard direct delivery calls as well as scheduled commands."""
         with (
             TemporaryDirectory() as tmp,
-            patch("collector.boto3.client") as factory,
-            patch("collector.export_dataset") as export,
-            patch("collector.collect_observations") as observe,
+            patch("app.delivery.boto3.client") as factory,
+            patch("app.delivery.export_dataset") as export,
+            patch("app.delivery.collect_observations") as observe,
         ):
             city = "duesseldorf"
             client = factory.return_value
             directory = Path(tmp) / DATASETS[city].code
             with self.assertRaises(SourceError):
-                collector.run_once(client, "test", Path(tmp), city)
+                delivery.run_once(client, "test", Path(tmp), city)
             self.assertFalse(directory.exists())
             directory.mkdir()
             pending = directory / "pending.json"
             pending.write_bytes(b"untouched")
             with self.assertRaises(SourceError):
-                collector.upload(client, "test", pending, city)
+                delivery.upload(client, "test", pending, city)
             with self.assertRaises(SourceError):
-                collector.deliver_observations(client, "test", city)
+                delivery.deliver_observations(client, "test", city)
             self.assertEqual(pending.read_bytes(), b"untouched")
             client.put_object.assert_not_called()
             export.assert_not_called()
@@ -115,7 +116,7 @@ class StreamTests(unittest.TestCase):
             patch.dict(DATASETS, {k: DATASETS[k] for k in CATALOG_ONLY}, clear=True),
             patch.object(stopped, "wait") as wait,
             patch("scheduler.run_command") as run,
-            patch("collector.boto3.client") as client,
+            patch("app.delivery.boto3.client") as client,
         ):
             args = ["--kind", "observations"]
             commands = scheduled_commands([*COMMAND, *args])
@@ -128,7 +129,7 @@ class StreamTests(unittest.TestCase):
 
     def test_explicit_rejection(self) -> None:
         """A mistaken single-source request fails before credentials or network."""
-        with patch("collector.boto3.client") as client, patch("sys.stderr"):
+        with patch("app.delivery.boto3.client") as client, patch("sys.stderr"):
             for city in CATALOG_ONLY:
                 with self.subTest(city=city), self.assertRaises(SystemExit) as error:
                     collector.main(["--kind", "observations", "--city", city])
@@ -147,9 +148,9 @@ class StreamTests(unittest.TestCase):
                     "AWS_SECRET_ACCESS_KEY": "test",
                 },
             ),
-            patch("collector.boto3.client"),
-            patch("collector.deliver_observations") as observe,
-            patch("collector.run_once") as catalog,
+            patch("app.delivery.boto3.client"),
+            patch("app.delivery.deliver_observations") as observe,
+            patch("app.delivery.run_once") as catalog,
         ):
             self.assertEqual(collector.main(["--kind", "observations"]), 0)
             self.assertEqual(
@@ -165,7 +166,7 @@ class StreamTests(unittest.TestCase):
         root = Path(__file__).parent / "fixtures/nrw"
         with (
             TemporaryDirectory() as tmp,
-            patch("collector.boto3.client") as factory,
+            patch("app.delivery.boto3.client") as factory,
             patch("mobidrom.MOBIDROM.parking_collection") as fetch,
         ):
             client = factory.return_value
@@ -177,7 +178,7 @@ class StreamTests(unittest.TestCase):
                     dataset.source().selection.feed,
                     datetime.fromisoformat(snapshot.stem),
                 )
-                key = collector.run_once(client, "test", Path(tmp), city)
+                key = delivery.run_once(client, "test", Path(tmp), city)
                 self.assertTrue(key.startswith(f"offstreet/{dataset.code}/"))
                 body = client.put_object.call_args.kwargs["Body"]
                 self.assertEqual(

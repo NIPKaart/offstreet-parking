@@ -1,5 +1,6 @@
 """Shared Typer options and registry lookup for offstreet commands."""
 
+from difflib import get_close_matches
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -13,6 +14,14 @@ def dataset_codes(incomplete: str) -> list[str]:
     return sorted(d.code for d in DATASETS.values() if d.code.startswith(incomplete))
 
 
+DatasetArg = Annotated[
+    str | None,
+    typer.Argument(
+        metavar="DATASET",
+        help="Dataset code from list.",
+        autocompletion=dataset_codes,
+    ),
+]
 Code = Annotated[
     str | None,
     typer.Option(
@@ -23,15 +32,21 @@ City = Annotated[
     str | None, typer.Option("--city", help="Legacy alias instead of --dataset.")
 ]
 Kind = Annotated[
-    Literal["catalog", "observations"], typer.Option(help="Delivery stream.")
+    Literal["catalog", "observations"],
+    typer.Option("--kind", "-k", help="Delivery stream."),
 ]
 Directory = Annotated[Path, typer.Option(help="Local catalog delivery directory.")]
 
 
-def selection(dataset: str | None, city: str | None) -> str:
+def selection(dataset: str | None, city: str | None, code: str | None = None) -> str:
     """Resolve exactly one unambiguous dataset before any I/O."""
+    if code is not None:
+        if dataset is not None or city is not None:
+            msg = "Use the dataset argument on its own, without --dataset or --city."
+            raise typer.BadParameter(msg)
+        dataset = code
     if (dataset is None) == (city is None):
-        msg = "Specify exactly one of --dataset or --city."
+        msg = "Choose one dataset from list. Use its code or --city alias."
         raise typer.BadParameter(msg)
     if city is not None:
         if city not in DATASETS:
@@ -41,8 +56,13 @@ def selection(dataset: str | None, city: str | None) -> str:
     for alias, item in DATASETS.items():
         if item.code == dataset:
             return alias
-    msg = f"Unknown dataset '{dataset}'. See list."
-    raise typer.BadParameter(msg, param_hint="--dataset")
+    codes = dataset_codes("")
+    matches = dataset_codes(dataset)[:3] or get_close_matches(
+        dataset, codes, n=2, cutoff=0.7
+    )
+    hint = f"Did you mean {' or '.join(matches)}?" if matches else "See list."
+    msg = f"Unknown dataset '{dataset}'. {hint}"
+    raise typer.BadParameter(msg, param_hint="DATASET")
 
 
 def invoke(command: typer.Typer, argv: list[str] | None) -> int:

@@ -10,9 +10,16 @@ readme = "README.md"
 keywords = ["offstreet", "parking", "nipkaart", "locations", "api"]
 dependencies = [
     "boto3>=1.40,<2",
+    "hamburg==5.0.0",
+    "mobidrom==0.1.0",
+    "odp-gent==1.0.0",
+    "odp-amsterdam==7.2.1",
     "rich>=15.0.0",
     "typer>=0.31.1",
 ]
+
+[project.scripts]
+offstreet = "app.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/nipkaart/offstreet-parking"
@@ -20,12 +27,6 @@ Repository = "https://github.com/nipkaart/offstreet-parking"
 Documentation = "https://github.com/nipkaart/offstreet-parking"
 
 [dependency-groups]
-cities = [
-  "hamburg==5.0.0",
-  "mobidrom==0.1.0",
-  "odp-gent==1.0.0",
-  "odp-amsterdam==7.2.1",
-]
 dev = [
   "pre-commit==3.8.0",
   "pre-commit-hooks==4.6.0",
@@ -36,9 +37,13 @@ dev = [
   "yamllint==1.38.0",
 ]
 
-[tool.uv]
-package = false
-default-groups = ["cities", "dev"]
+[build-system]
+requires = ["uv_build>=0.13,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "app"
 
 [tool.pylint.BASIC]
 good-names = [

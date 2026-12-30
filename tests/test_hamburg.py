@@ -14,11 +14,12 @@ from hamburg import ParkAndRide
 from hamburg.exceptions import UDPHamburgError
 
 import collector
+from app import delivery
 from app.adapters.germany import hamburg
+from app.delivery import run_once
 from app.export import export_dataset
 from app.observations import collect_observations
 from app.records import Collection, SourceError
-from collector import run_once
 
 
 def facility(**changes: object) -> ParkAndRide:
@@ -191,7 +192,7 @@ class HamburgDeliveryTests(unittest.TestCase):
         """All-source execution reports failure while delivering healthy sources."""
         with (
             patch.dict(
-                collector.os.environ,
+                delivery.os.environ,
                 {
                     "R2_ENDPOINT": "https://example.test",
                     "R2_BUCKET": "test",
@@ -199,9 +200,9 @@ class HamburgDeliveryTests(unittest.TestCase):
                     "AWS_SECRET_ACCESS_KEY": "test",
                 },
             ),
-            patch.object(collector.boto3, "client"),
+            patch.object(delivery.boto3, "client"),
             patch.object(
-                collector,
+                delivery,
                 "deliver_observations",
                 side_effect=["gent-key", SourceError("offline"), "key"],
             ) as deliver,

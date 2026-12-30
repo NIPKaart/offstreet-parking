@@ -6,8 +6,9 @@ WORKDIR /app
 ENV UV_PYTHON_DOWNLOADS=never
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-cache
+RUN uv sync --locked --no-dev --no-install-project --no-cache
 COPY . /app
+RUN uv sync --locked --no-dev --no-editable --no-cache
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
 ENTRYPOINT ["/app/.venv/bin/python"]
