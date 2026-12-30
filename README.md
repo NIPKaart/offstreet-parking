@@ -21,7 +21,7 @@
 
 ## About
 
-Collect Amsterdam car garages/P+R, Hamburg P+R, Gent garages/parking lots/P+R and selected Köln garages for [NIPKaart][nipkaart] as two separate streams, delivered as JSON files to a private Cloudflare R2 bucket. Core picks them up from there. This collector has no core API or database credentials.
+Collect Amsterdam car garages/P+R, Hamburg P+R, Gent garages/parking lots/P+R and selected garages in Köln and Dortmund for [NIPKaart][nipkaart] as two separate streams, delivered as JSON files to a private Cloudflare R2 bucket. Core picks them up from there. This collector has no core API or database credentials.
 
 Catalogs describe facilities; observations carry source times, status and general availability. Catalogs run daily. Only datasets with [observations enabled](docs/operations.md#catalog-only-registration) run the two-minute observation job.
 
@@ -50,14 +50,13 @@ Source HTTP and parsing live in the universal packages; this collector selects a
 | Amsterdam | Car garages and P+R |
 | Hamburg | P+R |
 | Gent | All facilities in the unified live feed |
+| [Dortmund](docs/dortmund.md) | 13 municipal garages, catalog only |
 | [Köln](docs/koeln.md) | 31 municipal garages, catalog only |
 | [Köln · Contipark](docs/operators.md) | Six additional garages, catalog only |
 
 See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
 
 The [Düsseldorf pilot](docs/duesseldorf.md) exports 31 reviewed garages locally for core review.
-
-The [Dortmund pilot](docs/dortmund.md) exports 13 reviewed garages locally without occupancy.
 
 ## Contributing
 

@@ -14,7 +14,11 @@ from app.datasets import DATASETS
 from examples.nrw import read_snapshot
 from scheduler import schedule, scheduled_commands
 
-CATALOG_ONLY = {"koeln": "koeln", "koeln-contipark": "contipark"}
+CATALOG_ONLY = {
+    "koeln": ("koeln", 31),
+    "koeln-contipark": ("contipark", 6),
+    "dortmund": ("dortmund", 13),
+}
 COMMAND = ["/app/.venv/bin/python", "/app/collector.py"]
 
 
@@ -58,17 +62,15 @@ class StreamTests(unittest.TestCase):
 
     def test_explicit_rejection(self) -> None:
         """A mistaken single-source request fails before credentials or network."""
-        with (
-            patch("collector.boto3.client") as client,
-            patch("sys.stderr"),
-            self.assertRaises(SystemExit) as error,
-        ):
-            collector.main(["--kind", "observations", "--city", "koeln"])
-        self.assertEqual(error.exception.code, 2)
-        client.assert_not_called()
+        with patch("collector.boto3.client") as client, patch("sys.stderr"):
+            for city in CATALOG_ONLY:
+                with self.subTest(city=city), self.assertRaises(SystemExit) as error:
+                    collector.main(["--kind", "observations", "--city", city])
+                self.assertEqual(error.exception.code, 2)
+            client.assert_not_called()
 
     def test_batch(self) -> None:
-        """One-shot observations skip both Köln catalogs while catalogs include them."""
+        """One-shot observations skip all catalog-only sources."""
         with (
             patch.dict(
                 os.environ,
@@ -103,7 +105,7 @@ class StreamTests(unittest.TestCase):
             patch("mobidrom.MOBIDROM.parking_collection") as fetch,
         ):
             client = factory.return_value
-            for city, folder in CATALOG_ONLY.items():
+            for city, (folder, count) in CATALOG_ONLY.items():
                 dataset = DATASETS[city]
                 snapshot = min((root / folder).glob("*.json"))
                 fetch.return_value = read_snapshot(
@@ -119,5 +121,5 @@ class StreamTests(unittest.TestCase):
                 )
                 payload = json.loads(body)
                 self.assertEqual(payload["format"], "nipkaart-offstreet-catalog-3")
-                self.assertEqual(payload["source_count"], 31 if city == "koeln" else 6)
-            self.assertEqual(client.put_object.call_count, 2)
+                self.assertEqual(payload["source_count"], count)
+            self.assertEqual(client.put_object.call_count, len(CATALOG_ONLY))

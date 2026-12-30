@@ -1,6 +1,6 @@
 # Dortmund garage catalog
 
-Local trial for [#737](https://github.com/NIPKaart/offstreet-parking/issues/737), 2026-12-30. No DATASETS registration, uploads, observations or automatic approval.
+Reviewed for [#737](https://github.com/NIPKaart/offstreet-parking/issues/737), 2026-12-30. Registered as `dortmund` for [daily catalog delivery](operations.md#catalog-only-registration). No observations or automatic approval. The example below runs locally without uploading.
 
 ```sh
 uv run python -m examples.dortmund --output catalog.json --snapshot tests/fixtures/nrw/dortmund/20261230T010622Z.json
