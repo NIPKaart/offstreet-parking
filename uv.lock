@@ -298,7 +298,7 @@ wheels = [
 [[package]]
 name = "hamburg"
 version = "0.0.0"
-source = { git = "https://github.com/klaasnicolaas/python-hamburg.git?rev=e9a78f14ae5ee8843501ca745369677ea9afed7b#e9a78f14ae5ee8843501ca745369677ea9afed7b" }
+source = { git = "https://github.com/klaasnicolaas/python-hamburg.git?rev=a8da60ca00a7c949bf8bf83957f2196212189d3e#a8da60ca00a7c949bf8bf83957f2196212189d3e" }
 dependencies = [
     { name = "aiohttp" },
     { name = "defusedxml" },
@@ -615,7 +615,7 @@ dev = [
 requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
     { name = "brussel", specifier = "==2.0.0" },
-    { name = "hamburg", git = "https://github.com/klaasnicolaas/python-hamburg.git?rev=e9a78f14ae5ee8843501ca745369677ea9afed7b" },
+    { name = "hamburg", git = "https://github.com/klaasnicolaas/python-hamburg.git?rev=a8da60ca00a7c949bf8bf83957f2196212189d3e" },
     { name = "liege", specifier = "==2.0.1" },
     { name = "mobidrom", specifier = "==0.1.0" },
     { name = "muenster", specifier = "==2.0.0" },
