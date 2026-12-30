@@ -1,9 +1,16 @@
-"""Check municipal names before filtering the full publication."""
+"""Select reviewed Belgian garages and preserve municipal identities."""
+
+from __future__ import annotations
 
 import logging
 from collections import Counter
+from typing import TYPE_CHECKING
 
-from app.records import SourceError
+from app.records import Collection, SourceError
+
+if TYPE_CHECKING:
+    from brussel import Garage as BrusselsGarage
+    from liege import Garage as LiegeGarage
 
 LOGGER = logging.getLogger(__name__)
 
@@ -27,3 +34,25 @@ def check_names(
     if any(actual[name] != 1 for name in selected):
         msg = f"Missing or ambiguous {city} garage selection"
         raise SourceError(msg)
+
+
+def garage_catalog(records: list[dict]) -> Collection:
+    """Return a complete selection in stable source ID order."""
+    records.sort(key=lambda record: record["external_id"])
+    return Collection(records, len(records), 1, complete=True)
+
+
+def garage_record(
+    row: BrusselsGarage | LiegeGarage, source_name: str, display_name: str | None = None
+) -> dict:
+    """Keep the original ID and name and match core's coordinate precision."""
+    return {
+        "external_id": str(row.garage_id),
+        "name": display_name or source_name,
+        "source_name": source_name,
+        "facility_type": "garage",
+        "geometry": {
+            "type": "Point",
+            "coordinates": [round(row.longitude, 7), round(row.latitude, 7)],
+        },
+    }
