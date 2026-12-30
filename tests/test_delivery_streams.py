@@ -24,11 +24,11 @@ from tests.samples import PUBLICATIONS
 OBSERVATIONS = ("be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages")
 CATALOG_ONLY = {
     "de-koeln-garages": 31,
+    "de-duesseldorf-garages": 31,
     "de-koeln-contipark": 6,
     "de-dortmund-garages": 13,
 }
 CATALOGS = (*OBSERVATIONS, *CATALOG_ONLY)
-LOCAL = DATASETS.keys() - set(CATALOGS)
 COMMAND = str(Path(sys.executable).with_name("offstreet"))
 
 
@@ -61,27 +61,30 @@ class StreamTests(unittest.TestCase):
 
     def test_local_only_registry(self) -> None:
         """An all-local registry leaves both services idle without credentials."""
-        local = {code: DATASETS[code] for code in LOCAL}
+        code = "de-duesseldorf-garages"
+        local = {code: replace(DATASETS[code], catalog_enabled=False)}
         with (
             patch.dict(DATASETS, local, clear=True),
             patch("app.delivery.boto3.client") as client,
         ):
             for kind in ("catalog", "observations"):
                 self.assertEqual(scheduled_commands(kind), {})
-                for code in LOCAL:
-                    result = CliRunner().invoke(app, ["collect", code, "--kind", kind])
-                    self.assertEqual(result.exit_code, 2)
+                result = CliRunner().invoke(app, ["collect", code, "--kind", kind])
+                self.assertEqual(result.exit_code, 2)
             client.assert_not_called()
 
     def test_disabled_delivery_keeps_pending(self) -> None:
         """Guard direct delivery calls as well as scheduled commands."""
+        code = "de-duesseldorf-garages"
         with (
+            patch.dict(
+                DATASETS, {code: replace(DATASETS[code], catalog_enabled=False)}
+            ),
             TemporaryDirectory() as tmp,
             patch("app.delivery.boto3.client") as factory,
             patch("app.delivery.export_dataset") as export,
             patch("app.delivery.collect_observations") as observe,
         ):
-            code = "de-duesseldorf-garages"
             client = factory.return_value
             directory = Path(tmp) / DATASETS[code].code
             with self.assertRaises(SourceError):

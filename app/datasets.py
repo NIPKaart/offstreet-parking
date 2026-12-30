@@ -279,6 +279,7 @@ DATASETS = register(
         code="de-duesseldorf-garages",
         selection="reviewed-garages",
         source=duesseldorf.Municipality,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Düsseldorf",
             publisher="Landeshauptstadt Düsseldorf",
