@@ -10,7 +10,7 @@ readme = "README.md"
 keywords = ["offstreet", "parking", "nipkaart", "locations", "api"]
 dependencies = [
     "boto3>=1.40,<2",
-    "hamburg==5.0.0",
+    "hamburg",
     "mobidrom==0.1.0",
     "odp-gent==2.0.0",
     "odp-amsterdam==7.2.1",
@@ -49,6 +49,9 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-root = ""
 module-name = "app"
+
+[tool.uv.sources]
+hamburg = { git = "https://github.com/klaasnicolaas/python-hamburg.git", rev = "e9a78f14ae5ee8843501ca745369677ea9afed7b" }
 
 [tool.pytest.ini_options]
 addopts = "--disable-socket --allow-unix-socket"

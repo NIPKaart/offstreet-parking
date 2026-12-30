@@ -17,11 +17,9 @@ The selection includes car garages and P+R, with general short-stay counts only.
 
 ## Hamburg
 
-`hamburg.park_and_ride_collection()` verifies pagination by count and ID. Deploy a core consumer supporting version-3 identity claims before delivery.
+The [municipal WFS](https://geodienste.hamburg.de/HH_WFS_P_und_R?SERVICE=WFS&REQUEST=GetCapabilities) publishes `de.hh.up:p_und_r` under [DL-DE-BY 2.0](https://suche.transparenz.hamburg.de/dataset/park-ride-anlagen-hamburg32). Credit Freie und Hansestadt Hamburg/BVM. Keep `de-ags` / `02000000`, `DE-HH` and the complete P+R selection. The former P+R API returned HTTP 503 on 2026-12-30. This change of source URL requires renewed approval in core for previously approved sources.
 
-The [official source](https://api.hamburg.de/datasets/v1/p_und_r) and [reuse terms](https://suche.transparenz.hamburg.de/dataset/park-ride-anlagen-hamburg32) were checked on 2026-10-10: 38 facilities, WGS84 points, DL-DE-BY-2.0 with attribution to Freie und Hansestadt Hamburg/BVM. The municipality is `de-ags` / `02000000`, region `DE-HH`; core must support that code scheme before approval.
-
-The catalog represents the published P+R selection, not all Hamburg garages. The former garage endpoint is unavailable and is not substituted into this selection. The numeric `gid`/feature ID changes when the source refreshes and must not be persisted as facility identity. Both streams preserve the original numeric source ID. Core resolves facility identity across versions; observations additionally carry same-fetch location claims so they can be matched without a catalog review for every refresh.
+On 2026-12-30 the WFS hits count and WGS84 GeoJSON download agreed on 37 facilities. The October catalog had 38, including a second Hochkamp point at 9.842514 E, 53.560717 N. Review its absence separately. Do not infer closure. Keep each complete WFS feature ID as supplied. IDs rotate, so core reconciles facility identity across revisions.
 
 Hamburg supplies nullable general capacity/free counts and local Berlin measurement times. Missing, ambiguous DST or invalid source times stay unknown; older readings remain old when fetched again. Counts do not imply accessible-space availability. There is no verified source-wide revision or guarantee that every reading updates each cycle. The [official metadata](https://metaver.de/trefferanzeige?docuuid=60D2A087-811B-4D55-9179-5F916DC5287F) describes a five-minute update cycle. The two-minute observation poll is an operator default, not a guarantee about each site's measurement cadence. Core retains its ten-minute freshness threshold on the original observation time; old or undated counts are never made current by fetching again.
 

@@ -254,7 +254,7 @@ DATASETS = register(
             publisher=(
                 "Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende"
             ),
-            source_url="https://api.hamburg.de/datasets/v1/p_und_r/collections/p_und_r/items",
+            source_url="https://geodienste.hamburg.de/HH_WFS_P_und_R",
             licence="DL-DE-BY-2.0",
             terms_url="https://suche.transparenz.hamburg.de/dataset/park-ride-anlagen-hamburg32",
             attribution=(
