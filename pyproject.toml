@@ -26,7 +26,9 @@ dev = [
   "pre-commit==3.8.0",
   "pre-commit-hooks==4.6.0",
   "pylint==4.2.1",
+  "pytest==9.2.0",
   "ruff==0.17.8",
+  "syrupy==8.0.2",
   "yamllint==1.38.0",
 ]
 
@@ -85,7 +87,8 @@ lint.ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*.py" = ["PT009", "PT027"] # Standard-library unittest, no pytest dependency
+"tests/*.py" = ["PT009", "PT027"] # Existing unittest assertions
+"tests/test_snapshots.py" = ["S101"] # Syrupy uses pytest assertion rewriting
 
 [tool.ruff.lint.flake8-pytest-style]
 mark-parentheses = false

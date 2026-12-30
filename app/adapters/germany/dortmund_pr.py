@@ -1,34 +1,27 @@
-"""Dortmund park and ride facilities."""
+"""Reviewed Dortmund P+R facilities from MOBIDROM."""
+
+import re
 
 from mobidrom import ParkingFeed
 
-from app.adapters.germany.dortmund import DortmundSelection
-from app.providers.mobidrom import MobidromCatalog
-
-REVIEW = {
-    "park-and-ride-dortmund-553258": ("P&R Westfalenpark", 7.465905, 51.49663),
-    "park-and-ride-dortmund-553319": ("P&R Hafen", 7.443771399999989, 51.52291),
-    "park-and-ride-dortmund-553203": (
-        "P&R Schulte-Rödding",
-        7.489934399999955,
-        51.549355,
-    ),
-    "park-and-ride-dortmund-553286": ("P&R Hauptfriedhof", 7.533066, 51.507725),
-}
+from app.providers.mobidrom import FacilitySelection, MobidromCatalog
 
 
-SITES = DortmundSelection(
-    review=REVIEW,
+def is_park_and_ride(identity: str) -> bool:
+    """Use only the municipal P+R distribution and its own ID namespace."""
+    return bool(re.fullmatch(r"park-and-ride-dortmund-[0-9]+", identity))
+
+
+SELECTION = FacilitySelection(
     feed=ParkingFeed.PR_DORTMUND,
     bounds=(7.43, 51.48, 7.55, 51.56),
-    expected={key: row[0] for key, row in REVIEW.items()},
-    require_full_roster=True,
     source_type="other",
+    facility_type="park_and_ride",
+    includes=is_park_and_ride,
 )
 
 
 class ParkAndRide(MobidromCatalog):
     """Keep the P+R catalog separate from the garage selection."""
 
-    garages = SITES
-    facility_type = "park_and_ride"
+    selection = SELECTION

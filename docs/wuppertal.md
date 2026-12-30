@@ -14,7 +14,7 @@ Every row says `carPark`, even `3[Wegnerstraße - Onstreet]`. The five garages b
 | 34[St. Josef] | 7.14262, 51.25903 | [Bergstraße hospital garage, visitor tariff](https://www.parkinglist.de/parkplatz/wuppertal/parkhaus-bergstrasse-sankt-josef-krankenhaus-wuppertal-2771) | 180 |
 | 35[Hofaue City] | 7.15118, 51.25700 | [Contipark garage, hourly tariff](https://www.contipark.de/de/parken/wuppertal/parkhaus-hofaue-city/) | 343 |
 
-The [reviewed list](../app/adapters/germany/wuppertal.py) pins all 61 original IDs, including 56 exclusions. Of those, 35 lacked general counts, one had zero capacity and a count, and 20 lacked sufficient evidence here for inclusion as distinct public garages. For example, [Kleine Klotzbahn](https://www.bb-parkhaus.de/index.php/staedte/wuppertal/parkplatz-kleine-klotzbahn) is listed as a surface lot by the operator. Other types and unclear sites stay out. Reject either stream on any roster change, duplicate, or changed selected name, type or out-of-window point. A full roster proves completeness only for this fixed selection.
+The [adapter](../app/adapters/germany/wuppertal.py) includes the five reviewed IDs. The other 56 records in the December sample lacked sufficient evidence to classify them as distinct public garages. For example, [Kleine Klotzbahn](https://www.bb-parkhaus.de/index.php/staedte/wuppertal/parkplatz-kleine-klotzbahn) is listed as a surface lot by the operator. Apply the [same selection](sources.md#evidence-required-before-delivery) to catalogs and observations.
 
 ## Comparison on 29 December 2026 UTC
 

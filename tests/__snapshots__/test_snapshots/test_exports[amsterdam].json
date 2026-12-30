@@ -1,0 +1,64 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "nl-amsterdam-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "source-original-ID",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            4.9,
+            52.37
+          ],
+          "type": "Point"
+        },
+        "name": "Example P+R",
+        "source_name": "PR-123_ Example P+R (opendata)"
+      }
+    ],
+    "selection": "car-garages-and-pr",
+    "source": {
+      "area": {
+        "country": "NL",
+        "municipality": {
+          "code": "GM0363",
+          "name": "Amsterdam",
+          "scheme": "nl-cbs"
+        },
+        "subdivision": "NL-NH"
+      },
+      "attribution": "Gemeente Amsterdam; Actuele beschikbaarheid Parkeergarages; CC-BY 4.0.",
+      "bounds": [
+        4.65,
+        52.2,
+        5.15,
+        52.5
+      ],
+      "expected_interval_hours": 24,
+      "licence": "CC-BY-4.0",
+      "name": "Amsterdam parkeergarages en P+R",
+      "publisher": "Gemeente Amsterdam",
+      "source_url": "https://p-info.vorin-amsterdam.nl/v1/ParkingLocation.json",
+      "terms_url": "https://data.overheid.nl/dataset/9orkef6t-au29g"
+    },
+    "source_count": 1
+  },
+  "observations": {
+    "dataset": "nl-amsterdam-garages",
+    "format": "nipkaart-offstreet-observations-2",
+    "records": [
+      {
+        "available": 27,
+        "capacity": 120,
+        "external_id": "source-original-ID",
+        "observed_at": "2026-09-28T00:00:00Z",
+        "source_state": "ok",
+        "status": null
+      }
+    ],
+    "selection": "car-garages-and-pr",
+    "source_count": 1
+  }
+}

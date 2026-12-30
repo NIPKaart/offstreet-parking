@@ -1,0 +1,1099 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-duesseldorf-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "103[Heerdt]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.7194976806640625,
+            51.240840911865234
+          ],
+          "type": "Point"
+        },
+        "name": "Heerdt",
+        "source_name": "Heerdt"
+      },
+      {
+        "external_id": "108[PH 17 - Grupellostraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.788589954376221,
+            51.219932556152344
+          ],
+          "type": "Point"
+        },
+        "name": "PH 17 - Grupellostraße",
+        "source_name": "PH 17 - Grupellostraße"
+      },
+      {
+        "external_id": "10[PH 10 - Bleichstraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.785523891448975,
+            51.22801971435547
+          ],
+          "type": "Point"
+        },
+        "name": "PH 10 - Bleichstraße",
+        "source_name": "PH 10 - Bleichstraße"
+      },
+      {
+        "external_id": "11[PH 11 - Stadtmitte]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.787266254425049,
+            51.22615432739258
+          ],
+          "type": "Point"
+        },
+        "name": "PH 11 - Stadtmitte",
+        "source_name": "PH 11 - Stadtmitte"
+      },
+      {
+        "external_id": "12[PH 12 - Kaufhof Wehrhahn]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.788607120513916,
+            51.22724151611328
+          ],
+          "type": "Point"
+        },
+        "name": "PH 12 - Kaufhof Wehrhahn",
+        "source_name": "PH 12 - Kaufhof Wehrhahn"
+      },
+      {
+        "external_id": "13[PH 13 - Am Wehrhahn 72]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.793665885925293,
+            51.229331970214844
+          ],
+          "type": "Point"
+        },
+        "name": "PH 13 - Am Wehrhahn 72",
+        "source_name": "PH 13 - Am Wehrhahn 72"
+      },
+      {
+        "external_id": "16[PH 16 - Japan-Center]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.788805961608887,
+            51.22244644165039
+          ],
+          "type": "Point"
+        },
+        "name": "PH 16 - Japan-Center",
+        "source_name": "PH 16 - Japan-Center"
+      },
+      {
+        "external_id": "18[PH 18 - Bendemannstraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.791868686676025,
+            51.22316360473633
+          ],
+          "type": "Point"
+        },
+        "name": "PH 18 - Bendemannstraße",
+        "source_name": "PH 18 - Bendemannstraße"
+      },
+      {
+        "external_id": "1[PH 01 - Ratinger Tor]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.776332855224609,
+            51.23004913330078
+          ],
+          "type": "Point"
+        },
+        "name": "PH 01 - Ratinger Tor",
+        "source_name": "PH 01 - Ratinger Tor"
+      },
+      {
+        "external_id": "20[PH 20 - Charlottenstr. 50]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.787352085113525,
+            51.22105407714844
+          ],
+          "type": "Point"
+        },
+        "name": "PH 20 - Charlottenstr. 50",
+        "source_name": "PH 20 - Charlottenstr. 50"
+      },
+      {
+        "external_id": "21[PH 21 - ParkCenter Kö]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.7839837074279785,
+            51.22153091430664
+          ],
+          "type": "Point"
+        },
+        "name": "PH 21 - ParkCenter Kö",
+        "source_name": "PH 21 - ParkCenter Kö"
+      },
+      {
+        "external_id": "22[PH 22 - Kreuzstraße 27]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.784554958343506,
+            51.223487854003906
+          ],
+          "type": "Point"
+        },
+        "name": "PH 22 - Kreuzstraße 27",
+        "source_name": "PH 22 - Kreuzstraße 27"
+      },
+      {
+        "external_id": "23[PH 23 - Crown]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.782958507537842,
+            51.21938705444336
+          ],
+          "type": "Point"
+        },
+        "name": "PH 23 - Crown",
+        "source_name": "PH 23 - Crown"
+      },
+      {
+        "external_id": "25[PH 25 - Talstraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.77999210357666,
+            51.217098236083984
+          ],
+          "type": "Point"
+        },
+        "name": "PH 25 - Talstraße",
+        "source_name": "PH 25 - Talstraße"
+      },
+      {
+        "external_id": "29[PH 29 - Friedrichstr.]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777180194854736,
+            51.215362548828125
+          ],
+          "type": "Point"
+        },
+        "name": "PH 29 - Friedrichstr.",
+        "source_name": "PH 29 - Friedrichstr."
+      },
+      {
+        "external_id": "34[PH 34 - Kaiser-Park]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777860641479492,
+            51.23808288574219
+          ],
+          "type": "Point"
+        },
+        "name": "PH 34 - Kaiser-Park",
+        "source_name": "PH 34 - Kaiser-Park"
+      },
+      {
+        "external_id": "39[PH 39 - Kö-Galerie]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.780736923217773,
+            51.22176742553711
+          ],
+          "type": "Point"
+        },
+        "name": "PH 39 - Kö-Galerie",
+        "source_name": "PH 39 - Kö-Galerie"
+      },
+      {
+        "external_id": "3[PH 03 - Kunsthalle]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.775793552398682,
+            51.22734451293945
+          ],
+          "type": "Point"
+        },
+        "name": "PH 03 - Kunsthalle",
+        "source_name": "PH 03 - Kunsthalle"
+      },
+      {
+        "external_id": "40[PH 40 - Kreuzstraße 62]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.783511161804199,
+            51.22199630737305
+          ],
+          "type": "Point"
+        },
+        "name": "PH 40 - Kreuzstraße 62",
+        "source_name": "PH 40 - Kreuzstraße 62"
+      },
+      {
+        "external_id": "42[PH 42 - Rheinufer]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.769657611846924,
+            51.22404861450195
+          ],
+          "type": "Point"
+        },
+        "name": "PH 42 - Rheinufer",
+        "source_name": "PH 42 - Rheinufer"
+      },
+      {
+        "external_id": "46[PH 46 - SCHADOW ARKADEN]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.781965255737305,
+            51.22502899169922
+          ],
+          "type": "Point"
+        },
+        "name": "PH 46 - SCHADOW ARKADEN",
+        "source_name": "PH 46 - SCHADOW ARKADEN"
+      },
+      {
+        "external_id": "48[PH 48 - SEVENS/Saturn]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.780619144439697,
+            51.22257995605469
+          ],
+          "type": "Point"
+        },
+        "name": "PH 48 - SEVENS/Saturn",
+        "source_name": "PH 48 - SEVENS/Saturn"
+      },
+      {
+        "external_id": "4[PH 04 - Carlsplatz]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.773784637451172,
+            51.22285842895508
+          ],
+          "type": "Point"
+        },
+        "name": "PH 04 - Carlsplatz",
+        "source_name": "PH 04 - Carlsplatz"
+      },
+      {
+        "external_id": "50[PH 50 - KÖ 59]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777712345123291,
+            51.22010803222656
+          ],
+          "type": "Point"
+        },
+        "name": "PH 50 - KÖ 59",
+        "source_name": "PH 50 - KÖ 59"
+      },
+      {
+        "external_id": "51[PH 51 - GAP 15]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.775907039642334,
+            51.21957778930664
+          ],
+          "type": "Point"
+        },
+        "name": "PH 51 - GAP 15",
+        "source_name": "PH 51 - GAP 15"
+      },
+      {
+        "external_id": "52[PH 52 - Düsseldorf Arcaden]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.773777008056641,
+            51.20890426635742
+          ],
+          "type": "Point"
+        },
+        "name": "PH 52 - Düsseldorf Arcaden",
+        "source_name": "PH 52 - Düsseldorf Arcaden"
+      },
+      {
+        "external_id": "53[PH 53 - Kö-Bogen/Breuninger]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.778207302093506,
+            51.22658157348633
+          ],
+          "type": "Point"
+        },
+        "name": "PH 53 - Kö-Bogen/Breuninger",
+        "source_name": "PH 53 - Kö-Bogen/Breuninger"
+      },
+      {
+        "external_id": "5[PH 05 - Carsch-Haus]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.776519775390625,
+            51.22438430786133
+          ],
+          "type": "Point"
+        },
+        "name": "PH 05 - Carsch-Haus",
+        "source_name": "PH 05 - Carsch-Haus"
+      },
+      {
+        "external_id": "6[PH 06 - Kaufhof Kö]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777757167816162,
+            51.22590255737305
+          ],
+          "type": "Point"
+        },
+        "name": "PH 06 - Kaufhof Kö",
+        "source_name": "PH 06 - Kaufhof Kö"
+      },
+      {
+        "external_id": "72[PH 54 - Barbarossaplatz]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.753287315368652,
+            51.231361389160156
+          ],
+          "type": "Point"
+        },
+        "name": "PH 54 - Barbarossaplatz",
+        "source_name": "PH 54 - Barbarossaplatz"
+      },
+      {
+        "external_id": "9[PH 09 - KII / Schauspielhaus]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.78297233581543,
+            51.22742462158203
+          ],
+          "type": "Point"
+        },
+        "name": "PH 09 - KII / Schauspielhaus",
+        "source_name": "PH 09 - KII / Schauspielhaus"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05111000",
+          "name": "Düsseldorf",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Landeshauptstadt Düsseldorf, Parkplätze Düsseldorf (MOBIDROM), Datenlizenz Deutschland - Namensnennung - Version 2.0 (https://www.govdata.de/dl-de/by-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        6.715,
+        51.205,
+        6.805,
+        51.245
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-BY-2.0",
+      "name": "Parkplätze Düsseldorf",
+      "publisher": "Landeshauptstadt Düsseldorf",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-duesseldorf.json",
+      "terms_url": "https://www.govdata.de/dl-de/by-2-0"
+    },
+    "source_count": 31
+  },
+  "observations": {
+    "dataset": "de-duesseldorf-garages",
+    "format": "nipkaart-offstreet-observations-3",
+    "identity_records": [
+      {
+        "external_id": "103[Heerdt]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.7194976806640625,
+            51.240840911865234
+          ],
+          "type": "Point"
+        },
+        "name": "Heerdt",
+        "source_name": "Heerdt"
+      },
+      {
+        "external_id": "108[PH 17 - Grupellostraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.788589954376221,
+            51.219932556152344
+          ],
+          "type": "Point"
+        },
+        "name": "PH 17 - Grupellostraße",
+        "source_name": "PH 17 - Grupellostraße"
+      },
+      {
+        "external_id": "10[PH 10 - Bleichstraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.785523891448975,
+            51.22801971435547
+          ],
+          "type": "Point"
+        },
+        "name": "PH 10 - Bleichstraße",
+        "source_name": "PH 10 - Bleichstraße"
+      },
+      {
+        "external_id": "11[PH 11 - Stadtmitte]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.787266254425049,
+            51.22615432739258
+          ],
+          "type": "Point"
+        },
+        "name": "PH 11 - Stadtmitte",
+        "source_name": "PH 11 - Stadtmitte"
+      },
+      {
+        "external_id": "12[PH 12 - Kaufhof Wehrhahn]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.788607120513916,
+            51.22724151611328
+          ],
+          "type": "Point"
+        },
+        "name": "PH 12 - Kaufhof Wehrhahn",
+        "source_name": "PH 12 - Kaufhof Wehrhahn"
+      },
+      {
+        "external_id": "13[PH 13 - Am Wehrhahn 72]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.793665885925293,
+            51.229331970214844
+          ],
+          "type": "Point"
+        },
+        "name": "PH 13 - Am Wehrhahn 72",
+        "source_name": "PH 13 - Am Wehrhahn 72"
+      },
+      {
+        "external_id": "16[PH 16 - Japan-Center]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.788805961608887,
+            51.22244644165039
+          ],
+          "type": "Point"
+        },
+        "name": "PH 16 - Japan-Center",
+        "source_name": "PH 16 - Japan-Center"
+      },
+      {
+        "external_id": "18[PH 18 - Bendemannstraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.791868686676025,
+            51.22316360473633
+          ],
+          "type": "Point"
+        },
+        "name": "PH 18 - Bendemannstraße",
+        "source_name": "PH 18 - Bendemannstraße"
+      },
+      {
+        "external_id": "1[PH 01 - Ratinger Tor]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.776332855224609,
+            51.23004913330078
+          ],
+          "type": "Point"
+        },
+        "name": "PH 01 - Ratinger Tor",
+        "source_name": "PH 01 - Ratinger Tor"
+      },
+      {
+        "external_id": "20[PH 20 - Charlottenstr. 50]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.787352085113525,
+            51.22105407714844
+          ],
+          "type": "Point"
+        },
+        "name": "PH 20 - Charlottenstr. 50",
+        "source_name": "PH 20 - Charlottenstr. 50"
+      },
+      {
+        "external_id": "21[PH 21 - ParkCenter Kö]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.7839837074279785,
+            51.22153091430664
+          ],
+          "type": "Point"
+        },
+        "name": "PH 21 - ParkCenter Kö",
+        "source_name": "PH 21 - ParkCenter Kö"
+      },
+      {
+        "external_id": "22[PH 22 - Kreuzstraße 27]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.784554958343506,
+            51.223487854003906
+          ],
+          "type": "Point"
+        },
+        "name": "PH 22 - Kreuzstraße 27",
+        "source_name": "PH 22 - Kreuzstraße 27"
+      },
+      {
+        "external_id": "23[PH 23 - Crown]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.782958507537842,
+            51.21938705444336
+          ],
+          "type": "Point"
+        },
+        "name": "PH 23 - Crown",
+        "source_name": "PH 23 - Crown"
+      },
+      {
+        "external_id": "25[PH 25 - Talstraße]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.77999210357666,
+            51.217098236083984
+          ],
+          "type": "Point"
+        },
+        "name": "PH 25 - Talstraße",
+        "source_name": "PH 25 - Talstraße"
+      },
+      {
+        "external_id": "29[PH 29 - Friedrichstr.]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777180194854736,
+            51.215362548828125
+          ],
+          "type": "Point"
+        },
+        "name": "PH 29 - Friedrichstr.",
+        "source_name": "PH 29 - Friedrichstr."
+      },
+      {
+        "external_id": "34[PH 34 - Kaiser-Park]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777860641479492,
+            51.23808288574219
+          ],
+          "type": "Point"
+        },
+        "name": "PH 34 - Kaiser-Park",
+        "source_name": "PH 34 - Kaiser-Park"
+      },
+      {
+        "external_id": "39[PH 39 - Kö-Galerie]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.780736923217773,
+            51.22176742553711
+          ],
+          "type": "Point"
+        },
+        "name": "PH 39 - Kö-Galerie",
+        "source_name": "PH 39 - Kö-Galerie"
+      },
+      {
+        "external_id": "3[PH 03 - Kunsthalle]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.775793552398682,
+            51.22734451293945
+          ],
+          "type": "Point"
+        },
+        "name": "PH 03 - Kunsthalle",
+        "source_name": "PH 03 - Kunsthalle"
+      },
+      {
+        "external_id": "40[PH 40 - Kreuzstraße 62]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.783511161804199,
+            51.22199630737305
+          ],
+          "type": "Point"
+        },
+        "name": "PH 40 - Kreuzstraße 62",
+        "source_name": "PH 40 - Kreuzstraße 62"
+      },
+      {
+        "external_id": "42[PH 42 - Rheinufer]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.769657611846924,
+            51.22404861450195
+          ],
+          "type": "Point"
+        },
+        "name": "PH 42 - Rheinufer",
+        "source_name": "PH 42 - Rheinufer"
+      },
+      {
+        "external_id": "46[PH 46 - SCHADOW ARKADEN]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.781965255737305,
+            51.22502899169922
+          ],
+          "type": "Point"
+        },
+        "name": "PH 46 - SCHADOW ARKADEN",
+        "source_name": "PH 46 - SCHADOW ARKADEN"
+      },
+      {
+        "external_id": "48[PH 48 - SEVENS/Saturn]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.780619144439697,
+            51.22257995605469
+          ],
+          "type": "Point"
+        },
+        "name": "PH 48 - SEVENS/Saturn",
+        "source_name": "PH 48 - SEVENS/Saturn"
+      },
+      {
+        "external_id": "4[PH 04 - Carlsplatz]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.773784637451172,
+            51.22285842895508
+          ],
+          "type": "Point"
+        },
+        "name": "PH 04 - Carlsplatz",
+        "source_name": "PH 04 - Carlsplatz"
+      },
+      {
+        "external_id": "50[PH 50 - KÖ 59]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777712345123291,
+            51.22010803222656
+          ],
+          "type": "Point"
+        },
+        "name": "PH 50 - KÖ 59",
+        "source_name": "PH 50 - KÖ 59"
+      },
+      {
+        "external_id": "51[PH 51 - GAP 15]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.775907039642334,
+            51.21957778930664
+          ],
+          "type": "Point"
+        },
+        "name": "PH 51 - GAP 15",
+        "source_name": "PH 51 - GAP 15"
+      },
+      {
+        "external_id": "52[PH 52 - Düsseldorf Arcaden]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.773777008056641,
+            51.20890426635742
+          ],
+          "type": "Point"
+        },
+        "name": "PH 52 - Düsseldorf Arcaden",
+        "source_name": "PH 52 - Düsseldorf Arcaden"
+      },
+      {
+        "external_id": "53[PH 53 - Kö-Bogen/Breuninger]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.778207302093506,
+            51.22658157348633
+          ],
+          "type": "Point"
+        },
+        "name": "PH 53 - Kö-Bogen/Breuninger",
+        "source_name": "PH 53 - Kö-Bogen/Breuninger"
+      },
+      {
+        "external_id": "5[PH 05 - Carsch-Haus]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.776519775390625,
+            51.22438430786133
+          ],
+          "type": "Point"
+        },
+        "name": "PH 05 - Carsch-Haus",
+        "source_name": "PH 05 - Carsch-Haus"
+      },
+      {
+        "external_id": "6[PH 06 - Kaufhof Kö]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.777757167816162,
+            51.22590255737305
+          ],
+          "type": "Point"
+        },
+        "name": "PH 06 - Kaufhof Kö",
+        "source_name": "PH 06 - Kaufhof Kö"
+      },
+      {
+        "external_id": "72[PH 54 - Barbarossaplatz]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.753287315368652,
+            51.231361389160156
+          ],
+          "type": "Point"
+        },
+        "name": "PH 54 - Barbarossaplatz",
+        "source_name": "PH 54 - Barbarossaplatz"
+      },
+      {
+        "external_id": "9[PH 09 - KII / Schauspielhaus]",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            6.78297233581543,
+            51.22742462158203
+          ],
+          "type": "Point"
+        },
+        "name": "PH 09 - KII / Schauspielhaus",
+        "source_name": "PH 09 - KII / Schauspielhaus"
+      }
+    ],
+    "records": [
+      {
+        "available": 54,
+        "capacity": 150,
+        "external_id": "103[Heerdt]",
+        "observed_at": "2026-12-29T10:28:00Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": null,
+        "external_id": "108[PH 17 - Grupellostraße]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 0,
+        "capacity": 389,
+        "external_id": "10[PH 10 - Bleichstraße]",
+        "observed_at": "2026-12-29T10:28:38.688000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": null,
+        "external_id": "11[PH 11 - Stadtmitte]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 277,
+        "capacity": 410,
+        "external_id": "12[PH 12 - Kaufhof Wehrhahn]",
+        "observed_at": "2026-12-29T10:29:00.784000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 52,
+        "capacity": 100,
+        "external_id": "13[PH 13 - Am Wehrhahn 72]",
+        "observed_at": "2026-12-29T10:27:55.919000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 145,
+        "capacity": 480,
+        "external_id": "16[PH 16 - Japan-Center]",
+        "observed_at": "2026-12-29T10:28:04.809000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 190,
+        "capacity": 250,
+        "external_id": "18[PH 18 - Bendemannstraße]",
+        "observed_at": "2026-12-29T10:28:01.450000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 145,
+        "capacity": 300,
+        "external_id": "1[PH 01 - Ratinger Tor]",
+        "observed_at": "2026-12-29T10:28:09.147000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 34,
+        "capacity": 230,
+        "external_id": "20[PH 20 - Charlottenstr. 50]",
+        "observed_at": "2026-12-29T10:28:40.274000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": null,
+        "external_id": "21[PH 21 - ParkCenter Kö]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 30,
+        "capacity": 240,
+        "external_id": "22[PH 22 - Kreuzstraße 27]",
+        "observed_at": "2026-12-29T10:27:17.100000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 94,
+        "capacity": 445,
+        "external_id": "23[PH 23 - Crown]",
+        "observed_at": "2026-12-29T10:27:46.819000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 357,
+        "capacity": 500,
+        "external_id": "25[PH 25 - Talstraße]",
+        "observed_at": "2026-12-29T10:27:26.373000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 360,
+        "capacity": 360,
+        "external_id": "29[PH 29 - Friedrichstr.]",
+        "observed_at": "2026-12-29T10:28:10.257000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": 75,
+        "external_id": "34[PH 34 - Kaiser-Park]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 406,
+        "capacity": 544,
+        "external_id": "39[PH 39 - Kö-Galerie]",
+        "observed_at": "2026-12-29T10:27:32.418000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 12,
+        "capacity": 100,
+        "external_id": "3[PH 03 - Kunsthalle]",
+        "observed_at": "2026-12-29T10:27:42.363000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": null,
+        "external_id": "40[PH 40 - Kreuzstraße 62]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 371,
+        "capacity": 607,
+        "external_id": "42[PH 42 - Rheinufer]",
+        "observed_at": "2026-12-29T10:27:38.465000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 54,
+        "capacity": 660,
+        "external_id": "46[PH 46 - SCHADOW ARKADEN]",
+        "observed_at": "2026-12-29T10:28:38.694000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 134,
+        "capacity": 294,
+        "external_id": "48[PH 48 - SEVENS/Saturn]",
+        "observed_at": "2026-12-29T10:28:04.798000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 83,
+        "capacity": 384,
+        "external_id": "4[PH 04 - Carlsplatz]",
+        "observed_at": "2026-12-29T10:27:45.064000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 11,
+        "capacity": 300,
+        "external_id": "50[PH 50 - KÖ 59]",
+        "observed_at": "2026-12-29T10:27:42.916000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": 250,
+        "external_id": "51[PH 51 - GAP 15]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 641,
+        "capacity": 641,
+        "external_id": "52[PH 52 - Düsseldorf Arcaden]",
+        "observed_at": "2026-12-29T10:27:39.013000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 37,
+        "capacity": 660,
+        "external_id": "53[PH 53 - Kö-Bogen/Breuninger]",
+        "observed_at": "2026-12-29T10:27:25.824000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": null,
+        "external_id": "5[PH 05 - Carsch-Haus]",
+        "observed_at": "2026-12-29T10:00:10.005000Z",
+        "source_state": "ok",
+        "status": null
+      },
+      {
+        "available": 116,
+        "capacity": 322,
+        "external_id": "6[PH 06 - Kaufhof Kö]",
+        "observed_at": "2026-12-29T10:27:47.914000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 152,
+        "capacity": 166,
+        "external_id": "72[PH 54 - Barbarossaplatz]",
+        "observed_at": "2026-12-29T10:28:35.187000Z",
+        "source_state": "ok",
+        "status": "counting"
+      },
+      {
+        "available": 442,
+        "capacity": 667,
+        "external_id": "9[PH 09 - KII / Schauspielhaus]",
+        "observed_at": "2026-12-29T10:27:58.729000Z",
+        "source_state": "ok",
+        "status": "counting"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source_count": 31
+  }
+}

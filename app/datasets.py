@@ -193,7 +193,7 @@ DATASETS = {
         description=SourceDescription(
             name="Parkplätze Köln",
             publisher="Stadt Köln",
-            source_url=koeln.GARAGES.feed.value,
+            source_url=koeln.SELECTION.feed.value,
             licence="DL-DE-ZERO-2.0",
             terms_url="https://www.govdata.de/dl-de/zero-2-0",
             attribution=(
@@ -207,7 +207,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05315000",
             municipality_name="Köln",
-            bounds=koeln.GARAGES.bounds,
+            bounds=koeln.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
@@ -221,7 +221,7 @@ DATASETS = {
             publisher=(
                 "Contipark Parkgaragen GmbH und Contipark International Parking GmbH"
             ),
-            source_url=contipark_koeln.GARAGES.feed.value,
+            source_url=contipark_koeln.SELECTION.feed.value,
             licence="DL-DE-BY-2.0",
             terms_url="https://www.govdata.de/dl-de/by-2-0",
             attribution=(
@@ -236,7 +236,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05315000",
             municipality_name="Köln",
-            bounds=contipark_koeln.GARAGES.bounds,
+            bounds=contipark_koeln.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
@@ -248,7 +248,7 @@ DATASETS = {
         description=SourceDescription(
             name="Parkplätze Dortmund",
             publisher="Stadt Dortmund",
-            source_url=dortmund.GARAGES.feed.value,
+            source_url=dortmund.SELECTION.feed.value,
             licence="DL-DE-ZERO-2.0",
             terms_url="https://www.govdata.de/dl-de/zero-2-0",
             attribution=(
@@ -262,7 +262,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05913000",
             municipality_name="Dortmund",
-            bounds=dortmund.GARAGES.bounds,
+            bounds=dortmund.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
@@ -273,7 +273,7 @@ DATASETS = {
         description=SourceDescription(
             name="Parkplätze Düsseldorf",
             publisher="Landeshauptstadt Düsseldorf",
-            source_url=duesseldorf.GARAGES.feed.value,
+            source_url=duesseldorf.SELECTION.feed.value,
             licence="DL-DE-BY-2.0",
             terms_url="https://www.govdata.de/dl-de/by-2-0",
             attribution=(
@@ -287,7 +287,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05111000",
             municipality_name="Düsseldorf",
-            bounds=duesseldorf.GARAGES.bounds,
+            bounds=duesseldorf.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
@@ -298,7 +298,7 @@ DATASETS = {
         description=SourceDescription(
             name="Parkplätze Wuppertal",
             publisher="Stadt Wuppertal",
-            source_url=wuppertal.GARAGES.feed.value,
+            source_url=wuppertal.SELECTION.feed.value,
             licence="DL-DE-ZERO-2.0",
             terms_url="https://www.govdata.de/dl-de/zero-2-0",
             attribution=(
@@ -312,7 +312,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05124000",
             municipality_name="Wuppertal",
-            bounds=wuppertal.GARAGES.bounds,
+            bounds=wuppertal.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
@@ -323,7 +323,7 @@ DATASETS = {
         description=SourceDescription(
             name="Park+Ride Dortmund",
             publisher="Stadt Dortmund",
-            source_url=dortmund_pr.SITES.feed.value,
+            source_url=dortmund_pr.SELECTION.feed.value,
             licence="DL-DE-ZERO-2.0",
             terms_url="https://www.govdata.de/dl-de/zero-2-0",
             attribution=(
@@ -337,7 +337,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05913000",
             municipality_name="Dortmund",
-            bounds=dortmund_pr.SITES.bounds,
+            bounds=dortmund_pr.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
@@ -348,7 +348,7 @@ DATASETS = {
         description=SourceDescription(
             name="Parkplätze Bielefeld",
             publisher="Stadt Bielefeld",
-            source_url=bielefeld.SITES.feed.value,
+            source_url=bielefeld.SELECTION.feed.value,
             licence="CC-BY-4.0",
             terms_url="https://creativecommons.org/licenses/by/4.0/",
             attribution=(
@@ -363,7 +363,7 @@ DATASETS = {
             municipality_scheme="de-ags",
             municipality_code="05711000",
             municipality_name="Bielefeld",
-            bounds=bielefeld.SITES.bounds,
+            bounds=bielefeld.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),

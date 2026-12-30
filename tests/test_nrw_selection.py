@@ -12,15 +12,16 @@ from mobidrom import MOBIDROM, ParkingFeed
 from app.datasets import DATASETS
 from app.export import export_dataset
 from app.observations import export_observations
-from app.providers.mobidrom import MobidromObservations, ReviewedGarages
+from app.providers.mobidrom import FacilitySelection, MobidromObservations
 from app.records import SourceError
 
 # See docs/sources.md for the independent city listing and review boundary.
-DOM = ReviewedGarages(
+DOM = FacilitySelection(
     feed=ParkingFeed.PARKING_KOELN,
     bounds=(6.959, 50.9395, 6.962, 50.941),
-    expected={"PH02": "Am Dom", "PH09": "Philharmonie"},
-    excluded=frozenset({"PH03"}),
+    source_type="carPark",
+    facility_type="garage",
+    includes={"PH02", "PH09"}.__contains__,
 )
 FIXTURES = Path(__file__).parent / "fixtures" / "nrw" / "koeln"
 
@@ -28,7 +29,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "nrw" / "koeln"
 class Sample(MobidromObservations):
     """Use the shared provider for a bounded, test-only selection."""
 
-    garages = DOM
+    selection = DOM
 
 
 class SelectionTests(unittest.IsolatedAsyncioTestCase):
@@ -99,7 +100,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                 for r in json.loads(body)["parkingPublicationLight"]["parkingSite"]
                 if r["id"] == key
             )
-            for key in DOM.expected
+            for key in ("PH02", "PH09")
         ]
         moved = {
             **first,
@@ -116,11 +117,10 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
             for rows, reason in (
                 (None, "parkingSite"),
                 ([], "parkingSite"),
-                ([first], "missing.*PH09"),
-                ([first, newcomer], "new candidate.*PH99.*missing.*PH09"),
-                ([first, second, newcomer], "new candidate.*PH99"),
+                ([newcomer], "empty facility selection"),
+                ([first, second, newcomer, newcomer], "duplicate.*PH99"),
                 ([first, second, first], "duplicate.*PH02"),
-                ([{**first, "name": "Other"}, second], "renamed.*PH02"),
+                ([{**first, "name": " "}, second], "missing name.*PH02"),
                 ([{**first, "type": "other"}, second], "changed type.*PH02"),
                 ([moved, second], "outside area.*PH02"),
             ):
@@ -148,6 +148,11 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
             return_value=next(FIXTURES.glob("*.json")).read_bytes()
         )
         publication = await self.client.parking_collection(DOM.feed)
+        with (
+            patch.object(type(publication), "complete", new=False),
+            self.assertRaisesRegex(SourceError, "incomplete publication"),
+        ):
+            DOM.select(publication)
         bundle = replace(publication, resource_url=ParkingFeed.PARKING_NRW.value)
         with self.assertRaisesRegex(SourceError, "expected source"):
             DOM.select(bundle)
@@ -156,6 +161,4 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                 replace(bundle, publication_time=None)
             )
         with self.assertRaises(ValueError):
-            replace(DOM, expected={})
-        with self.assertRaises(ValueError):
-            replace(DOM, excluded=frozenset({"PH02"}))
+            replace(DOM, bounds=(7, 51, 6, 50))

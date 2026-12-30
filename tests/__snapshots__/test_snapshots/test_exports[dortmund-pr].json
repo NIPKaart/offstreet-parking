@@ -1,0 +1,87 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-dortmund-pr",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "park-and-ride-dortmund-553203",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            7.489934399999955,
+            51.549355
+          ],
+          "type": "Point"
+        },
+        "name": "P&R Schulte-Rödding",
+        "source_name": "P&R Schulte-Rödding"
+      },
+      {
+        "external_id": "park-and-ride-dortmund-553258",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            7.465905,
+            51.49663
+          ],
+          "type": "Point"
+        },
+        "name": "P&R Westfalenpark",
+        "source_name": "P&R Westfalenpark"
+      },
+      {
+        "external_id": "park-and-ride-dortmund-553286",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            7.533066,
+            51.507725
+          ],
+          "type": "Point"
+        },
+        "name": "P&R Hauptfriedhof",
+        "source_name": "P&R Hauptfriedhof"
+      },
+      {
+        "external_id": "park-and-ride-dortmund-553319",
+        "facility_type": "park_and_ride",
+        "geometry": {
+          "coordinates": [
+            7.443771399999989,
+            51.52291
+          ],
+          "type": "Point"
+        },
+        "name": "P&R Hafen",
+        "source_name": "P&R Hafen"
+      }
+    ],
+    "selection": "pr-all",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05913000",
+          "name": "Dortmund",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Dortmund, Park+Ride Dortmund (MOBIDROM), Datenlizenz Deutschland - Zero - Version 2.0 (https://www.govdata.de/dl-de/zero-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        7.43,
+        51.48,
+        7.55,
+        51.56
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-ZERO-2.0",
+      "name": "Park+Ride Dortmund",
+      "publisher": "Stadt Dortmund",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/pr-dortmund.json",
+      "terms_url": "https://www.govdata.de/dl-de/zero-2-0"
+    },
+    "source_count": 4
+  }
+}

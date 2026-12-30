@@ -26,7 +26,7 @@ async def export_garages(
         raise TypeError(dataset.code)
     if snapshot is not None:
         fetched = datetime.strptime(snapshot.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
-        source.snapshot = read_snapshot(snapshot, source.garages.feed, fetched)
+        source.snapshot = read_snapshot(snapshot, source.selection.feed, fetched)
     async with asyncio.timeout(FETCH_TIMEOUT):
         result = await source.observe()
     payload = observation_payload(dataset, result, fetched)

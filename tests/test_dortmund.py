@@ -11,9 +11,8 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
-from app.adapters.germany.dortmund import GARAGES
+from app.adapters.germany.dortmund import SELECTION
 from app.datasets import DATASETS
-from app.providers.mobidrom import ReviewedGarages
 from app.records import SourceError
 from examples.dortmund import DATASET, export_catalog
 from examples.nrw import read_snapshot
@@ -27,7 +26,7 @@ class DortmundTests(unittest.TestCase):
     def setUp(self) -> None:
         """Read the real response with its retrieval time."""
         self.snapshot = read_snapshot(
-            FILE, GARAGES.feed, datetime.fromisoformat(FILE.stem)
+            FILE, SELECTION.feed, datetime.fromisoformat(FILE.stem)
         )
 
     def test_catalog(self) -> None:
@@ -47,7 +46,6 @@ class DortmundTests(unittest.TestCase):
         self.assertEqual(source["licence"], "DL-DE-ZERO-2.0")
         self.assertTrue(source["source_url"].endswith("/parkpltaeze-dortmund.json"))
         rows = {r["external_id"]: r for r in catalog["records"]}
-        self.assertEqual(set(rows), GARAGES.expected.keys())
         self.assertEqual(
             rows["parking-dortmund-101052"]["geometry"]["coordinates"],
             [7.46717, 51.510227],
@@ -63,32 +61,35 @@ class DortmundTests(unittest.TestCase):
 
     def test_other_is_not_a_generic_garage(self) -> None:
         """Keep the original carPark check on all ordinary NRW selections."""
-        standard = ReviewedGarages(
-            GARAGES.feed, GARAGES.bounds, GARAGES.expected, GARAGES.excluded
-        )
+        standard = replace(SELECTION, source_type="carPark")
         with self.assertRaisesRegex(SourceError, "changed type"):
             standard.select(self.snapshot)
         with self.assertRaisesRegex(SourceError, "expected source"):
-            GARAGES.select(
+            SELECTION.select(
                 replace(self.snapshot, resource_url=ParkingFeed.PARKING_NRW.value)
             )
 
+    def test_changed_metadata_reaches_core(self) -> None:
+        """Pass current names and in-area display points through to catalog review."""
+        first = SELECTION.select(self.snapshot)[0]
+        changed = replace(first, name="Renamed", longitude=first.longitude + 0.001)
+        source = DATASET.source(replace(self.snapshot, sites=(changed,)))
+        result = asyncio.run(source.collect())
+        self.assertEqual(result.total_count, 1)
+        record = result.records[0]
+        self.assertEqual(record["external_id"], first.id)
+        self.assertEqual(record["name"], "Renamed")
+        self.assertEqual(record["geometry"]["coordinates"][0], changed.longitude)
+
     def test_invalid_fetch(self) -> None:
-        """Keep the last catalog on partial, replaced or moved identities."""
+        """Keep the last catalog on invalid data or an empty selection."""
         sites = self.snapshot.sites
-        self.assertEqual(len(sites), 20)
-        first = GARAGES.select(self.snapshot)[0]
-        responses = [
-            tuple(s for s in sites if s.id != first.id),
-            tuple(s for s in sites if s.id != "parking-dortmund-101095"),
-            (*sites, first),
-        ]
+        first = SELECTION.select(self.snapshot)[0]
+        responses = [(), (*sites, first)]
         mutations = (
-            replace(first, id="parking-dortmund-new"),
-            replace(first, name="Other"),
+            replace(first, name=" "),
             replace(first, type="carPark"),
-            replace(first, longitude=first.longitude + 0.001),
-            replace(first, location_descriptor="Other"),
+            replace(first, longitude=first.latitude),
         )
         responses.extend(
             tuple(updated if s == first else s for s in sites) for updated in mutations

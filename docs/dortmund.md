@@ -33,7 +33,7 @@ All 20 MOBIDROM sites have type `other`. Only [these reviewed identities](../app
 | `parking-dortmund-103824` | [Kuckelke](https://www.contipark.de/de/parken/dortmund/parkhaus-kuckelke/) | 7.469110, 51.516224 |
 | `parking-dortmund-107380` | [Theater](https://www.dopark.de/tiefgarage-theater) | 7.461677, 51.511166 |
 
-The complete response must contain the same 20 unique IDs, including the seven holds. Reject partial or replaced rosters, changes in selected names, types, city descriptors or points, and any other distribution. Completeness covers 13 reviewed identities only.
+Only the 13 independently classified garage IDs are eligible. The [selection rules](sources.md#evidence-required-before-delivery) allow a changed name or in-bounds point to reach core. Review additional IDs against municipal evidence before extending this selection.
 
 ### Holds and overlap
 

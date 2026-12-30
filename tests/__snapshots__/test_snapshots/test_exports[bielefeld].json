@@ -1,0 +1,243 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-bielefeld-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8527735202315",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.527737774028175,
+            52.02315533363233
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Am Zwinger",
+        "source_name": "Parkhaus Am Zwinger"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8528655202811",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.528651617036083,
+            52.028114648464076
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Am Hauptbahnhof",
+        "source_name": "Parkhaus Am Hauptbahnhof"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8529185202391",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.529187514939203,
+            52.0239141316539
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Karstadt",
+        "source_name": "Parkhaus Karstadt"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8529865201903",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.529861012945673,
+            52.0190336297982
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Altstadt-Carré",
+        "source_name": "Tiefgarage Altstadt-Carré"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8529955202620",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.529951224338006,
+            52.026207097027644
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Marktpassage (nicht für gasbetriebene Fahrzeuge!)",
+        "source_name": "Tiefgarage Marktpassage (nicht für gasbetriebene Fahrzeuge!)"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8531145201895",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.531149775103607,
+            52.01895559872853
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Welle",
+        "source_name": "Tiefgarage Welle"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8532295203015",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.532294845083191,
+            52.030153307248106
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Bahnhofsviertel 1",
+        "source_name": "Parkhaus Bahnhofsviertel 1"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8533355202198",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.533350402392932,
+            52.021981714937496
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Am Jahnplatz",
+        "source_name": "Parkhaus Am Jahnplatz"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8533465202597",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.533461160758964,
+            52.0259740649049
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus LOOM",
+        "source_name": "Parkhaus LOOM"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8534085202464",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.534084237607264,
+            52.024642357186835
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Centrum",
+        "source_name": "Parkhaus Centrum"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8535615202930",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.535611335097366,
+            52.02930338048056
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Stadthalle",
+        "source_name": "Parkhaus Stadthalle"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8535715201750",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.535716195192979,
+            52.01750248475373
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Ankergärten",
+        "source_name": "Parkhaus Ankergärten"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8535805202021",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.535801236757415,
+            52.02021153869174
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Am Theater",
+        "source_name": "Tiefgarage Am Theater"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8536135202204",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.536134838058244,
+            52.02204108200123
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Neues Rathaus",
+        "source_name": "Tiefgarage Neues Rathaus"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8536835202623",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.536835517806162,
+            52.02623436035181
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Willy-Brandt-Platz",
+        "source_name": "Tiefgarage Willy-Brandt-Platz"
+      },
+      {
+        "external_id": "parking-parking-spaces-bielefeld-8538245202421",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            8.538249019071927,
+            52.0242103720851
+          ],
+          "type": "Point"
+        },
+        "name": "Tiefgarage Kesselbrink",
+        "source_name": "Tiefgarage Kesselbrink"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05711000",
+          "name": "Bielefeld",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Bielefeld, Parkplätze Bielefeld (MOBIDROM), https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bielefeld, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        8.52,
+        52.01,
+        8.55,
+        52.04
+      ],
+      "expected_interval_hours": 24,
+      "licence": "CC-BY-4.0",
+      "name": "Parkplätze Bielefeld",
+      "publisher": "Stadt Bielefeld",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-bielefeld.json",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "source_count": 16
+  }
+}
