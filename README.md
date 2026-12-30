@@ -41,7 +41,11 @@ uv run python -m pytest -v
 uv run pre-commit run --all-files
 ```
 
-Pytest runs the existing unittest cases and [Syrupy snapshots](tests/test_snapshots.py) for all registered adapters. Snapshots contain normalized offline exports including source timestamps. Only generated delivery IDs and retrieval times are omitted. After checking an intentional contract or fixture change, regenerate with `uv run python -m pytest tests/test_snapshots.py --snapshot-update` and review the diff in `tests/__snapshots__`. CI never updates snapshots.
+Pytest blocks Internet sockets by default. Unix sockets remain available for asyncio. CI also runs the test process and its children in a separate network namespace.
+
+The [contract tests](tests/test_contracts.py) run for every registered dataset, including local-only streams. Add a reviewed [offline input](tests/offline.py) for each new dataset and declare its observation version in [the snapshot suite](tests/test_snapshots.py) if supported. Check the source selection, terms, coordinates, IDs, counts and missing values against the input before accepting a snapshot. Failure tests must preserve the previous export byte for byte.
+
+Syrupy omits only generated delivery IDs and retrieval times. For an intentional change run `uv run python -m pytest tests/test_snapshots.py --snapshot-update`, review the diff in `tests/__snapshots__` and rerun the full suite without updating. CI never updates snapshots.
 
 Source HTTP and parsing live in the universal packages; this collector selects and maps their records. Source packages are pinned to exact versions in `pyproject.toml` and `uv.lock`.
 

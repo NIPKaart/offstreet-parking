@@ -27,8 +27,10 @@ jobs:
           enable-cache: true
       - name: Install locked dependencies
         run: uv sync --locked
-      - name: Run offline behavior tests
-        run: uv run python -m pytest -v
+      - name: Isolate offline tests and child commands from the network
+        run: |
+          sudo unshare --net -- runuser -u "$(id -un)" -- \
+            "$PWD/.venv/bin/python" -m pytest -v
       - name: Check safe local entrypoint
         run: uv run offstreet --help
       - name: Validate scheduler services
