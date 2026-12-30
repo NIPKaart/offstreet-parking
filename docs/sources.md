@@ -104,7 +104,9 @@ The [Stadtwerke directory](https://www.stadtwerke-muenster.de/hilfe/mobilitaet/p
 | 763 | 15 Bahnhofstraße | Von-Steuben-Straße 9 |
 | 776 | 1 Coesfelder Kreuz | Domagkstraße 62 |
 
-**Wait at least one minute between any two requests**, including catalog and local observation commands. Five reads between 13:20 and 13:26 UTC yielded three distinct sets of refresh times. The source supplies local `last_refresh` values without an offset. Interpret them in Europe/Berlin, leaving ambiguous times unknown. They describe layer updates and do not establish sensor health.
+The adapter enforces **one request per minute** across catalog and observation commands sharing the same state directory. Both Compose services use `/data/offstreet`. Local commands use `$XDG_STATE_HOME/offstreet` (default `~/.local/state/offstreet`). Coordinate separate hosts manually. A busy or recent request fails immediately so the scheduler can continue with other datasets.
+
+The [layer metadata](https://portal66.stadt-muenster.de/ags/rest/services/66_PLS/PLS/FeatureServer/0?f=json) labels `last_refresh` as `Stand` and lists no sensor health field, status domain or historical queries. Five reads between 13:20 and 13:26 UTC yielded three distinct sets of refresh times. The source supplies local `last_refresh` values without an offset. Interpret them in Europe/Berlin, leaving ambiguous times unknown. They describe layer updates and do not establish sensor health.
 
 The daily catalog is registered. Observations remain local pending [#788](https://github.com/NIPKaart/offstreet-parking/issues/788). Only consistent general counts with status `frei` are usable. Treat `besetzt` as full and `geschlossen` as closed even with a positive free count. Coesfelder Kreuz reported 500 free while closed. Unknown states, missing times or inconsistent open counts cannot establish current availability.
 
