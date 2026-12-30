@@ -297,13 +297,17 @@ wheels = [
 
 [[package]]
 name = "hamburg"
-version = "0.0.0"
-source = { git = "https://github.com/klaasnicolaas/python-hamburg.git?rev=a8da60ca00a7c949bf8bf83957f2196212189d3e#a8da60ca00a7c949bf8bf83957f2196212189d3e" }
+version = "6.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "defusedxml" },
     { name = "tzdata" },
     { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5d/29/294aea7d15636244d66f0bcbf966cab37c8a30eac3366f9aca65f0c839ce/hamburg-6.0.0.tar.gz", hash = "sha256:631bfec97d9a682e13bb279446faf2abdf9ca893ead5fef4fc274320b6e0cadb", size = 11669, upload-time = "2026-12-30T15:11:42.29Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4b/24/40b1f874c2ea607826dac3547997ff2cd1b3fcbdcd88e0dee489f64d2eb8/hamburg-6.0.0-py3-none-any.whl", hash = "sha256:57ce04d2950f64294aa54859b8df52f75a942c76d124cd36953079f172d6c006", size = 12734, upload-time = "2026-12-30T15:11:41.402Z" },
 ]
 
 [[package]]
@@ -615,7 +619,7 @@ dev = [
 requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
     { name = "brussel", specifier = "==2.0.0" },
-    { name = "hamburg", git = "https://github.com/klaasnicolaas/python-hamburg.git?rev=a8da60ca00a7c949bf8bf83957f2196212189d3e" },
+    { name = "hamburg", specifier = "==6.0.0" },
     { name = "liege", specifier = "==2.0.1" },
     { name = "mobidrom", specifier = "==0.1.0" },
     { name = "muenster", specifier = "==2.0.0" },
