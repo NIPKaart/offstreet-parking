@@ -1,5 +1,6 @@
 """Supply actual adapters with deterministic inputs at the upstream boundary."""
 
+from contextlib import nullcontext
 from datetime import datetime
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
@@ -38,6 +39,7 @@ def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
             amsterdam, "fetch_car_garages", AsyncMock(return_value=[garage()])
         )
     elif dataset.source is muenster.Municipality:
+        monkeypatch.setattr(muenster, "request_slot", nullcontext)
         monkeypatch.setattr(
             muenster.StadtMuenster,
             "garages",

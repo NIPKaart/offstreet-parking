@@ -1,8 +1,40 @@
 """Public garages in Münster's municipal parking guidance system."""
 
+from __future__ import annotations
+
+import fcntl
+import os
+from contextlib import contextmanager
+from pathlib import Path
+from time import time
+from typing import TYPE_CHECKING
+
 from muenster import Garage, ODPMuensterError, StadtMuenster
 
 from app.records import Collection, SourceError, timestamp
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+
+@contextmanager
+def request_slot() -> Iterator[None]:
+    """Share the city's one-request-per-minute limit across both streams."""
+    directory = (
+        Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "offstreet"
+    )
+    directory.mkdir(parents=True, exist_ok=True)
+    last = directory / "muenster.last"
+    with (directory / "muenster.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if last.exists() and time() - last.stat().st_mtime < 60:
+            msg = "Münster allows one request per minute"
+            raise SourceError(msg)
+        last.touch()  # Reserve before I/O in case the process is killed.
+        try:
+            yield
+        finally:
+            last.touch()
 
 
 class Municipality:
@@ -37,8 +69,9 @@ class Municipality:
 async def garages() -> list[Garage]:
     """Exclude surface lots and the mixed Hafenmarkt record from the full layer."""
     try:
-        async with StadtMuenster() as client:
-            rows = await client.garages()
+        with request_slot():
+            async with StadtMuenster() as client:
+                rows = await client.garages()
     except (ODPMuensterError, ValueError, TimeoutError) as error:
         msg = "Münster parking layer retrieval failed"
         raise SourceError(msg) from error

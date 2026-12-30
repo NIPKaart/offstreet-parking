@@ -9,7 +9,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
 COPY . /app
 RUN uv sync --locked --no-dev --no-editable --no-cache
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV XDG_STATE_HOME=/data PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
 ENTRYPOINT ["/app/.venv/bin/offstreet"]
 CMD ["--help"]
