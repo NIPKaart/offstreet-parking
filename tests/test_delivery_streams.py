@@ -7,12 +7,14 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from aiohttp import ClientResponseError
+from botocore.exceptions import ClientError
 from typer.testing import CliRunner
 
 from app import delivery
 from app.cli import app
 from app.datasets import DATASETS, register
-from app.records import SourceError
+from app.records import SourceError, capacity
 from app.scheduler import Shutdown, schedule, scheduled_commands
 
 # Observation delivery still requires explicit review.
@@ -22,6 +24,20 @@ COMMAND = str(Path(sys.executable).with_name("offstreet"))
 
 class StreamTests(unittest.TestCase):
     """Check the delivery policy without network access."""
+
+    def test_failure_reason(self) -> None:
+        """Show the validation site or R2 status without untrusted messages."""
+        try:
+            capacity(-12345)
+        except ValueError as error:
+            reason = delivery.failure_reason(error)
+            self.assertIn("ValueError in app.records.capacity:", reason)
+            self.assertNotIn("-12345", reason)
+        else:
+            self.fail("Negative capacity accepted")
+
+        denied = ClientError({"ResponseMetadata": {"HTTPStatusCode": 403}}, "PutObject")
+        self.assertEqual(delivery.failure_reason(denied), "ClientError, HTTP 403")
 
     def test_scheduled_commands(self) -> None:
         """Both Compose commands keep their arguments and per-source isolation."""
@@ -65,9 +81,19 @@ class StreamTests(unittest.TestCase):
         """Run real CLI parsing per child and continue after failed Hamburg delivery."""
         stopped = Shutdown()
         results = []
+        failure = SourceError("private source")
+        failure.__cause__ = ClientResponseError(
+            MagicMock(), (), status=503, message="private response"
+        )
 
         def execute(command: list[str], _timeout: int, _stopped: Shutdown) -> bool:
             result = CliRunner().invoke(app, command[1:])
+            if result.exit_code:
+                self.assertIn(
+                    "de-hamburg-pr observations failed (ClientResponseError, HTTP 503)",
+                    result.output,
+                )
+                self.assertNotIn("private", result.output)
             results.append(result.exit_code)
             return result.exit_code == 0
 
@@ -84,7 +110,7 @@ class StreamTests(unittest.TestCase):
             patch("app.delivery.boto3.client"),
             patch(
                 "app.delivery.deliver_observations",
-                side_effect=["gent-key", SourceError("offline"), "ams-key"],
+                side_effect=["gent-key", failure, "ams-key"],
             ) as observe,
             patch("app.scheduler.run_command", side_effect=execute),
             patch.object(stopped, "wait", side_effect=stopped.stop),
