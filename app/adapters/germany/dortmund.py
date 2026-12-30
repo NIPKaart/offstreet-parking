@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from mobidrom import ParkingFeed, ParkingPublication, ParkingSite
 
-from app.cities.germany.nrw import GarageSource, ReviewedGarages
-from app.records import Collection, SourceError
+from app.providers.mobidrom import MobidromCatalog, ReviewedGarages
+from app.records import SourceError
 
 # The feed says "other" even for garages. Bind the independent review to
 # the exact source identity, name and display point in longitude-first order.
@@ -65,12 +65,7 @@ GARAGES = DortmundSelection(
 )
 
 
-class Municipality(GarageSource):
+class Municipality(MobidromCatalog):
     """Deliver the reviewed catalog without a second source or live readings."""
 
     garages = GARAGES
-
-    async def observe(self) -> Collection:
-        """Block stale counts and unreliable opening flags."""
-        msg = "Dortmund observations are not verified"
-        raise SourceError(msg)

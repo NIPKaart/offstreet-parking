@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, patch
 
 from odp_amsterdam import GarageStatus
 
-from app.cities.netherlands.amsterdam import Municipality, observation_record
+from app.adapters.netherlands.amsterdam import Municipality, observation_record
 from app.datasets import DATASETS
 from app.export import validate_payload
 from app.observations import collect_observations, export_observations
@@ -94,7 +94,7 @@ class ObservationTests(unittest.TestCase):
         """The two streams share source identity but have different contracts."""
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "observations.json"
-            with patch("app.cities.netherlands.amsterdam.ODPAmsterdam") as client:
+            with patch("app.adapters.netherlands.amsterdam.ODPAmsterdam") as client:
                 fetch = AsyncMock(
                     return_value=[garage(garage_id="z"), garage(garage_id="a")]
                 )

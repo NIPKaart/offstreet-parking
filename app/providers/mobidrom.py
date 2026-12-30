@@ -159,8 +159,8 @@ def observation(row: ParkingSite) -> dict:
     return record
 
 
-class GarageSource:
-    """Validate the entire reviewed list before building either delivery."""
+class MobidromCatalog:
+    """Validate the full reviewed selection before building a catalog."""
 
     garages: ReviewedGarages
     facility_type = "garage"
@@ -184,6 +184,10 @@ class GarageSource:
             1,
             complete=True,
         )
+
+
+class MobidromObservations(MobidromCatalog):
+    """Provide observations only for selections with reviewed reading semantics."""
 
     async def observe(self) -> Collection:
         """Preserve each source clock, even when it regresses or is absent."""

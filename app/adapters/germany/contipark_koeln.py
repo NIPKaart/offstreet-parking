@@ -2,8 +2,8 @@
 
 from mobidrom import ParkingFeed, ParkingPublication, ParkingSite
 
-from app.cities.germany.nrw import GarageSource, ReviewedGarages
-from app.records import Collection, SourceError
+from app.providers.mobidrom import MobidromCatalog, ReviewedGarages
+from app.records import SourceError
 
 
 class OperatorGarages(ReviewedGarages):
@@ -210,12 +210,7 @@ GARAGES = OperatorGarages(
 )
 
 
-class Contipark(GarageSource):
+class Contipark(MobidromCatalog):
     """Local identity catalog with no occupancy stream."""
 
     garages = GARAGES
-
-    async def observe(self) -> Collection:
-        """Never convert static assignments or opening flags into readings."""
-        msg = "Contipark provides no dated occupancy"
-        raise SourceError(msg)

@@ -14,7 +14,7 @@ from hamburg import ParkAndRide
 from hamburg.exceptions import UDPHamburgError
 
 import collector
-from app.cities.germany import hamburg
+from app.adapters.germany import hamburg
 from app.export import export_dataset
 from app.observations import collect_observations
 from app.records import Collection, SourceError

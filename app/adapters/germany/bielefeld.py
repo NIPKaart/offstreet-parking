@@ -2,8 +2,8 @@
 
 from mobidrom import ParkingFeed, ParkingPublication, ParkingSite
 
-from app.cities.germany.nrw import GarageSource, ReviewedGarages
-from app.records import Collection, SourceError
+from app.providers.mobidrom import MobidromCatalog, ReviewedGarages
+from app.records import SourceError
 
 # Fixed municipal selection from docs/nrw-remaining.md. Access text and
 # display coordinates identify a facility but are not routing instructions.
@@ -151,12 +151,7 @@ SITES = BielefeldGarages(
 )
 
 
-class Municipality(GarageSource):
+class Municipality(MobidromCatalog):
     """Keep the municipal catalog independent of undated counts."""
 
     garages = SITES
-
-    async def observe(self) -> Collection:
-        """Reject observation attempts before requesting the publication."""
-        msg = "Bielefeld counts have no verified observation time"
-        raise SourceError(msg)

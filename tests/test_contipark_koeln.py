@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.contipark_koeln import GARAGES
+from app.adapters.germany.contipark_koeln import GARAGES
 from app.datasets import DATASETS
 from app.observations import collect_observations
 from app.records import SourceError

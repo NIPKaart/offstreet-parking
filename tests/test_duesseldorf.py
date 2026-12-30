@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from app.cities.germany.duesseldorf import GARAGES, Municipality
+from app.adapters.germany.duesseldorf import GARAGES, Municipality
 from app.datasets import DATASETS
 from app.records import SourceError, timestamp
 from examples.duesseldorf import DATASET, export_pair

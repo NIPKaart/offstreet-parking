@@ -2,19 +2,18 @@
 
 import json
 import unittest
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from mobidrom import MOBIDROM, ParkingFeed
 
-from app.cities.germany.nrw import ReviewedGarages
 from app.datasets import DATASETS
 from app.export import export_dataset
 from app.observations import export_observations
-from app.records import Collection, SourceError
-from examples.nrw import map_sites
+from app.providers.mobidrom import MobidromObservations, ReviewedGarages
+from app.records import SourceError
 
 # See docs/sources.md for the independent city listing and review boundary.
 DOM = ReviewedGarages(
@@ -26,25 +25,10 @@ DOM = ReviewedGarages(
 FIXTURES = Path(__file__).parent / "fixtures" / "nrw" / "koeln"
 
 
-@dataclass
-class Sample:
-    """Test-only source connecting the review to both collector interfaces."""
+class Sample(MobidromObservations):
+    """Use the shared provider for a bounded, test-only selection."""
 
-    client: MOBIDROM
-
-    async def collect(self) -> Collection:
-        """Map one validated selection."""
-        sites = await DOM.fetch(self.client)
-        records, _ = map_sites("koeln", sites)
-        return Collection(records, len(DOM.expected), 1, complete=True)
-
-    async def observe(self) -> Collection:
-        """Produce same-fetch identity claims."""
-        sites = await DOM.fetch(self.client)
-        identities, records = map_sites("koeln", sites)
-        return Collection(
-            records, len(DOM.expected), 1, complete=True, identity_records=identities
-        )
+    garages = DOM
 
 
 class SelectionTests(unittest.IsolatedAsyncioTestCase):
@@ -56,6 +40,9 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
         self.response = MagicMock(status=200)
         self.session.get.return_value.__aenter__.return_value = self.response
         self.client = MOBIDROM(session=self.session)
+        self.enterContext(
+            patch("app.providers.mobidrom.MOBIDROM", return_value=self.client)
+        )
         template = DATASETS["hamburg"]
         dataset = replace(
             template,
@@ -74,7 +61,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                 municipality_code="05315000",
                 bounds=DOM.bounds,
             ),
-            source=lambda: Sample(self.client),
+            source=Sample,
         )
         self.enterContext(patch.dict(DATASETS, {"test": dataset}))
         # unittest owns cleanup through enterContext.

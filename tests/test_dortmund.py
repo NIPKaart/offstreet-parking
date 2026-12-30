@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.dortmund import GARAGES, Municipality
-from app.cities.germany.nrw import ReviewedGarages
+from app.adapters.germany.dortmund import GARAGES
 from app.datasets import DATASETS
+from app.providers.mobidrom import ReviewedGarages
 from app.records import SourceError
 from examples.dortmund import DATASET, export_catalog
 from examples.nrw import read_snapshot
@@ -59,8 +59,7 @@ class DortmundTests(unittest.TestCase):
                 set(row),
                 {"external_id", "geometry", "name", "source_name", "facility_type"},
             )
-        with self.assertRaisesRegex(SourceError, "not verified"):
-            asyncio.run(Municipality(self.snapshot).observe())
+        self.assertFalse(DATASET.supports_observations)
 
     def test_other_is_not_a_generic_garage(self) -> None:
         """Keep the original carPark check on all ordinary NRW selections."""

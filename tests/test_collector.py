@@ -17,7 +17,7 @@ import boto3
 from botocore.response import StreamingBody
 from botocore.stub import Stubber
 
-from app.cities.netherlands.amsterdam import observation_record
+from app.adapters.netherlands.amsterdam import observation_record
 from app.datasets import DATASETS
 from app.export import encode
 from collector import deliver_observations, run_once, upload

@@ -49,7 +49,10 @@ class StreamTests(unittest.TestCase):
     def test_delivery_is_opt_in(self) -> None:
         """Local observation support alone must never start delivery."""
         base = DATASETS["gent"]
-        local = Dataset(base.code, base.selection, base.source, base.description)
+        catalog = DATASETS["koeln"]
+        local = Dataset(
+            catalog.code, catalog.selection, catalog.source, catalog.description
+        )
         self.assertFalse(local.catalog_enabled)
         self.assertFalse(local.observations_enabled)
         with self.assertRaises(ValueError):

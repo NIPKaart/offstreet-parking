@@ -13,7 +13,7 @@ Only `de-koeln-garages` / `reviewed-garages` catalog v3. Registered for daily ca
 
 Use [Stadt Köln via MOBIDROM](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). Preserve the full ID, original name and WGS84 display point, longitude first. Points do not establish entrance positions. [AGS 05315000](https://www.statistikportal.de/de/gemeindeverzeichnis/05315000), DE-NW. The review window (6.93, 50.93, 7.005, 50.955) covers the selected central, Deutz and Kalk garages.
 
-The [adapter](../app/cities/germany/koeln.py) requires exactly 41 unique IDs including the ten exclusions. Both saved responses from Dec 29 and five Dec 30 checks support this roster. A partial response, duplicate, unexpected ID or changed selected name, type or out-of-window point stops replacement. Completeness applies only to the 31 reviewed identities. The city also lists sites absent from the feed, including Rheinauhafen.
+The [adapter](../app/adapters/germany/koeln.py) requires exactly 41 unique IDs including the ten exclusions. Both saved responses from Dec 29 and five Dec 30 checks support this roster. A partial response, duplicate, unexpected ID or changed selected name, type or out-of-window point stops replacement. Completeness applies only to the 31 reviewed identities. The city also lists sites absent from the feed, including Rheinauhafen.
 
 ## Identity review
 

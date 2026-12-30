@@ -5,7 +5,6 @@ import math
 from odp_amsterdam import Garage, ODPAmsterdam
 from odp_amsterdam.exceptions import ODPAmsterdamError
 
-from app.cities import City
 from app.records import (
     Collection,
     SourceError,
@@ -16,15 +15,8 @@ from app.records import (
 )
 
 
-class Municipality(City):
+class Municipality:
     """Manage the location data of Amsterdam."""
-
-    def __init__(self) -> None:
-        """Initialize the class."""
-        super().__init__(
-            name="Amsterdam",
-            country="Netherlands",
-        )
 
     async def collect(self) -> Collection:
         """Select car facilities from the complete, non-paginated source feed."""

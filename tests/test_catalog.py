@@ -15,7 +15,7 @@ from odp_amsterdam import Garage
 from odp_amsterdam.exceptions import ODPAmsterdamError
 from odp_amsterdam.models import GarageCategory, VehicleType
 
-from app.cities.netherlands.amsterdam import Municipality, catalog_record
+from app.adapters.netherlands.amsterdam import Municipality, catalog_record
 from app.datasets import DATASETS
 from app.export import export_dataset, validate_payload, write_records
 from app.records import Collection, SourceError, validate_record
@@ -100,7 +100,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_collect_uses_complete_package_selection_and_sorts_ids(self) -> None:
         """No NIPKaart HTTP parser or default page cap sits between source and file."""
-        with patch("app.cities.netherlands.amsterdam.ODPAmsterdam") as client_class:
+        with patch("app.adapters.netherlands.amsterdam.ODPAmsterdam") as client_class:
             fetch = AsyncMock(
                 return_value=[garage(garage_id="z"), garage(garage_id="a")]
             )
@@ -223,7 +223,9 @@ class CatalogTests(unittest.TestCase):
         """A failed package response cannot become an empty catalog."""
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "catalog.json"
-            with patch("app.cities.netherlands.amsterdam.ODPAmsterdam") as client_class:
+            with patch(
+                "app.adapters.netherlands.amsterdam.ODPAmsterdam"
+            ) as client_class:
                 client_class.return_value.__aenter__.return_value.all_garages = (
                     AsyncMock(
                         side_effect=ODPAmsterdamError("Source failed"),

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from inspect import iscoroutinefunction
 
-from app.cities.belgium import gent
-from app.cities.germany import (
+from app.adapters import CatalogSource, ObservationSource
+from app.adapters.belgium import gent
+from app.adapters.germany import (
     bielefeld,
     contipark_koeln,
     dortmund,
@@ -16,22 +17,7 @@ from app.cities.germany import (
     koeln,
     wuppertal,
 )
-from app.cities.netherlands import amsterdam
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
-    from app.records import Collection
-
-
-class Source(Protocol):
-    """Produce normalized records and explicit evidence of a complete selection."""
-
-    async def collect(self) -> Collection:
-        """Retrieve a complete selection or raise without delivering partial data."""
-
-    async def observe(self) -> Collection:
-        """Retrieve dated observations for the same facility identities."""
+from app.adapters.netherlands import amsterdam
 
 
 @dataclass(frozen=True)
@@ -81,19 +67,33 @@ class Dataset:
 
     code: str
     selection: str
-    source: Callable[[], Source]
+    source: type[CatalogSource]
     description: SourceDescription
-    supports_observations: bool = False
     catalog_enabled: bool = False
     observations_enabled: bool = False
 
     def __post_init__(self) -> None:
-        """Only enable readings for a supported source with a catalog."""
+        """Check adapter capabilities before starting any collection."""
+        if not isinstance(self.source, type) or not iscoroutinefunction(
+            getattr(self.source, "collect", None)
+        ):
+            msg = f"{self.code} requires an async collect method"
+            raise TypeError(msg)
+        if hasattr(self.source, "observe") and not iscoroutinefunction(
+            self.source.observe
+        ):
+            msg = f"{self.code} requires an async observe method"
+            raise TypeError(msg)
         if self.observations_enabled and not (
             self.supports_observations and self.catalog_enabled
         ):
             msg = f"{self.code} requires observation support and catalog delivery"
             raise ValueError(msg)
+
+    @property
+    def supports_observations(self) -> bool:
+        """Derive local capability independently of the R2 delivery settings."""
+        return issubclass(self.source, ObservationSource)
 
     def enabled_for(self, kind: str) -> bool:
         """Apply the same delivery policy to scheduling, batches and retries."""
@@ -109,7 +109,6 @@ DATASETS = {
         code="be-gent-parking",
         selection="live-facilities-all",
         source=gent.Municipality,
-        supports_observations=True,
         catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
@@ -136,7 +135,6 @@ DATASETS = {
         code="de-hamburg-pr",
         selection="pr-all",
         source=hamburg.Municipality,
-        supports_observations=True,
         catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
@@ -167,7 +165,6 @@ DATASETS = {
         selection="car-garages-and-pr",
         source=amsterdam.Municipality,
         # Licence and terms verified on data.overheid.nl on 2026-09-28.
-        supports_observations=True,
         catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
@@ -273,7 +270,6 @@ DATASETS = {
         code="de-duesseldorf-garages",
         selection="reviewed-garages",
         source=duesseldorf.Municipality,
-        supports_observations=True,
         description=SourceDescription(
             name="Parkplätze Düsseldorf",
             publisher="Landeshauptstadt Düsseldorf",
@@ -299,7 +295,6 @@ DATASETS = {
         code="de-wuppertal-garages",
         selection="reviewed-garages",
         source=wuppertal.Municipality,
-        supports_observations=True,
         description=SourceDescription(
             name="Parkplätze Wuppertal",
             publisher="Stadt Wuppertal",

@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from app.adapters import ObservationSource
 from app.datasets import DATASETS
 from app.export import FETCH_TIMEOUT, MAX_RECORDS, validate_payload, write_payload
 from app.records import SourceError, timestamp
@@ -23,7 +24,7 @@ FORMAT = "nipkaart-offstreet-observations-2"
 async def collect_observations(city: str) -> dict:
     """Return one complete observation delivery or raise without partial data."""
     dataset = DATASETS[city]
-    if not dataset.supports_observations:
+    if not issubclass(dataset.source, ObservationSource):
         msg = f"{city} does not support observations"
         raise SourceError(msg)
     fetched_at = datetime.now(UTC)

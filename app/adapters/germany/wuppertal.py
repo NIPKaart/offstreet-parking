@@ -2,7 +2,7 @@
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.nrw import GarageSource, ReviewedGarages
+from app.providers.mobidrom import MobidromObservations, ReviewedGarages
 
 GARAGES = ReviewedGarages(
     feed=ParkingFeed.PARKING_WUPPERTAL,
@@ -78,7 +78,7 @@ GARAGES = ReviewedGarages(
 )
 
 
-class Municipality(GarageSource):
+class Municipality(MobidromObservations):
     """Use complete Wuppertal publications only."""
 
     garages = GARAGES
