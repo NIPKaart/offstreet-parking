@@ -329,6 +329,7 @@ DATASETS = register(
         code="de-dortmund-pr",
         selection="pr-all",
         source=dortmund_pr.ParkAndRide,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Park+Ride Dortmund",
             publisher="Stadt Dortmund",

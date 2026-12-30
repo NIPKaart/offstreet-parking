@@ -25,6 +25,7 @@ OBSERVATIONS = ("be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages")
 CATALOG_ONLY = {
     "de-koeln-garages": 31,
     "de-koeln-contipark": 6,
+    "de-dortmund-pr": 4,
     "de-dortmund-garages": 13,
 }
 CATALOGS = (*OBSERVATIONS, *CATALOG_ONLY)

@@ -49,7 +49,7 @@ class CommandTests(unittest.TestCase):
         rows = json.loads(result.stdout)
         self.assertEqual(len(rows), len(DATASETS))
         states = {row["dataset"]: (row["catalog"], row["observations"]) for row in rows}
-        self.assertEqual(states["de-dortmund-pr"], ("local-only", "unsupported"))
+        self.assertEqual(states["de-dortmund-pr"], ("enabled", "unsupported"))
         self.assertEqual(states["de-dortmund-garages"], ("enabled", "unsupported"))
         self.assertEqual(states["de-wuppertal-garages"], ("local-only", "local-only"))
         self.assertEqual(states["de-hamburg-pr"], ("enabled", "enabled"))
@@ -136,7 +136,7 @@ class CommandTests(unittest.TestCase):
             ["list", "--country", "ZZ"],
             ["validate", "be-gent-parking", "--kind", "invalid"],
             ["validate", "dortmund"],
-            ["collect", "de-dortmund-pr"],
+            ["collect", "de-dortmund-pr", "--kind", "observations"],
             ["collect", "de-koeln-garages", "--kind", "observations"],
             ["validate", "de-koeln-garages", "--kind", "observations"],
             ["validate", "be-gent-parking", "--snapshot", "missing.json"],
