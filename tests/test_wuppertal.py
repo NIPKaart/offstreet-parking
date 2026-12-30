@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from app.cities.germany.wuppertal import GARAGES, Municipality
+from app.adapters.germany.wuppertal import GARAGES, Municipality
 from app.datasets import DATASETS
 from app.records import SourceError
 from examples.nrw import read_snapshot
@@ -70,12 +70,13 @@ class WuppertalTests(unittest.TestCase):
         self.assertEqual(asyncio.run(source.collect()), asyncio.run(stripped.collect()))
         self.assertEqual(asyncio.run(source.observe()), asyncio.run(stripped.observe()))
         sites = tuple(
-            replace(s, available_spaces=None, is_open_now=True)
+            replace(s, available_spaces=None, last_update=None, is_open_now=True)
             for s in self.snapshot.sites
         )
         missing = Municipality(replace(self.snapshot, sites=sites))
         for row in asyncio.run(missing.observe()).records:
             self.assertIsNone(row["available"])
+            self.assertIsNone(row["observed_at"])
             self.assertEqual(row["status"], "open")
 
     def test_changed_roster(self) -> None:

@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.bielefeld import SITES, Municipality
-from app.cities.germany.nrw import ReviewedGarages
+from app.adapters.germany.bielefeld import SITES, Municipality
 from app.datasets import DATASETS
+from app.providers.mobidrom import ReviewedGarages
 from app.records import SourceError
 from examples.bielefeld import DATASET, export_catalog
 from examples.nrw import read_snapshot
@@ -62,8 +62,7 @@ class BielefeldTests(unittest.TestCase):
                 set(row),
                 {"external_id", "geometry", "name", "source_name", "facility_type"},
             )
-        with self.assertRaisesRegex(SourceError, "no verified"):
-            asyncio.run(Municipality(self.snapshot).observe())
+        self.assertFalse(DATASET.supports_observations)
 
     def test_counts_do_not_select_garages(self) -> None:
         """Keep reviewed rows without readings and ignore new unreviewed sites."""

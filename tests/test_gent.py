@@ -13,7 +13,7 @@ from odp_gent import Collection as SourceCollection
 from odp_gent import ParkingFacility
 from odp_gent.exceptions import ODPGentError
 
-from app.cities.belgium import gent
+from app.adapters.belgium import gent
 from app.datasets import DATASETS
 from app.export import export_dataset
 from app.observations import collect_observations

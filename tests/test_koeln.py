@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from app.cities.germany.koeln import GARAGES, Municipality
+from app.adapters.germany.koeln import GARAGES
 from app.datasets import DATASETS
 from app.records import SourceError
 from examples.koeln import DATASET, export_catalog
@@ -71,8 +71,7 @@ class KoelnTests(unittest.TestCase):
             {"PH03", "PH11", "D_P003"}
             | {s.id for s in self.snapshot.sites if s.id.startswith("W_")},
         )
-        with self.assertRaisesRegex(SourceError, "maintenance"):
-            asyncio.run(Municipality(self.snapshot).observe())
+        self.assertFalse(DATASET.supports_observations)
 
     def test_invalid_fetch(self) -> None:
         """A missing exclusion or changed identity cannot replace a valid file."""

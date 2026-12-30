@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from app.cities.germany.nrw import GarageSource
 from app.export import FETCH_TIMEOUT, write_records
+from app.providers.mobidrom import MobidromCatalog
 from examples.nrw import read_snapshot
 
 if TYPE_CHECKING:
@@ -20,7 +20,7 @@ async def export_garages(
     """Validate all identities before replacing the local file."""
     fetched = datetime.now(UTC)
     source = dataset.source()
-    if not isinstance(source, GarageSource):
+    if not isinstance(source, MobidromCatalog):
         raise TypeError(dataset.code)
     if snapshot is not None:
         fetched = datetime.strptime(snapshot.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)

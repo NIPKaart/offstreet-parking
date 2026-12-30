@@ -2,8 +2,7 @@
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.nrw import GarageSource, ReviewedGarages
-from app.records import Collection, SourceError
+from app.providers.mobidrom import MobidromCatalog, ReviewedGarages
 
 GARAGES = ReviewedGarages(
     feed=ParkingFeed.PARKING_KOELN,
@@ -59,12 +58,7 @@ GARAGES = ReviewedGarages(
 )
 
 
-class Municipality(GarageSource):
+class Municipality(MobidromCatalog):
     """Export identities only while the city warns about unreliable readings."""
 
     garages = GARAGES
-
-    async def observe(self) -> Collection:
-        """Block observation delivery even for recent source timestamps."""
-        msg = "Köln occupancy suspended during municipal maintenance"
-        raise SourceError(msg)

@@ -72,7 +72,7 @@ The following ten candidates remain outside the reviewed set. Evidence of a near
 | PH 44 Stern-Verlag | [P2 listing](https://www.parkinglist.de/parkplatz/duesseldorf/parkhaus-stern-verlag-p2-duesseldorf-2033) does not establish current operation after redevelopment. |
 | PH 45 Klosterstraße | Confirm the original point against the separate listings for [94](https://www.parkinglist.de/parkplatz/duesseldorf/parkhaus-klosterstrasse-duesseldorf-1994) and [112](https://www.parkinglist.de/parkplatz/duesseldorf/parkgarage-klosterstrasse-112-duesseldorf-1753). |
 
-Also retain the [trial exclusions](nrw-parking.md#düsseldorf) for PH 26, PH 47, FLOAT, Neuss, district totals and P+R (#703). The [adapter](../app/cities/germany/duesseldorf.py) lists the full IDs for all exclusions inside the window. Follow the [selection change process](sources.md#evidence-required-before-delivery) for any new candidate, changed identity or missing expected ID. A failed selection leaves both previous files untouched. Each file is replaced atomically. Use a fresh directory to avoid mixing runs after a disk failure.
+Also retain the [trial exclusions](nrw-parking.md#düsseldorf) for PH 26, PH 47, FLOAT, Neuss, district totals and P+R (#703). The [adapter](../app/adapters/germany/duesseldorf.py) lists the full IDs for all exclusions inside the window. Follow the [selection change process](sources.md#evidence-required-before-delivery) for any new candidate, changed identity or missing expected ID. A failed selection leaves both previous files untouched. Each file is replaced atomically. Use a fresh directory to avoid mixing runs after a disk failure.
 
 ## Measurement checks
 

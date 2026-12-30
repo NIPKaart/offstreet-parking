@@ -2,7 +2,8 @@
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.dortmund import DortmundSelection, Municipality
+from app.adapters.germany.dortmund import DortmundSelection
+from app.providers.mobidrom import MobidromCatalog
 
 REVIEW = {
     "park-and-ride-dortmund-553258": ("P&R Westfalenpark", 7.465905, 51.49663),
@@ -26,8 +27,8 @@ SITES = DortmundSelection(
 )
 
 
-class ParkAndRide(Municipality):
-    """Reuse Dortmund's catalog-only policy."""
+class ParkAndRide(MobidromCatalog):
+    """Keep the P+R catalog separate from the garage selection."""
 
     garages = SITES
     facility_type = "park_and_ride"

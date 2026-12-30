@@ -2,7 +2,7 @@
 
 from mobidrom import ParkingFeed
 
-from app.cities.germany.nrw import GarageSource, ReviewedGarages
+from app.providers.mobidrom import MobidromObservations, ReviewedGarages
 
 GARAGES = ReviewedGarages(
     feed=ParkingFeed.PARKING_DUESSELDORF,
@@ -68,7 +68,7 @@ GARAGES = ReviewedGarages(
 )
 
 
-class Municipality(GarageSource):
+class Municipality(MobidromObservations):
     """Use only Düsseldorf's reviewed municipal garages."""
 
     garages = GARAGES

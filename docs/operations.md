@@ -24,7 +24,7 @@ Each scheduler starts one finite command per eligible dataset, with a separate r
 
 ### Catalog-only registration
 
-All adapters are listed in [DATASETS](../app/datasets.py). Local catalog export works for every entry. Both R2 settings default to off. Set `catalog_enabled=True` to schedule and permit catalog delivery. A source with `supports_observations=True` can export observations locally. Enabling their delivery requires that capability, an enabled catalog and `observations_enabled=True`. These settings stay out of delivery payloads.
+All adapters are listed in [DATASETS](../app/datasets.py). Local catalog export works for every entry. Both R2 settings default to off. Set `catalog_enabled=True` to schedule and permit catalog delivery. The register derives `supports_observations` from the [adapter contract](../app/adapters/__init__.py). An adapter implementing async `observe()` can export observations locally even when delivery is disabled. Enabling their delivery requires that capability, an enabled catalog and `observations_enabled=True`. These settings stay out of delivery payloads.
 
 For example, `uv run python export.py --city bielefeld --output /tmp/bielefeld.json` writes a local catalog. The corresponding `collector.py --city bielefeld` request fails before accessing credentials or pending files while delivery is disabled.
 

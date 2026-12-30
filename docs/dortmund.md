@@ -15,7 +15,7 @@ Catalog v3, `de-dortmund-garages` / `reviewed-garages`, DE-NW, [AGS 05913000](ht
 
 The [city portal](https://open-data.dortmund.de/explore/dataset/parkhauser/) lists [24 records](https://open-data.dortmund.de/api/explore/v2.1/catalog/datasets/parkhauser/records?limit=100) under DL-DE-ZERO-2.0. All 20 Parkhaus rows matched the distribution on the prefixed ID, name, exact coordinates, capacity, free count, open flag and timestamp. The four Park and Ride rows (553203, 553258, 553286 and 553319) belong to [#703](https://github.com/NIPKaart/offstreet-parking/issues/703). The separate municipal disabled-parking selection `de-dortmund` / `oeffentlich-all` is unchanged.
 
-All 20 MOBIDROM sites have type `other`. Only [these reviewed identities](../app/cities/germany/dortmund.py) map to garages. Each linked facility page independently supports the structure and public short-stay access. Hours can differ from the feed. Keep names as supplied.
+All 20 MOBIDROM sites have type `other`. Only [these reviewed identities](../app/adapters/germany/dortmund.py) map to garages. Each linked facility page independently supports the structure and public short-stay access. Hours can differ from the feed. Keep names as supplied.
 
 | Full source ID | Facility evidence | Display point |
 | --- | --- | --- |

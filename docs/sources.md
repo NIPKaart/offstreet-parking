@@ -17,6 +17,12 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 
 See the [NRW comparison](nrw-parking.md) for historical snapshots. The [registry](../app/datasets.py) controls delivery per stream.
 
+## Adapter contract
+
+Keep source selection, access rules and ID mappings in [country adapters](../app/adapters/). Put shared provider logic in [providers](../app/providers/), such as the MOBIDROM selection checks. The universal packages own retrieval and parsing.
+
+Every adapter implements async `collect()` for a complete catalog. Implement async `observe()` only for sources with a verified observation mapping. Omit the method for catalog-only adapters. A missing measurement on a supported stream remains unknown, including its source time. Configure [delivery](operations.md#catalog-only-registration) independently.
+
 ## Amsterdam
 
 The selection includes car garages and P+R, with general short-stay counts only. Long-stay counts are excluded. Capacity `0` can be a source placeholder for unknown capacity; see the [format rules](formats.md#rules).
@@ -100,7 +106,7 @@ Keep the municipal route for a reviewed facility until a separate decision chang
 
 ### Evidence required before delivery
 
-Use [ReviewedGarages](../app/cities/germany/nrw.py) for a bounded, independently reviewed set. Record the original IDs, exact source names, geographic bounds (west, south, east, north), explicit exclusions, supporting municipal or operator links and review date in a reviewed change. Do not initialize the list from a successful poll. A missing exclusion invalidates the selection when the city requires a full roster. A missing expected ID does, even at equal row count. The raw publication's completeness stays unknown.
+Use [ReviewedGarages](../app/providers/mobidrom.py) for a bounded, independently reviewed set. Record the original IDs, exact source names, geographic bounds (west, south, east, north), explicit exclusions, supporting municipal or operator links and review date in a reviewed change. Do not initialize the list from a successful poll. A missing exclusion invalidates the selection when the city requires a full roster. A missing expected ID does, even at equal row count. The raw publication's completeness stays unknown.
 
 The [offline control](../tests/test_nrw_selection.py) covers two garages only. The [city inventory](https://www.stadt-koeln.de/leben-in-koeln/verkehr/parken/parkhaeuser/) lists Am Dom and Philharmonie as underground garages. Both saved Köln publications identify them as `PH02` and `PH09` in the test window. Exclude `PH03` because the inventory and source description report closure despite a positive count. The window is a test boundary, not a city boundary. Run `uv run python -m unittest tests.test_nrw_selection`. This proves the two-site check and both v3 export paths. It grants no completeness claim for either city.
 

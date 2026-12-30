@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from app.cities.germany.nrw import GarageSource
 from app.export import FETCH_TIMEOUT, write_payload, write_records
 from app.observations import observation_payload
+from app.providers.mobidrom import MobidromObservations
 from app.records import Collection
 from examples.nrw import read_snapshot
 
@@ -22,7 +22,7 @@ async def export_garages(
     """Check both streams before writing, preserving the original retrieval time."""
     fetched = datetime.now(UTC)
     source = dataset.source()
-    if not isinstance(source, GarageSource):
+    if not isinstance(source, MobidromObservations):
         raise TypeError(dataset.code)
     if snapshot is not None:
         fetched = datetime.strptime(snapshot.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from mobidrom import MOBIDROMDataError, ParkingFeed, ParkingPublication, ParkingSite
 
-from app.cities.germany.nrw import catalog_record, observation, validate_ids
+from app.providers.mobidrom import catalog_record, observation, validate_ids
 from app.records import (
     SourceError,
     timestamp,
