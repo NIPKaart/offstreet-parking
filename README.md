@@ -56,6 +56,8 @@ See [sources](docs/sources.md) for coverage and limitations, and [operations](do
 The [Düsseldorf pilot](docs/duesseldorf.md) exports 31 reviewed garages locally for core review.
 The [Köln pilot](docs/koeln.md) exports a separate catalog of 31 garages without occupancy.
 
+The [Contipark pilot](docs/operators.md) adds six other Köln garages in a local catalog.
+
 ## Contributing
 
 Would you like to contribute to the development of this project? Then read the prepared [contribution guidelines](CONTRIBUTING.md) and go ahead!

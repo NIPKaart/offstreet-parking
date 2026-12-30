@@ -10,3 +10,12 @@ The separate Bottrop fixture is the full [Stadt Bottrop parking publication](htt
 See the [trial notes](../../../docs/nrw-parking.md) for the selection and offline replay commands.
 
 [Wuppertal](../../../docs/wuppertal.md) includes two full [Stadt Wuppertal responses](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-wuppertal) from the [municipal feed](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-wuppertal.json), [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0). Filenames use the same UTC convention. Only a trailing newline was added.
+
+## Operator evidence
+
+Full responses retrieved 2026-12-30 00:41:25 UTC with a final newline, under [Datenlizenz Deutschland – Namensnennung – Version 2.0](https://www.govdata.de/dl-de/by-2-0).
+
+- Contipark Parkgaragen GmbH und Contipark International Parking GmbH, [Parkplätze Contipark](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-contipark), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-contipark.json).
+- APCOA Deutschland GmbH, [Parkplätze APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parking-apcoa.json).
+
+[Operator review](../../../docs/operators.md) selects and normalizes six Contipark records. Retain the original assignments only for research.
