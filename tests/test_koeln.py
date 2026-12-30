@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from app.adapters.germany.koeln import GARAGES
+from app.adapters.germany.koeln import SELECTION
 from app.datasets import DATASETS
 from app.records import SourceError
 from examples.koeln import DATASET, export_catalog
@@ -24,7 +24,7 @@ class KoelnTests(unittest.TestCase):
     def setUp(self) -> None:
         """Replay a complete response including disputed and event sites."""
         fetched = datetime.fromisoformat(FILES[0].stem).replace(tzinfo=UTC)
-        self.snapshot = read_snapshot(FILES[0], GARAGES.feed, fetched)
+        self.snapshot = read_snapshot(FILES[0], SELECTION.feed, fetched)
 
     def test_catalog(self) -> None:
         """Only fixed identities survive changes in occupancy."""
@@ -42,7 +42,7 @@ class KoelnTests(unittest.TestCase):
                 self.assertTrue(catalog["complete"])
                 rows = catalog["records"]
                 self.assertEqual(
-                    [r["external_id"] for r in rows], sorted(GARAGES.expected)
+                    [r["external_id"] for r in rows], sorted(SELECTION.expected)
                 )
                 for row in rows:
                     self.assertEqual(row["facility_type"], "garage")
@@ -64,10 +64,10 @@ class KoelnTests(unittest.TestCase):
 
     def test_holds(self) -> None:
         """Keep Hauptbahnhof despite missing capacity and block all readings."""
-        sites = GARAGES.select(self.snapshot)
+        sites = SELECTION.select(self.snapshot)
         self.assertIn("PH01", {s.id for s in sites})
         self.assertEqual(
-            GARAGES.excluded,
+            SELECTION.excluded,
             {"PH03", "PH11", "D_P003"}
             | {s.id for s in self.snapshot.sites if s.id.startswith("W_")},
         )

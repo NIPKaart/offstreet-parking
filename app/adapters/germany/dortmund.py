@@ -1,54 +1,65 @@
-"""Validate Dortmund facilities against independent municipal classifications."""
+"""Reviewed Dortmund garages from MOBIDROM."""
 
-from dataclasses import dataclass
+from mobidrom import ParkingFeed
 
-from mobidrom import ParkingFeed, ParkingPublication, ParkingSite
+from app.providers.mobidrom import (
+    MobidromCatalog,
+    ReviewedSelection,
+    ReviewedSite,
+    Roster,
+)
 
-from app.providers.mobidrom import MobidromCatalog, ReviewedGarages
-from app.records import SourceError
-
-# The feed says "other" even for garages. Bind the independent review to
-# the exact source identity, name and display point in longitude-first order.
-REVIEW = {
-    "parking-dortmund-101052": ("Friedensplatz", 7.46717, 51.510227),
-    "parking-dortmund-101054": ("Rathaus / Stadtgarten", 7.463947300000025, 51.511364),
-    "parking-dortmund-101057": ("Hansaplatz / Karstadt", 7.4643874, 51.51304),
-    "parking-dortmund-101063": ("Thier - Galerie", 7.460323, 51.51269),
-    "parking-dortmund-101065": ("Bissenkamp", 7.464931, 51.515503),
-    "parking-dortmund-101067": ("Konzerthaus / Burgwall", 7.467940299999969, 51.517082),
-    "parking-dortmund-101070": ("Freistuhl / Bibliothek", 7.46234, 51.51601),
-    "parking-dortmund-101073": ("Doc", 7.458649, 51.515232),
-    "parking-dortmund-101075": ("Westentor", 7.456634, 51.515114),
-    "parking-dortmund-101090": ("Dietrich - Keuning - Haus", 7.462009, 51.52121),
-    "parking-dortmund-101092": ("Hauptbahnhof", 7.457335, 51.51672),
-    "parking-dortmund-103824": ("Kuckelke", 7.46911, 51.516224),
-    "parking-dortmund-107380": ("Theater", 7.461676599999951, 51.511166),
-}
-
-
-@dataclass(frozen=True, kw_only=True)
-class DortmundSelection(ReviewedGarages):
-    """Stop if the display point no longer matches the reviewed facility."""
-
-    review: dict[str, tuple[str, float, float]]
-
-    def select(self, publication: ParkingPublication) -> tuple[ParkingSite, ...]:
-        """Validate the entire roster before interpreting the generic source type."""
-        selected = super().select(publication)
-        for site in selected:
-            _, longitude, latitude = self.review[site.id]
-            moved = (site.longitude, site.latitude) != (longitude, latitude)
-            if moved or site.location_descriptor != "Dortmund":
-                msg = f"Review changed Dortmund location {site.id}"
-                raise SourceError(msg)
-        return selected
-
-
-GARAGES = DortmundSelection(
-    review=REVIEW,
+SELECTION = ReviewedSelection(
     feed=ParkingFeed.PARKING_DORTMUND,
-    bounds=(7.45, 51.50, 7.48, 51.53),
-    expected={key: row[0] for key, row in REVIEW.items()},
+    bounds=(7.45, 51.5, 7.48, 51.53),
+    roster=Roster.FULL_FEED,
+    source_type="other",
+    facility_type="garage",
+    expected={
+        "parking-dortmund-101052": ReviewedSite(
+            "Friedensplatz", point=(7.46717, 51.510227), address="Dortmund"
+        ),
+        "parking-dortmund-101054": ReviewedSite(
+            "Rathaus / Stadtgarten",
+            point=(7.463947300000025, 51.511364),
+            address="Dortmund",
+        ),
+        "parking-dortmund-101057": ReviewedSite(
+            "Hansaplatz / Karstadt", point=(7.4643874, 51.51304), address="Dortmund"
+        ),
+        "parking-dortmund-101063": ReviewedSite(
+            "Thier - Galerie", point=(7.460323, 51.51269), address="Dortmund"
+        ),
+        "parking-dortmund-101065": ReviewedSite(
+            "Bissenkamp", point=(7.464931, 51.515503), address="Dortmund"
+        ),
+        "parking-dortmund-101067": ReviewedSite(
+            "Konzerthaus / Burgwall",
+            point=(7.467940299999969, 51.517082),
+            address="Dortmund",
+        ),
+        "parking-dortmund-101070": ReviewedSite(
+            "Freistuhl / Bibliothek", point=(7.46234, 51.51601), address="Dortmund"
+        ),
+        "parking-dortmund-101073": ReviewedSite(
+            "Doc", point=(7.458649, 51.515232), address="Dortmund"
+        ),
+        "parking-dortmund-101075": ReviewedSite(
+            "Westentor", point=(7.456634, 51.515114), address="Dortmund"
+        ),
+        "parking-dortmund-101090": ReviewedSite(
+            "Dietrich - Keuning - Haus", point=(7.462009, 51.52121), address="Dortmund"
+        ),
+        "parking-dortmund-101092": ReviewedSite(
+            "Hauptbahnhof", point=(7.457335, 51.51672), address="Dortmund"
+        ),
+        "parking-dortmund-103824": ReviewedSite(
+            "Kuckelke", point=(7.46911, 51.516224), address="Dortmund"
+        ),
+        "parking-dortmund-107380": ReviewedSite(
+            "Theater", point=(7.461676599999951, 51.511166), address="Dortmund"
+        ),
+    },
     excluded=frozenset(
         [
             "parking-dortmund-101059",  # Kath. Centrum
@@ -60,12 +71,10 @@ GARAGES = DortmundSelection(
             "parking-dortmund-49249524",  # Alte Post / NH Hotel
         ]
     ),
-    require_full_roster=True,
-    source_type="other",
 )
 
 
 class Municipality(MobidromCatalog):
     """Deliver the reviewed catalog without a second source or live readings."""
 
-    garages = GARAGES
+    selection = SELECTION

@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from app.adapters.germany.duesseldorf import GARAGES, Municipality
+from app.adapters.germany.duesseldorf import SELECTION, Municipality
 from app.datasets import DATASETS
 from app.records import SourceError, timestamp
 from examples.duesseldorf import DATASET, export_pair
@@ -24,7 +24,7 @@ class DuesseldorfTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Read a real snapshot for each independent test."""
-        self.snapshot = read_snapshot(FILES[0], GARAGES.feed, datetime.now(UTC))
+        self.snapshot = read_snapshot(FILES[0], SELECTION.feed, datetime.now(UTC))
 
     def test_local_pair(self) -> None:
         """Both fixtures must produce matching identities and complete selections."""
@@ -59,7 +59,7 @@ class DuesseldorfTests(unittest.TestCase):
                 for payload in (catalog, observations):
                     self.assertEqual(
                         [r["external_id"] for r in payload["records"]],
-                        sorted(GARAGES.expected),
+                        sorted(SELECTION.expected),
                     )
                 for row in catalog["records"]:
                     self.assertEqual(row["facility_type"], "garage")
@@ -82,7 +82,7 @@ class DuesseldorfTests(unittest.TestCase):
             ) as fetch,
         ):
             asyncio.run(export_pair(Path(tmp)))
-            fetch.assert_awaited_once_with(GARAGES.feed)
+            fetch.assert_awaited_once_with(SELECTION.feed)
 
     def test_changing_capacity_and_clocks(self) -> None:
         """Keep zero, unknown, closure and regressing source time distinct."""

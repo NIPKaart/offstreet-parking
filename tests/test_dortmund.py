@@ -11,9 +11,8 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
-from app.adapters.germany.dortmund import GARAGES
+from app.adapters.germany.dortmund import SELECTION
 from app.datasets import DATASETS
-from app.providers.mobidrom import ReviewedGarages
 from app.records import SourceError
 from examples.dortmund import DATASET, export_catalog
 from examples.nrw import read_snapshot
@@ -27,7 +26,7 @@ class DortmundTests(unittest.TestCase):
     def setUp(self) -> None:
         """Read the real response with its retrieval time."""
         self.snapshot = read_snapshot(
-            FILE, GARAGES.feed, datetime.fromisoformat(FILE.stem)
+            FILE, SELECTION.feed, datetime.fromisoformat(FILE.stem)
         )
 
     def test_catalog(self) -> None:
@@ -47,7 +46,7 @@ class DortmundTests(unittest.TestCase):
         self.assertEqual(source["licence"], "DL-DE-ZERO-2.0")
         self.assertTrue(source["source_url"].endswith("/parkpltaeze-dortmund.json"))
         rows = {r["external_id"]: r for r in catalog["records"]}
-        self.assertEqual(set(rows), GARAGES.expected.keys())
+        self.assertEqual(set(rows), SELECTION.expected.keys())
         self.assertEqual(
             rows["parking-dortmund-101052"]["geometry"]["coordinates"],
             [7.46717, 51.510227],
@@ -63,13 +62,11 @@ class DortmundTests(unittest.TestCase):
 
     def test_other_is_not_a_generic_garage(self) -> None:
         """Keep the original carPark check on all ordinary NRW selections."""
-        standard = ReviewedGarages(
-            GARAGES.feed, GARAGES.bounds, GARAGES.expected, GARAGES.excluded
-        )
+        standard = replace(SELECTION, source_type="carPark")
         with self.assertRaisesRegex(SourceError, "changed type"):
             standard.select(self.snapshot)
         with self.assertRaisesRegex(SourceError, "expected source"):
-            GARAGES.select(
+            SELECTION.select(
                 replace(self.snapshot, resource_url=ParkingFeed.PARKING_NRW.value)
             )
 
@@ -77,7 +74,7 @@ class DortmundTests(unittest.TestCase):
         """Keep the last catalog on partial, replaced or moved identities."""
         sites = self.snapshot.sites
         self.assertEqual(len(sites), 20)
-        first = GARAGES.select(self.snapshot)[0]
+        first = SELECTION.select(self.snapshot)[0]
         responses = [
             tuple(s for s in sites if s.id != first.id),
             tuple(s for s in sites if s.id != "parking-dortmund-101095"),

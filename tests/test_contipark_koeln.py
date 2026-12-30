@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from mobidrom import ParkingFeed
 
-from app.adapters.germany.contipark_koeln import GARAGES
+from app.adapters.germany.contipark_koeln import SELECTION
 from app.datasets import DATASETS
 from app.observations import collect_observations
 from app.records import SourceError
@@ -27,7 +27,7 @@ class OperatorTests(unittest.TestCase):
     def setUp(self) -> None:
         """Read the complete operator publication."""
         self.fetched = datetime.fromisoformat(FILE.stem)
-        self.snapshot = read_snapshot(FILE, GARAGES.feed, self.fetched)
+        self.snapshot = read_snapshot(FILE, SELECTION.feed, self.fetched)
 
     def test_evidence(self) -> None:
         """Preserve both raw assignment sets independently of occupancy."""
@@ -46,7 +46,7 @@ class OperatorTests(unittest.TestCase):
                 assigned,
             )
         with self.assertRaises(SourceError):
-            GARAGES.select(apcoa)
+            SELECTION.select(apcoa)
 
     def test_catalog(self) -> None:
         """Keep only six public garages and the required attribution."""
@@ -77,7 +77,7 @@ class OperatorTests(unittest.TestCase):
                 {"external_id", "geometry", "name", "source_name", "facility_type"},
             )
             self.assertEqual(row["facility_type"], "garage")
-            self.assertIn(row["external_id"], GARAGES.expected)
+            self.assertIn(row["external_id"], SELECTION.expected)
 
     def test_no_observations(self) -> None:
         """Reject observation requests for the registered catalog."""
@@ -87,7 +87,7 @@ class OperatorTests(unittest.TestCase):
 
     def test_access(self) -> None:
         """New restrictions, uncertain closure or a relocated point require review."""
-        first = GARAGES.select(self.snapshot)[0]
+        first = SELECTION.select(self.snapshot)[0]
         for changed in (
             replace(first, temporary_closed=True),
             replace(first, temporary_closed=None),
@@ -97,22 +97,22 @@ class OperatorTests(unittest.TestCase):
         ):
             sites = tuple(changed if s == first else s for s in self.snapshot.sites)
             with self.assertRaises(SourceError):
-                GARAGES.select(replace(self.snapshot, sites=sites))
+                SELECTION.select(replace(self.snapshot, sites=sites))
 
     def test_roster(self) -> None:
         """Reject loss of any local ID even at an unchanged response size."""
         sites = self.snapshot.sites
-        self.assertEqual(len(GARAGES.excluded), 18)
-        for identity in (*GARAGES.expected, *GARAGES.excluded):
+        self.assertEqual(len(SELECTION.excluded), 18)
+        for identity in (*SELECTION.expected, *SELECTION.excluded):
             changed = tuple(
                 replace(s, id="replacement") if s.id == identity else s for s in sites
             )
             with self.assertRaises(SourceError):
-                GARAGES.select(replace(self.snapshot, sites=changed))
+                SELECTION.select(replace(self.snapshot, sites=changed))
         with self.assertRaisesRegex(SourceError, "roster"):
-            GARAGES.select(
+            SELECTION.select(
                 replace(
                     self.snapshot,
-                    sites=tuple(s for s in sites if s.id not in GARAGES.excluded),
+                    sites=tuple(s for s in sites if s.id not in SELECTION.excluded),
                 )
             )

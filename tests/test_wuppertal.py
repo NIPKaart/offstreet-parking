@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from app.adapters.germany.wuppertal import GARAGES, Municipality
+from app.adapters.germany.wuppertal import SELECTION, Municipality
 from app.datasets import DATASETS
 from app.records import SourceError
 from examples.nrw import read_snapshot
@@ -23,7 +23,7 @@ class WuppertalTests(unittest.TestCase):
     def setUp(self) -> None:
         """Read the recorded publication using the package parser."""
         fetched = datetime.fromisoformat(FILE.stem).replace(tzinfo=UTC)
-        self.snapshot = read_snapshot(FILE, GARAGES.feed, fetched)
+        self.snapshot = read_snapshot(FILE, SELECTION.feed, fetched)
 
     def test_pair(self) -> None:
         """Keep closed garages closed even with a positive general count."""
@@ -40,7 +40,7 @@ class WuppertalTests(unittest.TestCase):
         self.assertEqual(catalog["source"]["area"]["municipality"]["code"], "05124000")
         self.assertEqual(catalog["source"]["licence"], "DL-DE-ZERO-2.0")
         rows = {r["external_id"]: r for r in live["records"]}
-        self.assertEqual(set(rows), GARAGES.expected.keys())
+        self.assertEqual(set(rows), SELECTION.expected.keys())
         city = rows["18[City Arkaden]"]
         self.assertEqual(city["status"], "closed")
         self.assertEqual(city["available"], 650)
@@ -51,7 +51,7 @@ class WuppertalTests(unittest.TestCase):
         """A new general reading must leave the catalog and closure intact."""
         path = FILE.with_name("20261229T234541Z.json")
         fetched = datetime.fromisoformat(path.stem).replace(tzinfo=UTC)
-        latest = read_snapshot(path, GARAGES.feed, fetched)
+        latest = read_snapshot(path, SELECTION.feed, fetched)
         first = asyncio.run(Municipality(self.snapshot).observe())
         second = asyncio.run(Municipality(latest).observe())
         self.assertEqual(first.identity_records, second.identity_records)

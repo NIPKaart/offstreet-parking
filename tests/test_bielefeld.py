@@ -11,9 +11,8 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
-from app.adapters.germany.bielefeld import SITES, Municipality
+from app.adapters.germany.bielefeld import SELECTION, Municipality
 from app.datasets import DATASETS
-from app.providers.mobidrom import ReviewedGarages
 from app.records import SourceError
 from examples.bielefeld import DATASET, export_catalog
 from examples.nrw import read_snapshot
@@ -27,7 +26,7 @@ class BielefeldTests(unittest.TestCase):
     def setUp(self) -> None:
         """Read the real response with its retrieval time."""
         self.snapshot = read_snapshot(
-            FILE, SITES.feed, datetime.fromisoformat(FILE.stem)
+            FILE, SELECTION.feed, datetime.fromisoformat(FILE.stem)
         )
 
     def test_catalog(self) -> None:
@@ -48,7 +47,7 @@ class BielefeldTests(unittest.TestCase):
         self.assertEqual(source["licence"], "CC-BY-4.0")
         self.assertTrue(source["source_url"].endswith("/parkplaetze-bielefeld.json"))
         rows = {r["external_id"]: r for r in catalog["records"]}
-        self.assertEqual(set(rows), SITES.expected.keys())
+        self.assertEqual(set(rows), SELECTION.expected.keys())
         self.assertEqual(
             rows["parking-parking-spaces-bielefeld-8529865201903"]["geometry"][
                 "coordinates"
@@ -78,13 +77,11 @@ class BielefeldTests(unittest.TestCase):
 
     def test_other_is_not_a_generic_garage(self) -> None:
         """Keep the original carPark check on all ordinary NRW selections."""
-        standard = ReviewedGarages(
-            SITES.feed, SITES.bounds, SITES.expected, SITES.excluded
-        )
+        standard = replace(SELECTION, source_type="carPark")
         with self.assertRaisesRegex(SourceError, "changed type"):
             standard.select(self.snapshot)
         with self.assertRaisesRegex(SourceError, "expected source"):
-            SITES.select(
+            SELECTION.select(
                 replace(self.snapshot, resource_url=ParkingFeed.PARKING_NRW.value)
             )
 
@@ -92,7 +89,7 @@ class BielefeldTests(unittest.TestCase):
         """Keep the last catalog on partial, replaced or moved identities."""
         sites = self.snapshot.sites
         self.assertEqual(len(sites), 17)
-        first = SITES.select(self.snapshot)[0]
+        first = SELECTION.select(self.snapshot)[0]
         responses = [
             tuple(s for s in sites if s.id != first.id),
             (*sites, sites[0]),

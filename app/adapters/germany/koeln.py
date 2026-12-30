@@ -1,46 +1,53 @@
-"""Local Köln garage pilot. See docs/koeln.md."""
+"""Reviewed Köln garages from MOBIDROM."""
 
 from mobidrom import ParkingFeed
 
-from app.providers.mobidrom import MobidromCatalog, ReviewedGarages
+from app.providers.mobidrom import (
+    MobidromCatalog,
+    ReviewedSelection,
+    ReviewedSite,
+    Roster,
+)
 
-GARAGES = ReviewedGarages(
+SELECTION = ReviewedSelection(
     feed=ParkingFeed.PARKING_KOELN,
     bounds=(6.93, 50.93, 7.005, 50.955),
+    roster=Roster.FULL_FEED,
+    source_type="carPark",
+    facility_type="garage",
     expected={
-        "D_P001": "LANXESS arena P1",
-        "D_P002": "LANXESS arena P2",
-        "D_P004": "LANXESS arena P4",
-        "D_P006": "Köln Arcaden",
-        "PH01": "Hauptbahnhof",
-        "PH02": "Am Dom",
-        "PH04": "Brückenstraße",
-        "PH05": "REWE",
-        "PH06": "Maastrichter Straße",
-        "PH07": "Im Klapperhof",
-        "PH09": "Philharmonie",
-        "PH10": "Stadtmitte",
-        "PH13": "Schildergasse",
-        "PH14": "Theater",
-        "PH15": "Opern Passagen",
-        "PH16": "Maritim",
-        "PH17": "Am Neumarkt",
-        "PH18": "Am Friesenplatz (Alte Wallgasse)",
-        "PH19": "Am Gürzenich",
-        "PH20": "Karstadt",
-        "PH22": "Heumarkt",
-        "PH23": "Lungengasse",
-        "PH24": "Wolfsstraße",
-        "PH25": "Bazaar de Cologne",
-        "PH26": "Quincy",
-        "PH29": "Kaiser-Wilhelm-Ring",
-        "PH30": "Rudolfplatz",
-        "PH31": "An Farina",
-        "PH33": "Mediapark",
-        "PH35": "Ring Karree",
-        "PH38": "Altstadt-Nord/Hbf",
+        "D_P001": ReviewedSite("LANXESS arena P1"),
+        "D_P002": ReviewedSite("LANXESS arena P2"),
+        "D_P004": ReviewedSite("LANXESS arena P4"),
+        "D_P006": ReviewedSite("Köln Arcaden"),
+        "PH01": ReviewedSite("Hauptbahnhof"),
+        "PH02": ReviewedSite("Am Dom"),
+        "PH04": ReviewedSite("Brückenstraße"),
+        "PH05": ReviewedSite("REWE"),
+        "PH06": ReviewedSite("Maastrichter Straße"),
+        "PH07": ReviewedSite("Im Klapperhof"),
+        "PH09": ReviewedSite("Philharmonie"),
+        "PH10": ReviewedSite("Stadtmitte"),
+        "PH13": ReviewedSite("Schildergasse"),
+        "PH14": ReviewedSite("Theater"),
+        "PH15": ReviewedSite("Opern Passagen"),
+        "PH16": ReviewedSite("Maritim"),
+        "PH17": ReviewedSite("Am Neumarkt"),
+        "PH18": ReviewedSite("Am Friesenplatz (Alte Wallgasse)"),
+        "PH19": ReviewedSite("Am Gürzenich"),
+        "PH20": ReviewedSite("Karstadt"),
+        "PH22": ReviewedSite("Heumarkt"),
+        "PH23": ReviewedSite("Lungengasse"),
+        "PH24": ReviewedSite("Wolfsstraße"),
+        "PH25": ReviewedSite("Bazaar de Cologne"),
+        "PH26": ReviewedSite("Quincy"),
+        "PH29": ReviewedSite("Kaiser-Wilhelm-Ring"),
+        "PH30": ReviewedSite("Rudolfplatz"),
+        "PH31": ReviewedSite("An Farina"),
+        "PH33": ReviewedSite("Mediapark"),
+        "PH35": ReviewedSite("Ring Karree"),
+        "PH38": ReviewedSite("Altstadt-Nord/Hbf"),
     },
-    require_full_roster=True,
     excluded=frozenset(
         [
             "D_P003",
@@ -61,4 +68,4 @@ GARAGES = ReviewedGarages(
 class Municipality(MobidromCatalog):
     """Export identities only while the city warns about unreliable readings."""
 
-    garages = GARAGES
+    selection = SELECTION

@@ -1,20 +1,27 @@
-"""Local Wuppertal garage pilot. See docs/wuppertal.md."""
+"""Reviewed Wuppertal garages from MOBIDROM."""
 
 from mobidrom import ParkingFeed
 
-from app.providers.mobidrom import MobidromObservations, ReviewedGarages
+from app.providers.mobidrom import (
+    MobidromObservations,
+    ReviewedSelection,
+    ReviewedSite,
+    Roster,
+)
 
-GARAGES = ReviewedGarages(
+SELECTION = ReviewedSelection(
     feed=ParkingFeed.PARKING_WUPPERTAL,
     bounds=(7.13, 51.25, 7.21, 51.28),
+    roster=Roster.FULL_FEED,
+    source_type="carPark",
+    facility_type="garage",
     expected={
-        "4[PH Alter Markt]": "PH Alter Markt",
-        "18[City Arkaden]": "City Arkaden",
-        "27[Johannisberg]": "Johannisberg",
-        "34[St. Josef]": "St. Josef",
-        "35[Hofaue City]": "Hofaue City",
+        "4[PH Alter Markt]": ReviewedSite("PH Alter Markt"),
+        "18[City Arkaden]": ReviewedSite("City Arkaden"),
+        "27[Johannisberg]": ReviewedSite("Johannisberg"),
+        "34[St. Josef]": ReviewedSite("St. Josef"),
+        "35[Hofaue City]": ReviewedSite("Hofaue City"),
     },
-    require_full_roster=True,
     excluded=frozenset(
         [
             "1[Parlamentstraße]",
@@ -81,4 +88,4 @@ GARAGES = ReviewedGarages(
 class Municipality(MobidromObservations):
     """Use complete Wuppertal publications only."""
 
-    garages = GARAGES
+    selection = SELECTION

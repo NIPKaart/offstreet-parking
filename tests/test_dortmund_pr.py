@@ -11,9 +11,8 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
-from app.adapters.germany.dortmund_pr import SITES
+from app.adapters.germany.dortmund_pr import SELECTION
 from app.datasets import DATASETS
-from app.providers.mobidrom import ReviewedGarages
 from app.records import SourceError
 from examples.dortmund_pr import DATASET, export_catalog
 from examples.nrw import read_snapshot
@@ -27,7 +26,7 @@ class DortmundPRTests(unittest.TestCase):
     def setUp(self) -> None:
         """Read the real response with its retrieval time."""
         self.snapshot = read_snapshot(
-            FILE, SITES.feed, datetime.fromisoformat(FILE.stem)
+            FILE, SELECTION.feed, datetime.fromisoformat(FILE.stem)
         )
 
     def test_catalog(self) -> None:
@@ -48,7 +47,7 @@ class DortmundPRTests(unittest.TestCase):
         self.assertEqual(source["licence"], "DL-DE-ZERO-2.0")
         self.assertTrue(source["source_url"].endswith("/pr-dortmund.json"))
         rows = {r["external_id"]: r for r in catalog["records"]}
-        self.assertEqual(set(rows), SITES.expected.keys())
+        self.assertEqual(set(rows), SELECTION.expected.keys())
         self.assertEqual(
             rows["park-and-ride-dortmund-553258"]["geometry"]["coordinates"],
             [7.465905, 51.49663],
@@ -64,19 +63,29 @@ class DortmundPRTests(unittest.TestCase):
 
     def test_other_is_not_a_generic_garage(self) -> None:
         """Keep the original carPark check on all ordinary NRW selections."""
-        standard = ReviewedGarages(
-            SITES.feed, SITES.bounds, SITES.expected, SITES.excluded
-        )
+        standard = replace(SELECTION, source_type="carPark")
         with self.assertRaisesRegex(SourceError, "changed type"):
             standard.select(self.snapshot)
         with self.assertRaisesRegex(SourceError, "expected source"):
-            SITES.select(replace(self.snapshot, resource_url=ParkingFeed.PR_NRW.value))
+            SELECTION.select(
+                replace(self.snapshot, resource_url=ParkingFeed.PR_NRW.value)
+            )
+
+    def test_regional_publication_needs_a_clock(self) -> None:
+        """P+R bundles require the same publication evidence as regional parking."""
+        bundle = replace(SELECTION, feed=ParkingFeed.PR_NRW)
+        with self.assertRaisesRegex(SourceError, "missing bundle publication time"):
+            bundle.select(
+                replace(
+                    self.snapshot, resource_url=bundle.feed.value, publication_time=None
+                )
+            )
 
     def test_invalid_fetch(self) -> None:
         """Keep the last catalog on partial, replaced or moved identities."""
         sites = self.snapshot.sites
         self.assertEqual(len(sites), 4)
-        first = SITES.select(self.snapshot)[0]
+        first = SELECTION.select(self.snapshot)[0]
         responses = [
             tuple(s for s in sites if s.id != first.id),
             (*sites, replace(first, id="unknown")),

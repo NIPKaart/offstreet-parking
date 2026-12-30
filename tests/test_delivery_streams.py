@@ -174,7 +174,7 @@ class StreamTests(unittest.TestCase):
                 snapshot = min((root / folder).glob("*.json"))
                 fetch.return_value = read_snapshot(
                     snapshot,
-                    dataset.source().garages.feed,
+                    dataset.source().selection.feed,
                     datetime.fromisoformat(snapshot.stem),
                 )
                 key = collector.run_once(client, "test", Path(tmp), city)

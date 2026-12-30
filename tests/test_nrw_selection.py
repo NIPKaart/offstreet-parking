@@ -12,14 +12,22 @@ from mobidrom import MOBIDROM, ParkingFeed
 from app.datasets import DATASETS
 from app.export import export_dataset
 from app.observations import export_observations
-from app.providers.mobidrom import MobidromObservations, ReviewedGarages
+from app.providers.mobidrom import (
+    MobidromObservations,
+    ReviewedSelection,
+    ReviewedSite,
+    Roster,
+)
 from app.records import SourceError
 
 # See docs/sources.md for the independent city listing and review boundary.
-DOM = ReviewedGarages(
+DOM = ReviewedSelection(
+    roster=Roster.AREA,
     feed=ParkingFeed.PARKING_KOELN,
     bounds=(6.959, 50.9395, 6.962, 50.941),
-    expected={"PH02": "Am Dom", "PH09": "Philharmonie"},
+    source_type="carPark",
+    facility_type="garage",
+    expected={"PH02": ReviewedSite("Am Dom"), "PH09": ReviewedSite("Philharmonie")},
     excluded=frozenset({"PH03"}),
 )
 FIXTURES = Path(__file__).parent / "fixtures" / "nrw" / "koeln"
@@ -28,7 +36,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "nrw" / "koeln"
 class Sample(MobidromObservations):
     """Use the shared provider for a bounded, test-only selection."""
 
-    garages = DOM
+    selection = DOM
 
 
 class SelectionTests(unittest.IsolatedAsyncioTestCase):
@@ -141,6 +149,35 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                         str(self.session.get.call_args.args[0]), DOM.feed.value
                     )
                     self.assertEqual(output.read_bytes(), original)
+
+    async def test_roster_boundaries(self) -> None:
+        """Distinguish a fixed list, a bounded review and both strict rosters."""
+        self.response.read = AsyncMock(
+            return_value=next(FIXTURES.glob("*.json")).read_bytes()
+        )
+        publication = await self.client.parking_collection(DOM.feed)
+        selected = DOM.select(publication)
+        without_exclusion = replace(publication, sites=selected)
+        self.assertEqual(DOM.select(without_exclusion), selected)
+        local = replace(DOM, roster=Roster.FULL_AREA)
+        self.assertEqual(local.select(publication), selected)
+        with self.assertRaisesRegex(SourceError, "roster.*PH03"):
+            local.select(without_exclusion)
+        with self.assertRaisesRegex(SourceError, "roster"):
+            replace(DOM, roster=Roster.FULL_FEED).select(publication)
+        extra = replace(selected[0], id="unreviewed")
+        expanded = replace(publication, sites=(*publication.sites, extra))
+        with self.assertRaisesRegex(SourceError, "new candidate"):
+            DOM.select(expanded)
+        fixed = replace(DOM, roster=Roster.FIXED_IDS)
+        self.assertEqual(fixed.select(expanded), selected)
+        with self.assertRaisesRegex(SourceError, "duplicate IDs"):
+            fixed.select(replace(expanded, sites=(*expanded.sites, extra)))
+
+    def test_generic_type_requires_location_evidence(self) -> None:
+        """Names alone cannot qualify an unclassified parking record."""
+        with self.assertRaisesRegex(ValueError, "reviewed point"):
+            replace(DOM, source_type="other")
 
     async def test_distribution_is_bound_to_review(self) -> None:
         """A populated regional response cannot silently replace the city feed."""
