@@ -14,6 +14,7 @@ DATASET = Dataset(
     code="de-koeln-contipark",
     selection="reviewed-garages",
     source=Contipark,
+    observations_enabled=False,
     description=SourceDescription(
         name="Parkplätze Contipark",
         publisher="Contipark Parkgaragen GmbH und Contipark International Parking GmbH",

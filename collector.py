@@ -18,16 +18,13 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.datasets import DATASETS
+from app.datasets import DATASETS, KINDS, cities_for
 from app.export import MAX_BYTES, encode, export_dataset, validate_payload
 from app.observations import collect_observations
 from app.records import SourceError
 
 if TYPE_CHECKING:
     from botocore.client import BaseClient
-
-
-KINDS = ("catalog", "observations")
 
 
 def put(client: BaseClient, bucket: str, key: str, data: bytes) -> None:
@@ -121,15 +118,22 @@ def sync_directory(directory: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     """Require R2 credentials and keep credential-bearing errors out of logs."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--directory", type=Path, default=Path("/data"))
     parser.add_argument(
         "--city",
         choices=DATASETS,
-        help="Deliver one source; omitted means all registered sources.",
+        help="Deliver one source; omitted means all sources enabled for this stream.",
     )
     parser.add_argument("--kind", choices=KINDS, default="catalog")
     args = parser.parse_args(argv)
+    cities = cities_for(args.kind)
+    if args.city:
+        if args.city not in cities:
+            parser.error(f"{args.city} does not support {args.kind}")
+        cities = [args.city]
+    if not cities:
+        return 0
     try:
         endpoint = os.environ["R2_ENDPOINT"]
         bucket = os.environ["R2_BUCKET"]
@@ -150,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
             ),
         )
         failed = False
-        for city in [args.city] if args.city else DATASETS:
+        for city in cities:
             try:
                 if args.kind == "observations":
                     deliver_observations(client, bucket, city)

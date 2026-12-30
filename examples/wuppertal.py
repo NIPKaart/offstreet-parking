@@ -14,6 +14,7 @@ DATASET = Dataset(
     code="de-wuppertal-garages",
     selection="reviewed-garages",
     source=Municipality,
+    observations_enabled=True,
     description=SourceDescription(
         name="Parkplätze Wuppertal",
         publisher="Stadt Wuppertal",

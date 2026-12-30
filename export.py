@@ -4,7 +4,7 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from app.datasets import DATASETS
+from app.datasets import DATASETS, KINDS
 from app.export import export_dataset
 from app.observations import export_observations
 from app.records import SourceError
@@ -15,9 +15,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--city", required=True, choices=DATASETS)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument(
-        "--kind", choices=("catalog", "observations"), default="catalog"
-    )
+    parser.add_argument("--kind", choices=KINDS, default="catalog")
     args = parser.parse_args()
     try:
         if args.kind == "observations":

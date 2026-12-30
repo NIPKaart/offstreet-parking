@@ -23,7 +23,7 @@
 
 Collect Amsterdam car garages/P+R, Hamburg P+R and Gent garages/parking lots/P+R for [NIPKaart][nipkaart] as two separate streams, delivered as JSON files to a private Cloudflare R2 bucket. Core picks them up from there. This collector has no core API or database credentials.
 
-Catalogs describe facilities; observations carry source times, status and general availability. They run daily and every two minutes respectively.
+Catalogs describe facilities; observations carry source times, status and general availability. Catalogs run daily. Only datasets with [observations enabled](docs/operations.md#catalog-only-registration) run the two-minute observation job.
 
 ## Documentation
 

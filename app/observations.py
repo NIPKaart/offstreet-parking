@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from app.datasets import DATASETS
 from app.export import FETCH_TIMEOUT, MAX_RECORDS, validate_payload, write_payload
-from app.records import timestamp
+from app.records import SourceError, timestamp
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -23,6 +23,9 @@ FORMAT = "nipkaart-offstreet-observations-2"
 async def collect_observations(city: str) -> dict:
     """Return one complete observation delivery or raise without partial data."""
     dataset = DATASETS[city]
+    if not dataset.observations_enabled:
+        msg = f"{city} does not support observations"
+        raise SourceError(msg)
     fetched_at = datetime.now(UTC)
     async with asyncio.timeout(FETCH_TIMEOUT):
         result = await dataset.source().observe()
