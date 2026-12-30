@@ -1,4 +1,6 @@
-"""Dortmund city-centre garages independently classified in docs/dortmund.md."""
+"""Validate Dortmund facilities against independent municipal classifications."""
+
+from dataclasses import dataclass
 
 from mobidrom import ParkingFeed, ParkingPublication, ParkingSite
 
@@ -24,14 +26,17 @@ REVIEW = {
 }
 
 
-class DortmundGarages(ReviewedGarages):
+@dataclass(frozen=True, kw_only=True)
+class DortmundSelection(ReviewedGarages):
     """Stop if the display point no longer matches the reviewed facility."""
+
+    review: dict[str, tuple[str, float, float]]
 
     def select(self, publication: ParkingPublication) -> tuple[ParkingSite, ...]:
         """Validate the entire roster before interpreting the generic source type."""
         selected = super().select(publication)
         for site in selected:
-            _, longitude, latitude = REVIEW[site.id]
+            _, longitude, latitude = self.review[site.id]
             moved = (site.longitude, site.latitude) != (longitude, latitude)
             if moved or site.location_descriptor != "Dortmund":
                 msg = f"Review changed Dortmund location {site.id}"
@@ -39,7 +44,8 @@ class DortmundGarages(ReviewedGarages):
         return selected
 
 
-GARAGES = DortmundGarages(
+GARAGES = DortmundSelection(
+    review=REVIEW,
     feed=ParkingFeed.PARKING_DORTMUND,
     bounds=(7.45, 51.50, 7.48, 51.53),
     expected={key: row[0] for key, row in REVIEW.items()},

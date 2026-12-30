@@ -162,6 +162,7 @@ class GarageSource:
     """Validate the entire reviewed list before building either delivery."""
 
     garages: ReviewedGarages
+    facility_type = "garage"
 
     def __init__(self, snapshot: ParkingPublication | None = None) -> None:
         """Optionally replay a saved response for local review."""
@@ -177,7 +178,7 @@ class GarageSource:
         """Only the independently reviewed set has a known total."""
         sites = await self._sites()
         return Collection(
-            [catalog_record(site) for site in sites],
+            [catalog_record(site, self.facility_type) for site in sites],
             len(self.garages.expected),
             1,
             complete=True,
@@ -191,5 +192,7 @@ class GarageSource:
             len(self.garages.expected),
             1,
             complete=True,
-            identity_records=[catalog_record(site) for site in sites],
+            identity_records=[
+                catalog_record(site, self.facility_type) for site in sites
+            ],
         )
