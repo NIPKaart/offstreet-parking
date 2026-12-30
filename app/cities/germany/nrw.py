@@ -45,6 +45,7 @@ class ReviewedGarages:
     excluded: frozenset[str] = frozenset()
     require_full_roster: bool = False
     source_type: str = "carPark"
+    allow_unlisted: bool = False
 
     def __post_init__(self) -> None:
         """Require a nonempty reference independent of the current response."""
@@ -95,7 +96,7 @@ class ReviewedGarages:
         for site in publication.sites:
             inside = west <= site.longitude <= east and south <= site.latitude <= north
             if site.id not in self.expected:
-                if inside and site.id not in self.excluded:
+                if inside and not self.allow_unlisted and site.id not in self.excluded:
                     problems.append(f"new candidate {site.id!r}")
                 continue
             if not inside:
