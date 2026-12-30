@@ -35,7 +35,11 @@ The [city parking directory](https://www.bielefeld.de/parken) lists the 21 facil
 
 ## Herne
 
-[Stadt Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-herne) · [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0). The 7 December publication has 60 distinct carPark IDs, names and display points without capacities, counts or site times. Matching the suffix after parking-herne- to gml_id and checking names against the [municipal layer](https://opendata.ruhr/dataset/offentliche-parkmoglichkeiten) gives 53 Parkplatz and seven Parkhaus in ukat. Review only parkmoeglichkeit.1–6 and .54 under [#753](https://github.com/NIPKaart/offstreet-parking/issues/753) for paid public access, restrictions and entrance accuracy. Reserve .55–59 for P+R. No blanket garage conversion.
+[Stadt Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-herne) · [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0). The [30 December fixture](../tests/fixtures/nrw/herne/20261230T044506Z.json) contains the full 7 December publication (final newline added). Removing only `parking-herne-` matches 60 unique IDs and names to [municipal](https://opendata.ruhr/dataset/offentliche-parkmoglichkeiten) `gml_id` and `anzeigename`. Of these, 53 are surface lots. All seven `Parkhaus` points agree within 6 cm after projection to EPSG:25832. The five P+R sites are separate.
+
+The [adapter](../app/adapters/germany/herne.py) selects only `parkmoeglichkeit.1`, Museumsstraße. [Q-Park Am Kino](https://www.q-park.de/de-de/staedte/herne/am-kino/) confirms public 24/7 parking at Museumsstraße 2. Its map point is about 5 m from the display point. Keep the source name and point. No capacity, observations or NRW bundle import.
+
+[Access review](https://github.com/NIPKaart/offstreet-parking/issues/753) held WEZ (.2, two facilities), Von-der-Heydt-Straße (.3, no confirmed match to Poststraße 22), [City-Center](https://www.citycenterherne.de/anreise/) (.4, visitor deck versus subscriber garage), Holsterhauser Straße (.5, no independent public entrance), EvK (.6, visitor access) and Kulturzentrum (.54, general access outside venue hours unconfirmed).
 
 ## Operators on hold
 

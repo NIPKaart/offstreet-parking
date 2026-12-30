@@ -19,6 +19,7 @@ PUBLICATIONS = {
     ParkingFeed.PARKING_DORTMUND: NRW / "dortmund/20261230T010622Z.json",
     ParkingFeed.PR_DORTMUND: NRW / "dortmund-pr/20261230T012602Z.json",
     ParkingFeed.PARKING_DUESSELDORF: NRW / "duesseldorf/20261229T103223Z.json",
+    ParkingFeed.PARKING_HERNE: NRW / "herne/20261230T044506Z.json",
     ParkingFeed.PARKING_KOELN: NRW / "koeln/20261229T103226Z.json",
     ParkingFeed.PARKING_WUPPERTAL: NRW / "wuppertal/20261229T234144Z.json",
 }

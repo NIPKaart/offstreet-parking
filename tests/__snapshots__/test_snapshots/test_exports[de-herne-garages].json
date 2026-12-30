@@ -1,0 +1,48 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-herne-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "parking-herne-parkmoeglichkeit.1",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.223611,
+            51.537254
+          ],
+          "type": "Point"
+        },
+        "name": "Museumsstraße",
+        "source_name": "Museumsstraße"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05916000",
+          "name": "Herne",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Herne, Parkplätze Herne (MOBIDROM), Datenlizenz Deutschland - Zero - Version 2.0 (https://www.govdata.de/dl-de/zero-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        7.223,
+        51.537,
+        7.224,
+        51.538
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-ZERO-2.0",
+      "name": "Parkplätze Herne",
+      "publisher": "Stadt Herne",
+      "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-herne.json",
+      "terms_url": "https://www.govdata.de/dl-de/zero-2-0"
+    },
+    "source_count": 1
+  }
+}
