@@ -2,10 +2,10 @@
 
 ## Local Dortmund catalog
 
-Use only Stadt Dortmund, [Park+Ride Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/pr-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). The export credits the city and records selection and normalisation. No scheduler entry, upload or observation job.
+Use only Stadt Dortmund, [Park+Ride Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/pr-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). The export credits the city and records selection and normalisation.
 
 ```sh
-uv run python -m examples.dortmund_pr --snapshot tests/fixtures/nrw/dortmund-pr/20261230T012602Z.json --output /tmp/dortmund-pr.json
+uv run offstreet export de-dortmund-pr --snapshot tests/fixtures/nrw/dortmund-pr/20261230T012602Z.json --output /tmp/dortmund-pr.json
 ```
 
 Omit the snapshot argument for a fresh local request. The [city dataset](https://open-data.dortmund.de/api/explore/v2.1/catalog/datasets/parkhauser/records?limit=100) classifies these four IDs and points as Park and Ride, while MOBIDROM says other. The [municipal directory](https://www.dortmund.de/themen/mobilitaet-und-verkehr/auto/parken/p-r-anlagen/) lists 36 facilities including these four. Check site-specific charges and restrictions separately.
@@ -28,7 +28,7 @@ Three full JSON requests per distribution on 30 December 2026 around 01:26, 01:2
 - [NRW bundle](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/gebndelte-daten-parkride-nrw), NRW.Mobidrom GmbH, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Published 1 December at 10:00 UTC. 312 unique IDs, 71 capacities, 22 untimed counts. Only seven Bottrop rows have site times. All 242 VRR rows and 59 non-Dortmund rows from nonempty municipal feeds matched exactly. Four Dortmund IDs match with different readings. Seven further Bottrop rows complete the total.
 - [VRR](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-vrr), NRW.Mobidrom GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 242 unique IDs, 18 capacities and 18 untimed counts. Against the [original](https://opendata.ruhr/dataset/park_vrr) [May 2025 CSV](https://www.opendata-oepnv.de/dataset/b5615e49-d49a-41a6-9f24-a3514f1945f0/resource/d3109bdb-4e22-4077-9b4d-c9a8ac461c86/download/pr-05-2025.csv), 220 coordinates match, 18 were blank and four differ (221, 611, 1106, 1191). Quarantine Landwehr 32761 outside NRW and the four suspicious Bottrop points below.
 
-Neither regional source is a fallback. Before any further pilot, prefer the individual city distribution after checking physical identity, permissions and local access. Keep its own terms. All municipal feeds below use DL-DE-ZERO 2.0 except Bielefeld (CC BY 4.0). No nonempty municipal feed below provides free counts.
+Neither regional source is a fallback. For future selections, prefer the individual city distribution after checking physical identity, permissions and local access. Keep its own terms. All municipal feeds below use DL-DE-ZERO 2.0 except Bielefeld (CC BY 4.0). No nonempty municipal feed below provides free counts.
 
 | Municipality | IDs / capacities | Decision |
 | --- | --- | --- |

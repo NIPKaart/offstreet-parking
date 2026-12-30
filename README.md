@@ -12,7 +12,7 @@
 [![Linting][linting-shield]][linting-url]
 
 ![Project Maintenance][maintenance-shield]
-[![License][license-shield]](LICENSE.md)
+[![License][license-shield]](LICENSE)
 [![Contributors][contributors-shield]][contributors-url]
 
 [![Forks][forks-shield]][forks-url]
@@ -21,60 +21,31 @@
 
 ## About
 
-Collect Amsterdam car garages/P+R, Hamburg P+R, Gent garages/parking lots/P+R and selected garages in Köln and Dortmund for [NIPKaart][nipkaart] as two separate streams, delivered as JSON files to a private Cloudflare R2 bucket. Core picks them up from there. This collector has no core API or database credentials.
+Collect facility catalogs and general occupancy observations for [NIPKaart][nipkaart]. General counts cannot tell you whether an accessible space is free. The collector delivers JSON to private R2. Core reviews and publishes the data.
 
-Catalogs describe facilities; observations carry source times, status and general availability. Enabled catalogs run daily. Only datasets with [observations enabled](docs/operations.md#catalog-only-registration) run the two-minute observation job.
+## Get started
 
-## Documentation
+With Python 3.14+ and [uv](https://docs.astral.sh/uv/), inspect the registry and validate a saved publication offline after setup.
 
-- [Sources](docs/sources.md): source packages, selections, provenance and limits.
-- [Delivery formats](docs/formats.md): envelopes, the source block, catalog and observation records, and validation rules.
-- [Operations](docs/operations.md): scheduling, R2 delivery, retention and local export.
-
-## Development
-
-Use Python 3.14 and [uv](https://docs.astral.sh/uv/):
-
-```bash
-uv sync --locked --python 3.14
-uv run python -m pytest -v
-uv run pre-commit run --all-files
+```sh
+uv sync --locked
+uv run offstreet list
+uv run offstreet info de-bielefeld-garages
+uv run offstreet validate de-bielefeld-garages --snapshot tests/fixtures/nrw/bielefeld/20261230T015828Z.json
 ```
 
-Pytest blocks Internet sockets and allows Unix sockets for asyncio. CI also starts pytest in a network namespace so child processes such as the installed CLI run offline.
-
-The [contract tests](tests/test_contracts.py) run for every registered dataset and supported stream, including local-only exports. New MOBIDROM selections reuse the publication for their feed. For a new feed, pin the exact reviewed file in [PUBLICATIONS](tests/samples.py). For a new provider, supply its response through the [offline dataset fixture](tests/conftest.py). Keep reusable sample builders in [samples.py](tests/samples.py).
-
-Review the source selection, terms, coordinates, IDs, counts and missing values before accepting snapshots. [Snapshot tests](tests/test_snapshots.py) check the observation envelope against the presence of identity records. The snapshot pins the exact format per dataset. Each failure case must preserve the previous export byte for byte. Invalid observations must also be rejected before upload.
-
-Syrupy omits only generated delivery IDs and retrieval times. For an intentional change run `uv run python -m pytest tests/test_snapshots.py --snapshot-update`, review the diff in `tests/__snapshots__` and rerun the full suite without updating. CI never updates snapshots.
-
-Source HTTP and parsing live in the universal packages; this collector selects and maps their records. Source packages are pinned to exact versions in `pyproject.toml` and `uv.lock`.
-
-## Datasets
-
-| Source | Selection |
-| --- | --- |
-| Amsterdam | Car garages and P+R |
-| Hamburg | P+R |
-| Gent | All facilities in the unified live feed |
-| [Dortmund](docs/dortmund.md) | 13 municipal garages, catalog only |
-| [Köln](docs/koeln.md) | 31 municipal garages, catalog only |
-| [Köln · Contipark](docs/operators.md) | Six additional garages, catalog only |
-| [Bielefeld](docs/bielefeld.md) | 16 garages, local catalog only |
-| [Dortmund P+R](docs/nrw-pr.md) | Four facilities, local catalog only |
-| [Düsseldorf](docs/duesseldorf.md) | 31 garages, local catalog and observations |
-| [Wuppertal](docs/wuppertal.md) | Five garages, local catalog and observations |
-
-Run `uv run offstreet list` offline to find a dataset code and its supported streams. Filter the list with `--country DE`, add `--json` for scripts or inspect attribution with `uv run offstreet info de-bielefeld-garages`. Use `validate` to check a delivery in memory, `export` to save a local file or `collect` to deliver an enabled stream to private R2. The two Compose services run `offstreet schedule` and select eligible datasets from the same register.
-
-See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
+- [Sources](docs/sources.md) covers selections, provenance and limitations.
+- [Delivery formats](docs/formats.md) defines the JSON records and validation rules.
+- [Operations](docs/operations.md) covers delivery status, scheduling and rollback.
 
 ## Contributing
 
-Would you like to contribute to the development of this project? Then read the prepared [contribution guidelines](CONTRIBUTING.md) and go ahead!
+Follow the [steps to add a source](docs/operations.md#add-a-source), then run the offline tests and project checks.
 
-Thank you for being involved! :heart_eyes:
+```sh
+uv run python -m pytest -v
+uv run pre-commit run --all-files
+```
 
 ## License
 
