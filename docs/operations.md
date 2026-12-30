@@ -2,6 +2,17 @@
 
 How the collector runs and delivers. The formats are in [formats.md](formats.md).
 
+## Delivery status
+
+Track evidence per dataset and stream. Leave unverified steps unknown.
+
+| Stage | Evidence |
+| --- | --- |
+| Implemented | Adapter and selection in the [registry](../app/datasets.py) at a specific commit. Check `offstreet info` and stream support in `offstreet list`. |
+| Locally validated | Record the commit, command, fixture or live retrieval time (UTC), counts and test result. Replay only verifies the saved input. |
+| Enabled | `uv run offstreet list --json` reports `enabled` in that revision. This permits scheduled R2 delivery without proving deployment. |
+| Accepted in production | Record the deployed revision, R2 object, core import, source approval, review and publication in [NIPKaart/core#1303](https://github.com/NIPKaart/core/issues/1303). Verify observation processing separately when applicable. |
+
 ## Dataset commands
 
 Run `uv run offstreet` for help. The offline list shows each dataset code, its municipality and the state of each stream. An `enabled` stream allows private R2 delivery, `local-only` allows validation and export, and `unsupported` means the adapter cannot produce that stream.
@@ -10,13 +21,10 @@ Run `uv run offstreet` for help. The offline list shows each dataset code, its m
 uv run offstreet list
 uv run offstreet list -c DE --json
 uv run offstreet info de-bielefeld-garages
-uv run offstreet validate de-bielefeld-garages
-uv run offstreet export de-dortmund-pr -o /tmp/dortmund-pr.json
+uv run offstreet export de-dortmund-pr --snapshot tests/fixtures/nrw/dortmund-pr/20261230T012602Z.json -o /tmp/dortmund-pr.json
 uv run offstreet validate de-wuppertal-garages -k observations \
   --snapshot tests/fixtures/nrw/wuppertal/20261229T234144Z.json
 ```
-
-Use `list --json` for scripts. Each object has `dataset`, `municipality`, `country`, `catalog` and `observations`. The optional country filter accepts registered two-letter codes, ignoring case. Use `info` to check the registered selection, publisher, source URL, licence, terms and attribution offline. These commands describe the registry and do not verify live source health.
 
 For optional dataset completion in a Bash session, run the following from the repository root. Type `offstreet validate de-ko` and press Tab to complete either Köln selection. Completion reads only the local registry.
 
@@ -27,6 +35,14 @@ source <(offstreet --show-completion)
 ```
 
 Pass the dataset code after the command. Short options include `-c` for `--country`, `-k` for `--kind` and `-o` for `--output`. The default `--kind` is `catalog`. The `validate` and `export` commands fetch the source unless given a raw MOBIDROM publication named `YYYYMMDDTHHMMSSZ.json`. Use a file from the selected feed. Replay takes the UTC retrieval time from the filename and the feed URL from the registration. It cannot independently establish provenance. Neither command accesses R2. Validation runs the same size and serialization checks in memory. Export replaces the destination only after success.
+
+## Add a source
+
+1. Review the exact selection, stable IDs, bounds, overlap and reuse rights. Register the original publisher, URL, licence, terms, required attribution and changes. Document limits and dated evidence in the [source notes](sources.md) linked to the adapter.
+2. Keep HTTP and parsing in the source package. Pin its version in `pyproject.toml` and update `uv.lock`. Put selection and mapping in a [country adapter](../app/adapters/), sharing provider logic in [providers](../app/providers/). Implement async `collect()` for a complete catalog. Add async `observe()` only for verified observations. Preserve unknown measurements and times.
+3. Add a unique dataset code and source URL/selection pair to [DATASETS](../app/datasets.py). Leave both delivery flags off. Check `list` and `info`, then validate and export each supported stream locally.
+4. Reuse the reviewed MOBIDROM fixture for the feed or pin a new UTC-named publication in [PUBLICATIONS](../tests/samples.py). For another provider, supply its response in [offline_dataset](../tests/conftest.py). Run `uv run python -m pytest tests/test_snapshots.py --snapshot-update` and review the diff for IDs, coordinates, attribution, counts and unknowns versus zero. Run `uv run python -m pytest` without updating snapshots.
+5. After review, enable `catalog_enabled` and update the [delivery tests](../tests/test_delivery_streams.py). Enable `observations_enabled` only with an enabled catalog and `observe()`. Check pending files, rebuild the services and verify the expected R2 keys for each stream. Track production acceptance separately.
 
 ## Delivery
 
@@ -46,8 +62,8 @@ docker compose up -d --build
 
 `compose.yaml` runs two independent services on one volume. Each has its own lock and a deadline for each run:
 
-- `collector`: Amsterdam, Hamburg, Gent, Dortmund and both Köln catalogs, every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
-- `observations`: Amsterdam, Hamburg and Gent observations, every `OBSERVATION_INTERVAL_SECONDS` (default 120).
+- `collector`: every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
+- `observations`: every `OBSERVATION_INTERVAL_SECONDS` (default 120).
 
 The image entry point is `offstreet`. Each service runs `schedule` and starts one finite `offstreet collect DATASET --kind STREAM` command per enabled dataset, with a separate retry deadline per dataset and a shared-volume lock per stream. Catalog pending/last files remain under their dataset folders; Amsterdam's existing paths stay intact. A failed Hamburg command does not prevent the scheduler from trying Amsterdam and cannot replace its pending catalog.
 
@@ -58,24 +74,6 @@ Deploy the image and Compose file from the same revision. The catalog scheduler 
 1. Inspect `docker compose logs collector observations` for the dataset code. Stop the affected service before intervening. Keep the existing `collector-data` volume mounted at `/data`.
 2. Fix the source or credentials, then restart the service. When changing a registration, rebuild and recreate the affected services. Disabling delivery leaves pending files in place. Re-enabling the same dataset retries its original pending catalog before fetching a new one.
 3. For rollback, stop both services and restore the previous image **and** its matching Compose file. Reuse the same Compose project and volume. Never run `down -v` or remove pending files. Verify the original delivery ID in the logs and check that Amsterdam still uses `/data/nl-amsterdam-garages/` for `pending.json`, `last.json` and `delivery.lock`.
-
-### Catalog-only registration
-
-All adapters are listed in [DATASETS](../app/datasets.py). Local catalog export works for every entry. Both R2 settings default to off. Set `catalog_enabled=True` to schedule and permit catalog delivery. The register derives `supports_observations` from the [adapter contract](../app/adapters/__init__.py). An adapter implementing async `observe()` can export observations locally even when delivery is disabled. Enabling their delivery requires that capability, an enabled catalog and `observations_enabled=True`. These settings stay out of delivery payloads.
-
-For example, `uv run offstreet export de-bielefeld-garages --output /tmp/bielefeld.json` writes a local catalog. The corresponding `uv run offstreet collect de-bielefeld-garages` request fails before accessing credentials or pending files while delivery is disabled.
-
-Each service passes its stream explicitly to `offstreet schedule`. A catalog-only source has no observation process, retry deadline or observation object. A scheduler with no eligible sources waits for shutdown. Explicit observation requests for a catalog-only source fail before fetching or uploading.
-
-Dortmund delivers a daily catalog of 13 garages. Check it locally with `uv run offstreet export de-dortmund-garages --output /tmp/dortmund.json`. After deployment, verify `offstreet/de-dortmund-garages/` and confirm there are no corresponding observation objects. Review this source separately from the municipal disabled-parking dataset.
-
-Köln has two independent catalog jobs. Run `uv run offstreet export de-koeln-garages --output /tmp/koeln.json` and `uv run offstreet export de-koeln-contipark --output /tmp/koeln-contipark.json` to verify them locally. After deployment, check the separate `offstreet/de-koeln-garages/` and `offstreet/de-koeln-contipark/` prefixes. Expect no matching observation objects. Review each source and catalog separately in core.
-
-Bielefeld, Dortmund P+R, Düsseldorf and Wuppertal have both delivery settings off. Keep the adapters in the application because Docker excludes `examples/`. Review each stream before enabling it. Check existing pending files before reactivation. Rebuild and recreate both services after registry changes. Verify the catalog key, absence of observation uploads for the new dataset and normal observation delivery for existing sources. Core approval is separate.
-
-On 2026-09-28 Amsterdam's observations had a median age of ~40 seconds (range 17 seconds to 5 minutes), so the feed refreshes about once a minute.
-
-Hamburg now delivers original source IDs plus same-fetch identity claims in version-3 observations; no reviewed collector-side registry is needed. Deploy the compatible core consumer before this producer. Core may apply unambiguous observations to published facilities without staging a catalog import per refresh; new/ambiguous facilities still require catalog review. Daily catalogs and two-minute observations keep their separate schedules. Immutable pending catalogs still retry their original bytes before new source retrieval.
 
 ## R2 delivery
 
@@ -113,20 +111,3 @@ npx wrangler r2 bucket lifecycle list nipkaart-imports --jurisdiction eu
 ```
 
 The list should show both offstreet rules plus the [disabled-parking rules](https://github.com/NIPKaart/disabled-parking/blob/main/docs/collector.md#retention) for `municipal/` (30 days) and `proposals/` (14 days).
-
-## Local export
-
-Write one delivery to a file without R2 or core. A failed export keeps the previous file intact.
-
-```bash
-uv run offstreet export nl-amsterdam-garages --output /tmp/catalog.json
-uv run offstreet export nl-amsterdam-garages --kind observations --output /tmp/observations.json
-uv run offstreet export de-hamburg-pr --output /tmp/hamburg-catalog.json
-uv run offstreet export de-hamburg-pr --kind observations --output /tmp/hamburg-observations.json
-```
-
-Gent reuses daily catalogs and two-minute observations. Deploy the core consumer/migration supporting `parking_lot` before enabling Gent; do not upload its new catalogs to an older consumer. The collector uses the exact published `odp-gent==1.0.0` version in `pyproject.toml` and `uv.lock`.
-
-## Production activation
-
-Core discovery and one-time source approval, record review and publication are separate steps. Production activation remains [core #1303](https://github.com/NIPKaart/core/issues/1303); successful local exports do not establish live R2 delivery or production acceptance.

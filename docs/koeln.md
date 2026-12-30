@@ -3,11 +3,11 @@
 Local review for [#735](https://github.com/NIPKaart/offstreet-parking/issues/735), 2026-12-30. Use a fresh directory. Omit the snapshot for a municipal fetch.
 
 ```sh
-uv run python -m examples.koeln --output catalog.json --snapshot tests/fixtures/nrw/koeln/20261229T103226Z.json
+uv run offstreet export de-koeln-garages --output catalog.json --snapshot tests/fixtures/nrw/koeln/20261229T103226Z.json
 uv run python -m unittest tests.test_koeln
 ```
 
-Only `de-koeln-garages` / `reviewed-garages` catalog v3. Registered for daily catalog delivery as `koeln`. No observation job. Deployment and core approval are separate. The [city](https://www.stadt-koeln.de/leben-in-koeln/verkehr/parken/parkhaeuser/) warns that occupancy is out of date during maintenance. Neither general counts nor user assignments establish available accessible spaces.
+Only `de-koeln-garages` / `reviewed-garages` catalog v3. The [city](https://www.stadt-koeln.de/leben-in-koeln/verkehr/parken/parkhaeuser/) warns that occupancy is out of date during maintenance. Neither general counts nor user assignments establish available accessible spaces.
 
 ## Source and coverage
 

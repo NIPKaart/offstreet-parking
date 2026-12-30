@@ -3,8 +3,8 @@
 Use [Stadt Bielefeld, Parkplätze Bielefeld](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bielefeld) via [MOBIDROM JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-bielefeld.json), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). NIPKaart selects and normalises the records. The export carries this credit, the source and licence URLs and the modification notice.
 
 ```sh
-uv run python -m examples.bielefeld --output /tmp/bielefeld.json
-uv run python -m examples.bielefeld --snapshot tests/fixtures/nrw/bielefeld/20261230T015828Z.json --output /tmp/replay.json
+uv run offstreet export de-bielefeld-garages --output /tmp/bielefeld.json
+uv run offstreet export de-bielefeld-garages --snapshot tests/fixtures/nrw/bielefeld/20261230T015828Z.json --output /tmp/replay.json
 ```
 
 On 30 December 2026 two retrievals at 01:58 and 02:00 UTC yielded the same 16 catalog records. The [full ID selection](nrw-remaining.md#bielefeld) is fixed independently of occupancy. The first publication contained 853 unique IDs. The replay fixture is an attributed subset including the excluded Ritterstraße.
@@ -45,6 +45,6 @@ Compare [GOLDBECK](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplae
 
 ## Delivery boundary
 
-Local v3 catalog only, de-bielefeld-garages / reviewed-garages. The [adapter](../app/adapters/germany/bielefeld.py) selects the reviewed IDs from the municipal feed and passes through current names and in-bounds points. The addresses above document the original review. They are not current routing guidance.
+Catalog v3, de-bielefeld-garages / reviewed-garages. The [adapter](../app/adapters/germany/bielefeld.py) selects the reviewed IDs from the municipal feed and passes through current names and in-bounds points. The addresses above document the original review. They are not current routing guidance.
 
-Both delivery streams are disabled. The municipal counts have no site times. Do not copy regional timestamps, infer accessible availability, or combine this selection with P+R or municipal disabled bays.
+The municipal counts have no site times. Do not copy regional timestamps, infer accessible availability, or combine this selection with P+R or municipal disabled bays.

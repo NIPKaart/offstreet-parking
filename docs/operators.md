@@ -3,7 +3,7 @@
 [Issue #738](https://github.com/NIPKaart/offstreet-parking/issues/738). Use the operator as primary only for the six garages below. Keep all other operator records out of this selection.
 
 ```sh
-uv run python -m examples.contipark_koeln --output catalog.json --snapshot tests/fixtures/nrw/contipark/20261230T004125Z.json
+uv run offstreet export de-koeln-contipark --output catalog.json --snapshot tests/fixtures/nrw/contipark/20261230T004125Z.json
 uv run python -m unittest tests.test_contipark_koeln
 ```
 
@@ -68,4 +68,4 @@ Compare both operator feeds to the 31 [Düsseldorf](duesseldorf.md) and 31 [Köl
 
 ## Delivery gate
 
-Registered as `koeln-contipark` for daily catalog delivery. The [scheduler](operations.md#catalog-only-registration) skips observations. Deployment and core approval are separate.
+See [delivery status](operations.md#delivery-status) for `de-koeln-contipark`.

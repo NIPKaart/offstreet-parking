@@ -1,33 +1,22 @@
 # Sources
 
-Source HTTP and parsing belong to the universal packages; the collector maps their records to the [delivery formats](formats.md). Source packages are pinned exactly in `pyproject.toml` and `uv.lock`: `odp-amsterdam==7.2.1`, `hamburg==5.0.0`, `odp-gent==1.0.0` and `mobidrom==0.1.0`. Update those pins deliberately and validate each enabled stream before delivery.
+Use `uv run offstreet list --json` for the current [registry](../app/datasets.py) by dataset and stream. Run `uv run offstreet info de-bielefeld-garages` with the relevant dataset code for the selection, publisher, source URL, licence, terms and attribution. See [Operations](operations.md#delivery-status) for evidence of delivery.
 
-| City | Dataset / selection | Package retrieval |
-| --- | --- | --- |
-| Amsterdam | `nl-amsterdam-garages` / `car-garages-and-pr` | `odp-amsterdam.all_garages(vehicle="car")`: complete feed without pagination. |
-| Hamburg | `de-hamburg-pr` / `pr-all` | `hamburg.park_and_ride_collection()`: count/ID-verified pagination. |
-| Gent | `be-gent-parking` / `live-facilities-all` | `odp_gent.parking_collection()`: count/ID-verified pagination of the unified live feed. |
-| Dortmund | `de-dortmund-garages` / `reviewed-garages` | [13 municipal garages](dortmund.md), catalog only. |
-| Köln | `de-koeln-garages` / `reviewed-garages` | [31 municipal garages](koeln.md), catalog only. |
-| Köln · Contipark | `de-koeln-contipark` / `reviewed-garages` | [Six additional garages](operators.md), catalog only. |
-| Bielefeld | `de-bielefeld-garages` / `reviewed-garages` | [16 garages](bielefeld.md), local catalog only. |
-| Dortmund P+R | `de-dortmund-pr` / `pr-all` | [Four facilities](nrw-pr.md), local catalog only. |
-| Düsseldorf | `de-duesseldorf-garages` / `reviewed-garages` | [31 garages](duesseldorf.md), local paired export. |
-| Wuppertal | `de-wuppertal-garages` / `reviewed-garages` | [Five garages](wuppertal.md), local paired export. |
+The reviews below document source decisions at the time of research. A complete feed does not establish municipal coverage.
 
-See the [NRW comparison](nrw-parking.md) for historical snapshots. The [registry](../app/datasets.py) controls delivery per stream.
-
-## Adapter contract
-
-Keep source selection, access rules and ID mappings in [country adapters](../app/adapters/). Put shared provider logic in [providers](../app/providers/), such as the MOBIDROM selection checks. The universal packages own retrieval and parsing.
-
-Every adapter implements async `collect()` for a complete catalog. Implement async `observe()` only for sources with a verified observation mapping. Omit the method for catalog-only adapters. A missing measurement on a supported stream remains unknown, including its source time. Configure [delivery](operations.md#catalog-only-registration) independently.
+- [Amsterdam](#amsterdam), [Hamburg](#hamburg) and [Gent](#gent)
+- [NRW comparison](nrw-parking.md) and [distribution decisions](#nrw-distribution-decisions)
+- [Dortmund garages](dortmund.md), [Dortmund P+R](nrw-pr.md), [Köln garages](koeln.md), [operators including Contipark](operators.md), [Bielefeld](bielefeld.md), [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md)
 
 ## Amsterdam
+
+`odp-amsterdam` retrieves the complete feed with `all_garages(vehicle="car")` without pagination. On 2026-09-28 observation age ranged from 17 seconds to 5 minutes (median about 40 seconds).
 
 The selection includes car garages and P+R, with general short-stay counts only. Long-stay counts are excluded. Capacity `0` can be a source placeholder for unknown capacity; see the [format rules](formats.md#rules).
 
 ## Hamburg
+
+`hamburg.park_and_ride_collection()` verifies pagination by count and ID. Deploy a core consumer supporting version-3 identity claims before delivery.
 
 The [official source](https://api.hamburg.de/datasets/v1/p_und_r) and [reuse terms](https://suche.transparenz.hamburg.de/dataset/park-ride-anlagen-hamburg32) were checked on 2026-10-10: 38 facilities, WGS84 points, DL-DE-BY-2.0 with attribution to Freie und Hansestadt Hamburg/BVM. The municipality is `de-ags` / `02000000`, region `DE-HH`; core must support that code scheme before approval.
 
@@ -45,6 +34,8 @@ Existing pending bytes remain immutable and are retried unchanged. Deploy the co
 
 
 ## Gent
+
+`odp_gent.parking_collection()` verifies pagination by count and ID. Core must support `parking_lot` in validation and storage before delivery.
 
 Checked on **2026-10-13**. The [official live dataset](https://data.stad.gent/explore/dataset/bezetting-parkeergarages-real-time/information/) and [metadata API](https://data.stad.gent/api/explore/v2.1/catalog/datasets/bezetting-parkeergarages-real-time) identify Mobiliteitsbedrijf Gent as publisher and permit [Modellicentie Gratis Hergebruik](https://www.vlaanderen.be/digitaal-vlaanderen/onze-diensten-en-platformen/open-data/voorwaarden-voor-het-hergebruik-van-overheidsinformatie/modellicentie-gratis-hergebruik). Attribution names the publisher, dataset, licence and NIPKaart normalization. `source.licence` is null because the named model licence has no verified identifier compatible with core's licence-code field; the full terms URL and original licence name remain in attribution. This is established reuse evidence, not a claim that the data has no licence.
 
@@ -78,7 +69,7 @@ The collector pins the published [odp-gent v1.0.0](https://github.com/klaasnicol
 
 ## NRW distribution decisions
 
-Checked 2026-12-29 using [mobidrom 0.1.0](https://github.com/NIPKaart/python-mobidrom/releases/tag/v0.1.0). See the table above for current registrations. The links below identify the JSON distributions on MOBIDROM. The provider and licence apply to that distribution. [BY](https://www.govdata.de/dl-de/by-2-0) requires attribution. Retain the provider, dataset, licence link and changes in the source description. [Zero](https://www.govdata.de/dl-de/zero-2-0) denotes DL-DE-ZERO 2.0.
+Checked 2026-12-29 using [mobidrom 0.1.0](https://github.com/NIPKaart/python-mobidrom/releases/tag/v0.1.0). The links below identify the JSON distributions on MOBIDROM. The provider and licence apply to that distribution. [BY](https://www.govdata.de/dl-de/by-2-0) requires attribution. Retain the provider, dataset, licence link and changes in the source description. [Zero](https://www.govdata.de/dl-de/zero-2-0) denotes DL-DE-ZERO 2.0.
 
 | Distribution and provider | Scope and route | Evidence from the sample (UTC) |
 | --- | --- | --- |
