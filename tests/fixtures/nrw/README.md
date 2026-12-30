@@ -23,3 +23,5 @@ Full responses retrieved 2026-12-30 00:41:25 UTC with a final newline, under [Da
 ## Dortmund
 
 Stadt Dortmund, [Parkplätze Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkpltaeze-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkpltaeze-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). Full response retrieved 2026-12-30 01:06:22 UTC with a final newline. See the [independent garage review](../../../docs/dortmund.md).
+
+Stadt Dortmund, [Park+Ride Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/pr-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). Full response retrieved 2026-12-30 01:26:02 UTC with a final newline. See the [P+R comparison](../../../docs/nrw-pr.md).

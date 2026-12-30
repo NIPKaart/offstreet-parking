@@ -37,4 +37,4 @@ def run(dataset: Dataset, description: str | None) -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     count = asyncio.run(export_garages(dataset, args.output, args.snapshot))
-    print(f"Exported {count} garages to {args.output}")
+    print(f"Exported {count} facilities to {args.output}")
