@@ -1,14 +1,13 @@
 """Export a local Köln catalog without occupancy."""
 
-import argparse
-import asyncio
-from datetime import UTC, datetime
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from app.cities.germany.koeln import GARAGES, Municipality
 from app.datasets import Dataset, SourceDescription
-from app.export import FETCH_TIMEOUT, write_records
-from examples.nrw import read_snapshot
+from examples.garage_catalog import export_garages, run
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # Deliberately outside DATASETS, which schedules R2 delivery.
 DATASET = Dataset(
@@ -40,25 +39,8 @@ DATASET = Dataset(
 
 async def export_catalog(output: Path, snapshot: Path | None = None) -> int:
     """Validate all identities before replacing the local file."""
-    fetched = datetime.now(UTC)
-    source = Municipality()
-    if snapshot is not None:
-        fetched = datetime.strptime(snapshot.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
-        source.snapshot = read_snapshot(snapshot, GARAGES.feed, fetched)
-    async with asyncio.timeout(FETCH_TIMEOUT):
-        result = await source.collect()
-    return write_records(DATASET, result, output, fetched)
-
-
-def main() -> None:
-    """Write a single local v3 catalog."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot", type=Path)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    count = asyncio.run(export_catalog(args.output, args.snapshot))
-    print(f"Exported {count} garages to {args.output}")
+    return await export_garages(DATASET, output, snapshot)
 
 
 if __name__ == "__main__":
-    main()
+    run(DATASET, __doc__)
