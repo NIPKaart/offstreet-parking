@@ -125,6 +125,30 @@ class ConfigurationError(Exception):
     """Report invalid non-secret delivery settings."""
 
 
+def failure_reason(error: BaseException) -> str:
+    """Describe the underlying failure without logging response text or credentials."""
+    for _ in range(5):  # Bound traversal even for cyclic exception chains.
+        if error.__cause__ is None:
+            break
+        error = error.__cause__
+
+    name = type(error).__name__
+    status = getattr(error, "status", None)
+    if isinstance(error, ClientError):
+        status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+    if isinstance(status, int) and 400 <= status < 600:
+        return f"{name}, HTTP {status}"
+
+    trace = error.__traceback__
+    if trace is None:
+        return name
+    while trace.tb_next is not None:
+        trace = trace.tb_next
+    frame = trace.tb_frame
+    module = frame.f_globals.get("__name__", "unknown")
+    return f"{name} in {module}.{frame.f_code.co_name}:{trace.tb_lineno}"
+
+
 def deliver(code: str, kind: str, directory: Path) -> bool:
     """Deliver a single enabled dataset and keep credentials out of errors."""
     delivery_dataset(code, kind)
@@ -162,7 +186,7 @@ def deliver(code: str, kind: str, directory: Path) -> bool:
         KeyError,
     ) as error:
         print(
-            f"{code} {kind} failed ({type(error).__name__}); nothing new delivered",
+            f"{code} {kind} failed ({failure_reason(error)}); nothing new delivered",
             flush=True,
         )
         return False
