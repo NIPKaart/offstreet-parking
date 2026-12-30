@@ -18,7 +18,8 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.datasets import DATASETS, KINDS, Dataset, cities_for
+from app.cli import add_selection, selection
+from app.datasets import DATASETS, Dataset, cities_for
 from app.export import MAX_BYTES, encode, export_dataset, validate_payload
 from app.observations import collect_observations
 from app.records import SourceError
@@ -130,19 +131,23 @@ def sync_directory(directory: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     """Require R2 credentials and keep credential-bearing errors out of logs."""
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    configure(parser, required=False)
+    return deliver(parser, parser.parse_args(argv))
+
+
+def configure(parser: argparse.ArgumentParser, *, required: bool = True) -> None:
+    """Only legacy invocations default to all enabled datasets."""
+    add_selection(parser, required=required)
     parser.add_argument("--directory", type=Path, default=Path("/data"))
-    parser.add_argument(
-        "--city",
-        choices=DATASETS,
-        help="Deliver one source; omitted means all sources enabled for this stream.",
-    )
-    parser.add_argument("--kind", choices=KINDS, default="catalog")
-    args = parser.parse_args(argv)
+
+
+def deliver(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    """Check delivery flags before credentials, pending files or source requests."""
     cities = cities_for(args.kind)
-    if args.city:
-        if args.city not in cities:
-            parser.error(f"{args.city} delivery disabled for {args.kind}")
-        cities = [args.city]
+    if selected := selection(args):
+        if selected not in cities:
+            parser.error(f"{selected} delivery disabled for {args.kind}")
+        cities = [selected]
     if not cities:
         return 0
     try:

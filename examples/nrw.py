@@ -10,11 +10,15 @@ from pathlib import Path
 from statistics import median
 from typing import TYPE_CHECKING
 
-from mobidrom import MOBIDROMDataError, ParkingFeed, ParkingPublication, ParkingSite
+from mobidrom import ParkingFeed, ParkingPublication, ParkingSite
 
-from app.providers.mobidrom import catalog_record, observation, validate_ids
+from app.providers.mobidrom import (
+    catalog_record,
+    observation,
+    read_snapshot,
+    validate_ids,
+)
 from app.records import (
-    SourceError,
     timestamp,
 )
 
@@ -60,19 +64,6 @@ def facility_type(city: str, row: ParkingSite) -> str | None:
     if name.startswith("PH ") or identity == "103[Heerdt]":
         return "garage"
     return None
-
-
-def read_snapshot(
-    path: Path, feed: ParkingFeed, fetched: datetime
-) -> ParkingPublication:
-    """Parse saved bytes with the same model as the published async client."""
-    try:
-        return ParkingPublication.from_dict(
-            json.loads(path.read_bytes()), resource_url=feed.value, fetched_at=fetched
-        )
-    except (ValueError, MOBIDROMDataError) as error:
-        message = f"{feed} at {timestamp(fetched)}: {error}"
-        raise SourceError(message) from error
 
 
 def trial(city: str, publication: ParkingPublication) -> tuple[list[dict], list[dict]]:

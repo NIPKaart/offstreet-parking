@@ -2,7 +2,25 @@
 
 How the collector runs and delivers. The formats are in [formats.md](formats.md).
 
-`main.py` forwards explicit arguments to the R2 collector; without arguments it shows offline help. Use `collector.py --city amsterdam|hamburg|gent|dortmund|koeln|koeln-contipark --kind catalog|observations` for one source and stream. Omitting `--city` runs all sources enabled for the selected stream, continues after individual failures and returns a nonzero exit if any source failed.
+## Dataset commands
+
+Run `uv run python main.py` for help. The offline list shows each dataset code, its legacy alias and the state of each stream. An `enabled` stream allows private R2 delivery, `local-only` allows validation and export, and `unsupported` means the adapter cannot produce that stream.
+
+```sh
+uv run python main.py list
+uv run python main.py validate --dataset de-bielefeld-garages
+uv run python main.py export --dataset de-dortmund-pr --output /tmp/dortmund-pr.json
+uv run python main.py validate --dataset de-wuppertal-garages --kind observations \
+  --snapshot tests/fixtures/nrw/wuppertal/20261229T234144Z.json
+```
+
+Choose one `--dataset` or its `--city` alias. The default `--kind` is `catalog`. Both local commands fetch the source unless given a raw MOBIDROM publication named `YYYYMMDDTHHMMSSZ.json`. Use a file from the selected feed. Replay takes the UTC retrieval time from the filename and the feed URL from the registration. It cannot independently establish provenance. Neither command accesses R2. Validation runs the same size and serialization checks in memory. Export replaces the destination only after success.
+
+## Delivery
+
+`uv run python main.py collect --dataset de-koeln-contipark --directory /data` **uploads to private R2**. Select one enabled dataset explicitly. Replay is unavailable for delivery. Exit codes are 0 for success, 1 for a runtime failure (including a source timeout) and 2 for invalid arguments or disabled delivery.
+
+The standalone `export.py` and `collector.py` commands remain available. Legacy `main.py --city hamburg --kind observations` still invokes the collector. Without a selector, `collector.py` and legacy `main.py --kind catalog` run all enabled datasets for that stream, continue after individual failures and return a nonzero exit if any failed.
 
 | Stream | Default cadence | R2 key |
 | --- | --- | --- |

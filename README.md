@@ -60,6 +60,8 @@ Source HTTP and parsing live in the universal packages; this collector selects a
 | [Düsseldorf](docs/duesseldorf.md) | 31 garages, local catalog and observations |
 | [Wuppertal](docs/wuppertal.md) | Five garages, local catalog and observations |
 
+Run `uv run python main.py list` offline to find a dataset code and its supported streams. Use `validate` to check a delivery in memory, `export` to save a local file or `collect` to deliver an enabled stream to private R2.
+
 See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
 
 ## Contributing

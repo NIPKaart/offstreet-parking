@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from mobidrom import MOBIDROM, MOBIDROMError, ParkingFeed
+from mobidrom import (
+    MOBIDROM,
+    MOBIDROMDataError,
+    MOBIDROMError,
+    ParkingFeed,
+    ParkingPublication,
+)
 
 from app.records import (
     Collection,
@@ -18,8 +25,22 @@ from app.records import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
-    from mobidrom import ParkingPublication, ParkingSite
+    from mobidrom import ParkingSite
+
+
+def read_snapshot(
+    path: Path, feed: ParkingFeed, fetched: datetime
+) -> ParkingPublication:
+    """Parse saved bytes with the same model as the published async client."""
+    try:
+        return ParkingPublication.from_dict(
+            json.loads(path.read_bytes()), resource_url=feed.value, fetched_at=fetched
+        )
+    except (ValueError, MOBIDROMDataError) as error:
+        message = f"{feed} at {timestamp(fetched)}: {error}"
+        raise SourceError(message) from error
 
 
 def validate_ids(publication: ParkingPublication) -> None:

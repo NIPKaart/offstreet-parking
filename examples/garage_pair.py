@@ -6,11 +6,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from app.export import FETCH_TIMEOUT, write_payload, write_records
+from app.export import FETCH_TIMEOUT, replay, write_payload, write_records
 from app.observations import observation_payload
 from app.providers.mobidrom import MobidromObservations
 from app.records import Collection
-from examples.nrw import read_snapshot
 
 if TYPE_CHECKING:
     from app.datasets import Dataset
@@ -25,8 +24,7 @@ async def export_garages(
     if not isinstance(source, MobidromObservations):
         raise TypeError(dataset.code)
     if snapshot is not None:
-        fetched = datetime.strptime(snapshot.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
-        source.snapshot = read_snapshot(snapshot, source.selection.feed, fetched)
+        fetched = replay(source, snapshot)
     async with asyncio.timeout(FETCH_TIMEOUT):
         result = await source.observe()
     payload = observation_payload(dataset, result, fetched)

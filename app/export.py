@@ -12,9 +12,11 @@ from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from app.datasets import DATASETS
-from app.records import validate_record
+from app.providers.mobidrom import MobidromCatalog, read_snapshot
+from app.records import SourceError, validate_record
 
 if TYPE_CHECKING:
+    from app.adapters import CatalogSource
     from app.datasets import Dataset
     from app.records import Collection
 
@@ -71,6 +73,15 @@ def write_records(
     retrieved_at: datetime,
 ) -> int:
     """Keep the last valid file intact unless the entire delivery is valid."""
+    payload = catalog_payload(dataset, result, retrieved_at)
+    write_payload(payload, output)
+    return result.total_count
+
+
+def catalog_payload(
+    dataset: Dataset, result: Collection, retrieved_at: datetime
+) -> dict:
+    """Build and validate a complete catalog before serialization."""
     if (
         not result.complete
         or not 0 < result.total_count <= MAX_RECORDS
@@ -100,8 +111,7 @@ def write_records(
         "records": records,
     }
     validate_payload(payload, dataset)
-    write_payload(payload, output)
-    return len(records)
+    return payload
 
 
 def encode(payload: dict) -> bytes:
@@ -134,10 +144,28 @@ def write_payload(payload: dict, output: Path) -> None:
             temporary.unlink(missing_ok=True)
 
 
-async def export_dataset(city: str, output: Path) -> int:
-    """Bound source collection and write only its verified complete result."""
+def replay(source: CatalogSource, snapshot: Path) -> datetime:
+    """Bind a saved publication to a supported adapter before any fetch."""
+    if not isinstance(source, MobidromCatalog):
+        msg = "Snapshot replay requires a MOBIDROM dataset"
+        raise SourceError(msg)
+    fetched = datetime.strptime(snapshot.stem, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+    source.snapshot = read_snapshot(snapshot, source.selection.feed, fetched)
+    return fetched
+
+
+async def collect_catalog(city: str, snapshot: Path | None = None) -> dict:
+    """Bound collection and return the validated delivery."""
     dataset = DATASETS[city]
-    retrieved_at = datetime.now(UTC)
+    source = dataset.source()
+    retrieved_at = datetime.now(UTC) if snapshot is None else replay(source, snapshot)
     async with asyncio.timeout(FETCH_TIMEOUT):
-        result = await dataset.source().collect()
-    return write_records(dataset, result, output, retrieved_at)
+        result = await source.collect()
+    return catalog_payload(dataset, result, retrieved_at)
+
+
+async def export_dataset(city: str, output: Path) -> int:
+    """Write only a verified complete catalog."""
+    payload = await collect_catalog(city)
+    write_payload(payload, output)
+    return payload["source_count"]
