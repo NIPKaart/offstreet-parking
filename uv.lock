@@ -219,6 +219,15 @@ wheels = [
 ]
 
 [[package]]
+name = "defusedxml"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
 name = "dill"
 version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
@@ -288,16 +297,17 @@ wheels = [
 
 [[package]]
 name = "hamburg"
-version = "5.0.0"
+version = "6.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
+    { name = "defusedxml" },
     { name = "tzdata" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/f1/d2c1913c57a72f9c0611001546be01fb64c89d057c680c0b0863774cf24a/hamburg-5.0.0.tar.gz", hash = "sha256:86de3d9861f14768a9c36dafcddc3ff784b0d13630bf8fd29ba510afb209711f", size = 11069, upload-time = "2026-12-25T00:31:43.517Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5d/29/294aea7d15636244d66f0bcbf966cab37c8a30eac3366f9aca65f0c839ce/hamburg-6.0.0.tar.gz", hash = "sha256:631bfec97d9a682e13bb279446faf2abdf9ca893ead5fef4fc274320b6e0cadb", size = 11669, upload-time = "2026-12-30T15:11:42.29Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cb/59/bef17ab2b60e9117e145357e49c77908bdefb28c08904348a23df355c71d/hamburg-5.0.0-py3-none-any.whl", hash = "sha256:79fdf858586984cb11ec26d06cae64fe0ce1a04033f0975ea6f9f82d8cb03e54", size = 12131, upload-time = "2026-12-25T00:31:41.86Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/24/40b1f874c2ea607826dac3547997ff2cd1b3fcbdcd88e0dee489f64d2eb8/hamburg-6.0.0-py3-none-any.whl", hash = "sha256:57ce04d2950f64294aa54859b8df52f75a942c76d124cd36953079f172d6c006", size = 12734, upload-time = "2026-12-30T15:11:41.402Z" },
 ]
 
 [[package]]
@@ -609,7 +619,7 @@ dev = [
 requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
     { name = "brussel", specifier = "==2.0.0" },
-    { name = "hamburg", specifier = "==5.0.0" },
+    { name = "hamburg", specifier = "==6.0.0" },
     { name = "liege", specifier = "==2.0.1" },
     { name = "mobidrom", specifier = "==0.1.0" },
     { name = "muenster", specifier = "==2.0.0" },
