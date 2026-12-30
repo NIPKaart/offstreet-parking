@@ -8,6 +8,7 @@ from brussel import Garage as BrusselGarage
 from hamburg import ParkAndRide
 from liege import Garage as LiegeGarage
 from mobidrom import ParkingFeed
+from muenster import Garage as MuensterGarage
 from odp_amsterdam import Garage
 from odp_amsterdam.models import GarageCategory, VehicleType
 from odp_gent import ParkingFacility
@@ -135,4 +136,21 @@ def liege_garage(name: str = "Parking Cathédrale") -> LiegeGarage:
         latitude=50.6408,
         created_at=None,
         updated_at=None,
+    )
+
+
+def muenster_garage() -> MuensterGarage:
+    """Build a garage from the municipal guidance layer."""
+    return MuensterGarage(
+        garage_id="13",
+        name="Parkhaus Bremer Platz",
+        ref_name="Bremer Platz",
+        status="FREI",
+        parking_type="Parkhaus",
+        free_space=138,
+        total_capacity=287,
+        url=None,
+        longitude=7.6376,
+        latitude=51.9579,
+        updated_at=datetime(2026, 12, 30, 13, 19, 12, tzinfo=UTC),
     )

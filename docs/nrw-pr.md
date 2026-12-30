@@ -36,7 +36,7 @@ Neither regional source is a fallback. For future selections, prefer the individ
 | [Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-herne) | 5 / 0 | Reserve municipal suffixes .55–59. Herner Straße and Heinz-Rühmann-Platz both approach VRR 631. Check 1311 and 626 separately. |
 | [Oberhausen](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-oberhausen) | 5 / 0 | Check Sterkrade, Holten and Hauptbahnhof against VRR 821, 831 and 826, within 133 m. |
 | [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-koeln) | 24 / 24 | 22 inside Köln. Check 14 Weiden West (Frechen) and 321 Bensberg (Bergisch Gladbach). Keep Stadion P2 separate from LANXESS Arena in [#735](https://github.com/NIPKaart/offstreet-parking/issues/735). |
-| [Münster](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-muenster) | 16 / 16 | Reserve for [#97](https://github.com/NIPKaart/offstreet-parking/issues/97). Compare Hauptbahnhof 775 and 763 (416 and 339 spaces) to garage entrances before deciding identity. No VRR point within 26 km. |
+| [Münster](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-muenster) | 16 / 16 | [Garage comparison](sources.md#münster) confirms overlaps for 775, 763 and 776. Keep these in the garage catalog only. No VRR point within 26 km. |
 | [Bonn](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-bonn) | empty | No identifiable bundle selection. The [city confirms Pützchens Wiesen](https://www.bonn.de/pressemitteilungen/september-2026/p-r-flaeche-auf-den-puetzchens-wiesen-steht-wieder-zur-verfuegung.php). Coverage unknown. |
 | [Bottrop](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-bottrop) | empty | Await corrected publication. Preserve all candidates below. |
 

@@ -9,7 +9,7 @@ from hamburg import Collection as HamburgCollection
 from odp_gent import Collection as GentCollection
 
 from app.adapters.belgium import brussel, gent, liege
-from app.adapters.germany import hamburg
+from app.adapters.germany import hamburg, muenster
 from app.adapters.netherlands import amsterdam
 from app.datasets import DATASETS
 from app.providers.mobidrom import MobidromCatalog, read_snapshot
@@ -20,6 +20,7 @@ from tests.samples import (
     gent_facility,
     hamburg_facility,
     liege_garage,
+    muenster_garage,
 )
 
 if TYPE_CHECKING:
@@ -35,6 +36,12 @@ def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
     if dataset.source is amsterdam.Municipality:
         monkeypatch.setattr(
             amsterdam, "fetch_car_garages", AsyncMock(return_value=[garage()])
+        )
+    elif dataset.source is muenster.Municipality:
+        monkeypatch.setattr(
+            muenster.StadtMuenster,
+            "garages",
+            AsyncMock(return_value=[muenster_garage()]),
         )
     elif dataset.source is brussel.Municipality:
         monkeypatch.setattr(brussel, "GARAGES", {"Ecuyer"})
@@ -71,20 +78,26 @@ def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
         result = HamburgCollection([hamburg_facility()], 1, 1, complete=True)
         monkeypatch.setattr(hamburg, "fetch_collection", AsyncMock(return_value=result))
     elif issubclass(dataset.source, MobidromCatalog):
-        feed = dataset.source.selection.feed
-        path = PUBLICATIONS.get(feed)
-        if path is None or not path.is_file():
-            pytest.fail(f"{code}: missing reviewed publication for {feed}")
-        publication = read_snapshot(path, feed, datetime.fromisoformat(path.stem))
-
-        def replay(requested: ParkingFeed) -> ParkingPublication:
-            if requested != feed:
-                pytest.fail(f"{code}: requested {requested}, expected {feed}")
-            return publication
-
-        monkeypatch.setattr(
-            "mobidrom.MOBIDROM.parking_collection", AsyncMock(side_effect=replay)
-        )
+        mock_mobidrom(monkeypatch, code, dataset.source.selection.feed)
     else:
         pytest.fail(f"{code}: add an offline source fixture")
     return dataset
+
+
+def mock_mobidrom(
+    monkeypatch: pytest.MonkeyPatch, code: str, feed: ParkingFeed
+) -> None:
+    """Replay only the registered distribution."""
+    path = PUBLICATIONS.get(feed)
+    if path is None or not path.is_file():
+        pytest.fail(f"{code}: missing reviewed publication for {feed}")
+    publication = read_snapshot(path, feed, datetime.fromisoformat(path.stem))
+
+    def replay(requested: ParkingFeed) -> ParkingPublication:
+        if requested != feed:
+            pytest.fail(f"{code}: requested {requested}, expected {feed}")
+        return publication
+
+    monkeypatch.setattr(
+        "mobidrom.MOBIDROM.parking_collection", AsyncMock(side_effect=replay)
+    )

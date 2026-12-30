@@ -1,0 +1,64 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "de-muenster-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "13",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.6376,
+            51.9579
+          ],
+          "type": "Point"
+        },
+        "name": "Parkhaus Bremer Platz",
+        "source_name": "Parkhaus Bremer Platz"
+      }
+    ],
+    "selection": "pls-garages",
+    "source": {
+      "area": {
+        "country": "DE",
+        "municipality": {
+          "code": "05515000",
+          "name": "Münster",
+          "scheme": "de-ags"
+        },
+        "subdivision": "DE-NW"
+      },
+      "attribution": "Stadt Münster, Parkleitsystem - Parkhausbelegung aktuell (https://opendata.stadt-muenster.de/dataset/parkleitsystem-parkhausbelegung-aktuell), Datenlizenz Deutschland - Namensnennung - Version 2.0 (https://www.govdata.de/dl-de/by-2-0), durch NIPKaart ausgewählt und normalisiert.",
+      "bounds": [
+        7.59,
+        51.94,
+        7.65,
+        51.98
+      ],
+      "expected_interval_hours": 24,
+      "licence": "DL-DE-BY-2.0",
+      "name": "Parkleitsystem - Parkhausbelegung aktuell",
+      "publisher": "Stadt Münster",
+      "source_url": "https://portal66.stadt-muenster.de/ags/rest/services/66_PLS/PLS/FeatureServer/0",
+      "terms_url": "https://www.govdata.de/dl-de/by-2-0"
+    },
+    "source_count": 1
+  },
+  "observations": {
+    "dataset": "de-muenster-garages",
+    "format": "nipkaart-offstreet-observations-2",
+    "records": [
+      {
+        "available": 138,
+        "capacity": 287,
+        "external_id": "13",
+        "observed_at": "2026-12-30T13:19:12Z",
+        "source_state": "ok",
+        "status": "counting"
+      }
+    ],
+    "selection": "pls-garages",
+    "source_count": 1
+  }
+}
