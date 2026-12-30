@@ -40,13 +40,13 @@ Pass the dataset code after the command. Short options include `-c` for `--count
 
 1. Review the exact selection, stable IDs, bounds, overlap and reuse rights. Register the original publisher, URL, licence, terms, required attribution and changes. Document limits and dated evidence in the [source notes](sources.md) linked to the adapter.
 2. Keep HTTP and parsing in the source package. Pin its version in `pyproject.toml` and update `uv.lock`. Put selection and mapping in a [country adapter](../app/adapters/), sharing provider logic in [providers](../app/providers/). Implement async `collect()` for a complete catalog. Add async `observe()` only for verified observations. Preserve unknown measurements and times.
-3. Add a unique dataset code and source URL/selection pair to [DATASETS](../app/datasets.py). Leave both delivery flags off. Check `list` and `info`, then validate and export each supported stream locally.
+3. Add a unique dataset code and source URL/selection pair to [DATASETS](../app/datasets.py). Registration schedules daily catalog delivery on deployment. Leave observations off by default. Check `list` and `info`, then validate and export each supported stream locally.
 4. Reuse the reviewed MOBIDROM fixture for the feed or pin a new UTC-named publication in [PUBLICATIONS](../tests/samples.py). For another provider, supply its response in [offline_dataset](../tests/conftest.py). Run `uv run python -m pytest tests/test_snapshots.py --snapshot-update` and review the diff for IDs, coordinates, attribution, counts and unknowns versus zero. Run `uv run python -m pytest` without updating snapshots.
-5. After review, enable `catalog_enabled` and update the [delivery tests](../tests/test_delivery_streams.py). Enable `observations_enabled` only with an enabled catalog and `observe()`. Check pending files, rebuild the services and verify the expected R2 keys for each stream. Track production acceptance separately.
+5. Review the catalog before merging. Set `observations_enabled=True` only after separate review of `observe()`, measurement times and polling limits. Check pending files, rebuild the services and verify the expected R2 keys for each stream. Track production acceptance separately.
 
 ## Delivery
 
-`uv run offstreet collect de-koeln-contipark --directory /data` **uploads to private R2**. Select one enabled dataset explicitly. Replay is unavailable for delivery. Exit codes are 0 for success, 1 for a runtime failure (including a source timeout) and 2 for invalid arguments or disabled delivery.
+`uv run offstreet collect de-koeln-contipark --directory /data` **uploads to private R2**. Select one registered dataset explicitly. Replay is unavailable for delivery. Exit codes are 0 for success, 1 for a runtime failure (including a source timeout) and 2 for invalid arguments or disabled delivery.
 
 | Stream | Default cadence | R2 key |
 | --- | --- | --- |
@@ -62,8 +62,8 @@ docker compose up -d --build
 
 `compose.yaml` runs two independent services on one volume. Each has its own lock and a deadline for each run:
 
-- `collector`: every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
-- `observations`: every `OBSERVATION_INTERVAL_SECONDS` (default 120).
+- `collector`: all registered catalogs every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
+- `observations`: explicitly enabled observations every `OBSERVATION_INTERVAL_SECONDS` (default 120).
 
 The image entry point is `offstreet`. Each service runs `schedule` and starts one finite `offstreet collect DATASET --kind STREAM` command per enabled dataset, with a separate retry deadline per dataset and a shared-volume lock per stream. Catalog pending/last files remain under their dataset folders; Amsterdam's existing paths stay intact. A failed Hamburg command does not prevent the scheduler from trying Amsterdam and cannot replace its pending catalog.
 
@@ -72,7 +72,7 @@ The image entry point is `offstreet`. Each service runs `schedule` and starts on
 Deploy the image and Compose file from the same revision. The catalog scheduler holds `/data/scheduler.lock` and allows 300 seconds per dataset. Observations use `/data/observations-scheduler.lock` and 90 seconds. A failed dataset retries after the shorter of its interval and 300 seconds. A stream with no enabled datasets waits for shutdown.
 
 1. Inspect `docker compose logs collector observations` for the dataset code. Stop the affected service before intervening. Keep the existing `collector-data` volume mounted at `/data`.
-2. Fix the source or credentials, then restart the service. When changing a registration, rebuild and recreate the affected services. Disabling delivery leaves pending files in place. Re-enabling the same dataset retries its original pending catalog before fetching a new one.
+2. Fix the source or credentials, then restart the service. When changing a registration, rebuild and recreate the affected services. To stop one catalog, revert its registration and redeploy. Keep pending files intact. Restoring the same registration retries its pending catalog before fetching a new one.
 3. For rollback, stop both services and restore the previous image **and** its matching Compose file. Reuse the same Compose project and volume. Never run `down -v` or remove pending files. Verify the original delivery ID in the logs and check that Amsterdam still uses `/data/nl-amsterdam-garages/` for `pending.json`, `last.json` and `delivery.lock`.
 
 ## R2 delivery

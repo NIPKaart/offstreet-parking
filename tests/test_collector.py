@@ -9,7 +9,6 @@ import io
 import json
 import tempfile
 import unittest
-from dataclasses import replace
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
@@ -22,7 +21,6 @@ from app.adapters.netherlands.amsterdam import observation_record
 from app.datasets import DATASETS
 from app.delivery import deliver_observations, run_once, upload
 from app.export import encode
-from app.records import SourceError
 from tests.samples import garage, record
 
 DATASET = "nl-amsterdam-garages"
@@ -68,8 +66,8 @@ class CollectorTests(unittest.TestCase):
             "IfNoneMatch": "*",
         }
 
-    def test_reenable_preserves_amsterdam_pending(self) -> None:
-        """A paused catalog resumes the original delivery before any new fetch."""
+    def test_retry_preserves_amsterdam_pending(self) -> None:
+        """A restarted collector retries the original delivery before any new fetch."""
         with (
             tempfile.TemporaryDirectory() as directory,
             Stubber(self.client) as stub,
@@ -82,14 +80,6 @@ class CollectorTests(unittest.TestCase):
             pending.write_bytes(self.data)
             last = path / "last.json"
             last.write_bytes(b"previous")
-            disabled = replace(
-                DATASETS[DATASET], catalog_enabled=False, observations_enabled=False
-            )
-            with patch.dict(DATASETS, {DATASET: disabled}):
-                with self.assertRaises(SourceError):
-                    run_once(self.client, "test", root, DATASET)
-                self.assertEqual(pending.read_bytes(), self.data)
-                self.assertEqual(last.read_bytes(), b"previous")
             stub.add_response("put_object", {}, self.parameters)
             self.assertEqual(run_once(self.client, "test", root, DATASET), self.key)
             self.assertFalse(pending.exists())
