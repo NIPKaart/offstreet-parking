@@ -2,6 +2,7 @@
 
 from brussel import Garage, ODPBrussel, ODPBrusselError
 
+from app.adapters.belgium.selection import check_names
 from app.records import Collection, SourceError
 
 # Portal record IDs change on refresh. Select by the reviewed French source
@@ -31,6 +32,16 @@ GARAGES = {
     "Warwick Brussels",
 }
 
+# Count repeated names separately when checking the full publication.
+EXCLUDED = (
+    "CCN",
+    "P+R HEYSEL",
+    "Passage 44",
+    "Porte de Hal - Parvis",
+    "Rogier",
+    "Vleurgat",
+)
+
 
 class Municipality:
     """Collect a catalog without treating capacity as availability."""
@@ -44,10 +55,8 @@ class Municipality:
             msg = "Brussels source retrieval failed"
             raise SourceError(msg) from error
 
+        check_names("Brussels", [row.name["fr"] for row in rows], GARAGES, EXCLUDED)
         records = [catalog_record(row) for row in rows if row.name["fr"] in GARAGES]
-        if not records or len({r["source_name"] for r in records}) != len(records):
-            msg = "Empty or ambiguous Brussels garage selection"
-            raise SourceError(msg)
         records.sort(key=lambda record: record["external_id"])
         return Collection(records, len(records), 1, complete=True)
 

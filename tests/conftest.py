@@ -37,12 +37,16 @@ def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
             amsterdam, "fetch_car_garages", AsyncMock(return_value=[garage()])
         )
     elif dataset.source is brussel.Municipality:
+        monkeypatch.setattr(brussel, "GARAGES", {"Ecuyer"})
+        monkeypatch.setattr(brussel, "EXCLUDED", ("P+R HEYSEL",))
         monkeypatch.setattr(
             brussel.ODPBrussel,
             "all_garages",
             AsyncMock(return_value=[brussel_garage(), brussel_garage("P+R HEYSEL")]),
         )
     elif dataset.source is liege.Municipality:
+        monkeypatch.setattr(liege, "GARAGES", {"Parking Cathédrale"})
+        monkeypatch.setattr(liege, "EXCLUDED", ("P+R Bressoux",))
         monkeypatch.setattr(
             liege.ODPLiege,
             "all_garages",

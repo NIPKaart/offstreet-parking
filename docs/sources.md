@@ -67,6 +67,10 @@ Other source `carPark` rows map to `garage`; other `offStreetParkingGround` rows
 
 The collector pins the published [odp-gent v1.0.0](https://github.com/klaasnicolaas/python-odp-gent/releases/tag/v1.0.0) in both dependency files; no Git dependency is required. Deploy the compatible core `parking_lot` consumer/migration first. Real local exports and the isolated core acceptance test are evidence of contract behavior; live R2 uptake, administrator approval/publication in the target environment and production activation under core#1303 remain separate gates.
 
+## Selection by name
+
+Brussels and Liège compare the complete feed with `GARAGES` and `EXCLUDED` before filtering. Keep one exclusion per source row, including repeated names. Check collector logs or run `offstreet validate DATASET` for added and missing names. Unreviewed names stay out. A missing or ambiguous selected name stops that delivery and triggers the normal retry. Verify changes with the publisher before updating the lists. A simultaneous addition and removal does not prove a rename.
+
 ## Brussels
 
 On 2026-12-30 the [City of Brussels and mobilite.brussels](https://opendata.brussels.be/explore/assets/bruxelles_parkings_publics/) published 28 paid parking locations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [adapter](../app/adapters/belgium/brussel.py) selects 22 reviewed garages. Public access evidence includes [Interparking](https://www.interparking.be/en/parkings/brussels/city-2/), [Q-Park](https://www.q-park.be/nl-be/parkeren/brussel/pacheco/), [Indigo](https://www.indigoneo.be/en/parkings/14915/parking-up-site), [Rouppe](https://www.parkme.com/lot/143227/rouppe-fontainas-brussels-belgium) and the [Warwick non-guest tariff](https://www.warwickhotels.com/nl/warwick-brussels/contact-en-locatie).
