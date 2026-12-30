@@ -18,6 +18,7 @@ dependencies = [
     "typer>=0.31.1",
     "brussel==2.0.0",
     "liege==2.0.1",
+    "muenster",
 ]
 
 [project.scripts]
@@ -48,6 +49,9 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-root = ""
 module-name = "app"
+
+[tool.uv.sources]
+muenster = { git = "https://github.com/klaasnicolaas/python-muenster.git", rev = "41e6308107028590768dd6e8ad7d46d477ce895d" }
 
 [tool.pytest.ini_options]
 addopts = "--disable-socket --allow-unix-socket"

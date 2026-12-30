@@ -5,6 +5,7 @@ Use `uv run offstreet list --json` for the current [registry](../app/datasets.py
 The reviews below document source decisions at the time of research. A complete feed does not establish municipal coverage.
 
 - [Amsterdam](#amsterdam), [Hamburg](#hamburg), [Gent](#gent), [Brussels](#brussels) and [Liège](#liège)
+- [Münster](#münster)
 - [NRW comparison](nrw-parking.md) and [distribution decisions](#nrw-distribution-decisions)
 - [Dortmund garages](dortmund.md), [Dortmund P+R](nrw-pr.md), [Köln garages](koeln.md), [operators including Contipark](operators.md), [Bielefeld](bielefeld.md), [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md)
 
@@ -88,6 +89,24 @@ Checked on 2026-12-30. [Ville de Liège](https://opendata.liege.be/api/explore/v
 The [adapter](../app/adapters/belgium/liege.py) selects 12 public garages by exact source name. Evidence comes from [Effia](https://parking.effia.be/villes/liege) (five garages), [Cité](https://www.interparking.be/fr/parkings/liege/cite/), [Saint-Georges](https://www.interparking.be/fr/parkings/liege/saint-georges/), [Aquarium](https://www.illico-park.be/parkings/aquarium/), [Neujean](https://www.indigoneo.be/fr/parkings/26716/parking-neujean), [Central Park](https://parkingcentral-park.be/), [Saint-Paul](https://www.parkingstpaul.be/) and [Anneau d'Or](https://parkinganneaudor.be/). Exclude [P+R including Guillemins](https://www.liege.be/mes-services/mobilite/se-stationner/parkings-relais-p-r), subscription or reservation sites and unverified locations. The city lists two Sauvenière entries.
 
 `ODPLiege.all_garages()` checks the [full response](https://opendata.liege.be/api/records/1.0/search/?dataset=parkings-voitures-hors-voirie&rows=100) against `nhits` and requires unique municipal IDs. All five selected names also found in the [older sample](https://github.com/klaasnicolaas/python-liege/blob/e861a0e48ec2345a565823532112f7f8faa56e5e/tests/fixtures/garages.json) have different IDs today. Export the current `gid` unchanged as text. Core reviews identity changes.
+
+## Münster
+
+Checked 2026-12-30. [Stadt Münster](https://opendata.stadt-muenster.de/dataset/parkleitsystem-parkhausbelegung-aktuell) lists the [municipal dashboard](https://www.stadt-muenster.de/rathaus/smartes-muenster/parkleitsystem) and the [XML feed](https://www.stadt-muenster.de/ms/tiefbauamt/pls/PLS-INet.xml) under [DL-DE-BY 2.0](https://www.govdata.de/dl-de/by-2-0). The [dashboard map](https://www.arcgis.com/sharing/rest/content/items/71d42c241c62461392e583df5ac6559d/data?f=json) uses the [parking layer](https://portal66.stadt-muenster.de/ags/rest/services/66_PLS/PLS/FeatureServer/0). Attribution follows the city dataset. The layer itself has no separate licence statement. The old GeoJSON endpoint returned 404.
+
+The [adapter](../app/adapters/germany/muenster.py) uses one complete WGS84 query through `StadtMuenster.garages()`. The package rejects transfer-limit flags, empty results and duplicate OBJECTIDs. All 19 points were inside [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/) DE_05515000. Keep the 12 Parkhaus records after excluding six Parkplatz records and the mixed PP Hafenmarkt entry. The latter reported 234 free out of 103 while XML separately listed a garage and a lot. Never join these by name. OBJECTIDs matched across five reads but can change on layer replacement. They are unrelated to the retired LFDNR.
+
+The [Stadtwerke directory](https://www.stadtwerke-muenster.de/hilfe/mobilitaet/park-and-ride) identifies three overlaps in the [16 municipal P+R records](nrw-pr.md). Use the city garage layer once for each. The other 13 are outside this garage catalog.
+
+| P+R ID suffix | Municipal garage | Address |
+| --- | --- | --- |
+| 775 | 13 Bremer Platz | Bremer Platz 44 |
+| 763 | 15 Bahnhofstraße | Von-Steuben-Straße 9 |
+| 776 | 1 Coesfelder Kreuz | Domagkstraße 62 |
+
+**Wait at least one minute between any two requests**, including catalog and local observation commands. Five reads between 13:20 and 13:26 UTC yielded three distinct sets of refresh times. The source supplies local `last_refresh` values without an offset. Interpret them in Europe/Berlin, leaving ambiguous times unknown. They describe layer updates and do not establish sensor health.
+
+The daily catalog is registered. Observations remain local pending [#788](https://github.com/NIPKaart/offstreet-parking/issues/788). Only consistent general counts with status `frei` are usable. Treat `besetzt` as full and `geschlossen` as closed even with a positive free count. Coesfelder Kreuz reported 500 free while closed. Unknown states, missing times or inconsistent open counts cannot establish current availability.
 
 ## NRW distribution decisions
 

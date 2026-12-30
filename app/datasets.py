@@ -17,6 +17,7 @@ from app.adapters.germany import (
     hamburg,
     herne,
     koeln,
+    muenster,
     wuppertal,
 )
 from app.adapters.netherlands import amsterdam
@@ -291,6 +292,32 @@ DATASETS = register(
             municipality_code="GM0363",
             municipality_name="Amsterdam",
             bounds=(4.65, 52.2, 5.15, 52.5),
+        ),
+    ),
+    Dataset(
+        code="de-muenster-garages",
+        selection="pls-garages",
+        source=muenster.Municipality,
+        description=SourceDescription(
+            name="Parkleitsystem - Parkhausbelegung aktuell",
+            publisher="Stadt Münster",
+            source_url="https://portal66.stadt-muenster.de/ags/rest/services/66_PLS/PLS/FeatureServer/0",
+            licence="DL-DE-BY-2.0",
+            terms_url="https://www.govdata.de/dl-de/by-2-0",
+            attribution=(
+                "Stadt Münster, Parkleitsystem - Parkhausbelegung aktuell "
+                "(https://opendata.stadt-muenster.de/dataset/"
+                "parkleitsystem-parkhausbelegung-aktuell), "
+                "Datenlizenz Deutschland - Namensnennung - Version 2.0 "
+                "(https://www.govdata.de/dl-de/by-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05515000",
+            municipality_name="Münster",
+            bounds=(7.59, 51.94, 7.65, 51.98),
         ),
     ),
     nrw_dataset(

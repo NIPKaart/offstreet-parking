@@ -423,6 +423,16 @@ wheels = [
 ]
 
 [[package]]
+name = "muenster"
+version = "0.0.0"
+source = { git = "https://github.com/klaasnicolaas/python-muenster.git?rev=41e6308107028590768dd6e8ad7d46d477ce895d#41e6308107028590768dd6e8ad7d46d477ce895d" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "tzdata" },
+    { name = "yarl" },
+]
+
+[[package]]
 name = "multidict"
 version = "7.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -571,6 +581,7 @@ dependencies = [
     { name = "hamburg" },
     { name = "liege" },
     { name = "mobidrom" },
+    { name = "muenster" },
     { name = "odp-amsterdam" },
     { name = "odp-gent" },
     { name = "rich" },
@@ -597,6 +608,7 @@ requires-dist = [
     { name = "hamburg", specifier = "==5.0.0" },
     { name = "liege", specifier = "==2.0.1" },
     { name = "mobidrom", specifier = "==0.1.0" },
+    { name = "muenster", git = "https://github.com/klaasnicolaas/python-muenster.git?rev=41e6308107028590768dd6e8ad7d46d477ce895d" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
     { name = "odp-gent", specifier = "==1.0.0" },
     { name = "rich", specifier = ">=15.0.0" },
