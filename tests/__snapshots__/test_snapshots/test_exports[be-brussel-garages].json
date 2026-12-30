@@ -1,0 +1,48 @@
+{
+  "catalog": {
+    "complete": true,
+    "dataset": "be-brussel-garages",
+    "format": "nipkaart-offstreet-catalog-3",
+    "records": [
+      {
+        "external_id": "source-id",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            4.353419,
+            50.849297
+          ],
+          "type": "Point"
+        },
+        "name": "Schildknaap",
+        "source_name": "Ecuyer"
+      }
+    ],
+    "selection": "reviewed-garages",
+    "source": {
+      "area": {
+        "country": "BE",
+        "municipality": {
+          "code": "21004",
+          "name": "Brussel",
+          "scheme": "be-ins"
+        },
+        "subdivision": "BE-BRU"
+      },
+      "attribution": "Ville de Bruxelles/Data Management, mobilite.brussels, Openbare parkings (https://opendata.brussels.be/explore/assets/bruxelles_parkings_publics/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), selected and normalised by NIPKaart.",
+      "bounds": [
+        4.34,
+        50.83,
+        4.38,
+        50.89
+      ],
+      "expected_interval_hours": 24,
+      "licence": "CC-BY-4.0",
+      "name": "Openbare parkings",
+      "publisher": "Ville de Bruxelles/Data Management",
+      "source_url": "https://bruxellesdata.opendatasoft.com/api/records/1.0/search/?dataset=bruxelles_parkings_publics",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "source_count": 1
+  }
+}

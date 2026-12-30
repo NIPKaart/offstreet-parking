@@ -8,12 +8,18 @@ import pytest
 from hamburg import Collection as HamburgCollection
 from odp_gent import Collection as GentCollection
 
-from app.adapters.belgium import gent
+from app.adapters.belgium import brussel, gent
 from app.adapters.germany import hamburg
 from app.adapters.netherlands import amsterdam
 from app.datasets import DATASETS
 from app.providers.mobidrom import MobidromCatalog, read_snapshot
-from tests.samples import PUBLICATIONS, garage, gent_facility, hamburg_facility
+from tests.samples import (
+    PUBLICATIONS,
+    brussel_garage,
+    garage,
+    gent_facility,
+    hamburg_facility,
+)
 
 if TYPE_CHECKING:
     from mobidrom import ParkingFeed, ParkingPublication
@@ -28,6 +34,12 @@ def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
     if dataset.source is amsterdam.Municipality:
         monkeypatch.setattr(
             amsterdam, "fetch_car_garages", AsyncMock(return_value=[garage()])
+        )
+    elif dataset.source is brussel.Municipality:
+        monkeypatch.setattr(
+            brussel.ODPBrussel,
+            "all_garages",
+            AsyncMock(return_value=[brussel_garage(), brussel_garage("P+R HEYSEL")]),
         )
     elif dataset.source is gent.Municipality:
         rows = [

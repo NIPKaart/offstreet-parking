@@ -188,6 +188,19 @@ wheels = [
 ]
 
 [[package]]
+name = "brussel"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/00/20/08f8705b3503157a0c37234b81d45ba2a54e7edd05168e7ae676d311c515/brussel-2.0.0.tar.gz", hash = "sha256:bed77a19b34635f23a993982e78aec0a3df1becdd37a3487004a9deb5bf3bb9b", size = 8402, upload-time = "2026-12-30T11:41:02.739Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/5b/4ac05dace17d7163ab5a77fb00506b603c164090f74fddd2e1fffb39e421/brussel-2.0.0-py3-none-any.whl", hash = "sha256:81f8b134e4c73acd0a7de19413eb910d8c18010651a6f97972f6f81451c338af", size = 9381, upload-time = "2026-12-30T11:41:01.636Z" },
+]
+
+[[package]]
 name = "cfgv"
 version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
@@ -541,6 +554,7 @@ version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "boto3" },
+    { name = "brussel" },
     { name = "hamburg" },
     { name = "mobidrom" },
     { name = "odp-amsterdam" },
@@ -565,6 +579,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
+    { name = "brussel", specifier = "==2.0.0" },
     { name = "hamburg", specifier = "==5.0.0" },
     { name = "mobidrom", specifier = "==0.1.0" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
