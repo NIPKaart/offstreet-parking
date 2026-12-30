@@ -35,7 +35,16 @@ The [city parking directory](https://www.bielefeld.de/parken) lists the 21 facil
 
 ## Herne
 
-[Stadt Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-herne) · [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0). The 7 December publication has 60 distinct carPark IDs, names and display points without capacities, counts or site times. Matching the suffix after parking-herne- to gml_id and checking names against the [municipal layer](https://opendata.ruhr/dataset/offentliche-parkmoglichkeiten) gives 53 Parkplatz and seven Parkhaus in ukat. Review only parkmoeglichkeit.1–6 and .54 under [#753](https://github.com/NIPKaart/offstreet-parking/issues/753) for paid public access, restrictions and entrance accuracy. Reserve .55–59 for P+R. No blanket garage conversion.
+[Stadt Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-herne) · [DL-DE-ZERO 2.0](https://www.govdata.de/dl-de/zero-2-0). The [30 December fixture](../tests/fixtures/nrw/herne/20261230T044506Z.json) contains the full 7 December publication (final newline added). Removing only `parking-herne-` matches 60 unique IDs and names to [municipal](https://opendata.ruhr/dataset/offentliche-parkmoglichkeiten) `gml_id` and `anzeigename`. Of these, 53 are surface lots. All seven `Parkhaus` points agree within 6 cm after projection to EPSG:25832. The five P+R sites are separate.
+
+The [adapter](../app/adapters/germany/herne.py) preserves municipal names and display points. We checked access against [NRW orthophotos](https://www.wms.nrw.de/geobasis/wms_nw_dop?SERVICE=WMS&REQUEST=GetCapabilities) and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). No entrance coordinates, tariffs, capacity, observations or NRW bundle records are imported.
+
+- .1 Museumsstraße is [Am Kino](https://www.q-park.de/de-de/staedte/herne/am-kino/), Museumsstraße 2, open 24/7.
+- .2 lies inside the [WEZ garage](https://www.openstreetmap.org/way/259049949). [Mondpalast](https://www.mondpalast.com/ihr-besuch) directs theatre visitors there via Stöckstraße and warns of closing times. No separate underground entry.
+- .3 Von-der-Heydt-Straße lies on [Neue Höfe](https://www.openstreetmap.org/relation/1640131). The [driveway](https://www.openstreetmap.org/way/362025382) connects Poststraße to the garage at [Poststraße 22](https://herne.evopark.de/) where short-stay drivers can enter until 22:00 and leave at any time. Do not duplicate Am Verweilplatz.
+- .4 lies on the [City-Center roof deck](https://www.openstreetmap.org/way/252489064). [Directions](https://anwaelte-herne.de/kontakt.html) confirm the [up ramp](https://www.openstreetmap.org/way/252489071) from Museumsstraße. [Day visitors](https://www.citycenterherne.de/anreise/) use the deck only.
+
+[Access review](https://github.com/NIPKaart/offstreet-parking/issues/753) excludes customer parking at Parkhaus am Museum (.5) and EvK (.6). The Kulturzentrum ramp (.54) is distinct from the surface lot (.15), but general access outside venue hours remains unconfirmed.
 
 ## Operators on hold
 

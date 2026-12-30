@@ -14,6 +14,7 @@ from app.adapters.germany import (
     dortmund_pr,
     duesseldorf,
     hamburg,
+    herne,
     koeln,
     wuppertal,
 )
@@ -364,6 +365,31 @@ DATASETS = register(
             municipality_code="05711000",
             municipality_name="Bielefeld",
             bounds=bielefeld.SELECTION.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
+    Dataset(
+        code="de-herne-garages",
+        selection="reviewed-garages",
+        source=herne.Municipality,
+        description=SourceDescription(
+            name="Parkplätze Herne",
+            publisher="Stadt Herne",
+            source_url=herne.SELECTION.feed.value,
+            licence="DL-DE-ZERO-2.0",
+            terms_url="https://www.govdata.de/dl-de/zero-2-0",
+            attribution=(
+                "Stadt Herne, Parkplätze Herne (MOBIDROM), "
+                "Datenlizenz Deutschland - Zero - Version 2.0 "
+                "(https://www.govdata.de/dl-de/zero-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05916000",
+            municipality_name="Herne",
+            bounds=herne.SELECTION.bounds,
             expected_interval_hours=24,
         ),
     ),
