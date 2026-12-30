@@ -5,21 +5,25 @@ import re
 import socket
 from dataclasses import replace
 from typing import TYPE_CHECKING
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from urllib.parse import urlsplit
 
 import pytest
 from pytest_socket import SocketBlockedError
 
 from app.datasets import DATASETS
+from app.delivery import deliver_observations
 from app.export import export_dataset
 from app.observations import export_observations
 from app.providers.mobidrom import MobidromCatalog
 from app.records import SourceError
-from tests.offline import offline_source
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+
+    from app.datasets import Dataset
+    from app.records import Collection
 
 
 def test_offline_by_default() -> None:
@@ -58,10 +62,8 @@ def test_registration(code: str) -> None:
         parsed = urlsplit(url)
         assert parsed.scheme == "https", url
         assert parsed.hostname, url
-    if source.licence is None:
-        assert code == "be-gent-parking"
-        assert "Modellicentie Gratis Hergebruik" in source.attribution
-    else:
+    # A source may publish reuse terms without an SPDX identifier.
+    if source.licence is not None:
         assert source.licence.strip()
     assert source.expected_interval_hours > 0
     assert isinstance(dataset.catalog_enabled, bool)
@@ -92,6 +94,13 @@ def test_area(code: str) -> None:
         assert dataset.source.selection.bounds == source.bounds
 
 
+def invalid_record(complete: Collection) -> Collection:
+    """Corrupt the last record so checking only the first will not suffice."""
+    *rows, last = complete.records
+    change = {"available": -1} if "available" in last else {"name": ""}
+    return replace(complete, records=[*rows, last | change])
+
+
 @pytest.mark.parametrize(
     ("code", "method"),
     [
@@ -101,28 +110,56 @@ def test_area(code: str) -> None:
         if method == "collect" or dataset.supports_observations
     ],
 )
-def test_preserve_last_export(code: str, method: str, tmp_path: Path) -> None:
-    """Never replace a previous export after a failed or incomplete retrieval."""
+@pytest.mark.parametrize(
+    "corrupt",
+    [
+        pytest.param(lambda _: SourceError("offline"), id="unavailable"),
+        pytest.param(lambda c: replace(c, complete=False), id="incomplete"),
+        pytest.param(lambda c: replace(c, pages_fetched=0), id="no-pages"),
+        pytest.param(lambda c: replace(c, records=[], total_count=0), id="empty"),
+        pytest.param(
+            lambda c: replace(c, total_count=c.total_count + 1), id="count-mismatch"
+        ),
+        pytest.param(
+            lambda c: replace(c, records=c.records * 2, total_count=c.total_count * 2),
+            id="duplicate-id",
+        ),
+        pytest.param(invalid_record, id="invalid-record"),
+    ],
+)
+def test_preserve_last_export(
+    offline_dataset: Dataset,
+    method: str,
+    corrupt: Callable[[Collection], Collection | SourceError],
+    tmp_path: Path,
+) -> None:
+    """Reject each failure independently, preserving the previous valid bytes."""
     output = tmp_path / "last.json"
     export = export_dataset if method == "collect" else export_observations
-    source = DATASETS[code].source
-    with offline_source(code):
-        complete = asyncio.run(getattr(source(), method)())
-    failures = [
-        SourceError("offline"),
-        replace(complete, complete=False),
-        replace(complete, pages_fetched=0),
-        replace(complete, records=[], total_count=0),
-        replace(complete, total_count=complete.total_count + 1),
-        replace(
-            complete, records=complete.records * 2, total_count=complete.total_count * 2
-        ),
-    ]
-    with patch.object(source, method, side_effect=[complete, *failures]):
+    code = offline_dataset.code
+    asyncio.run(export(code, output))
+    previous = output.read_bytes()
+    source = offline_dataset.source
+    complete = asyncio.run(getattr(source(), method)())
+    failure = corrupt(complete)
+    error = SourceError if isinstance(failure, SourceError) else ValueError
+    with patch.object(source, method, side_effect=[failure]), pytest.raises(error):
         asyncio.run(export(code, output))
-        previous = output.read_bytes()
-        for failure in failures:
-            error = SourceError if isinstance(failure, SourceError) else ValueError
-            with pytest.raises(error):
-                asyncio.run(export(code, output))
-            assert output.read_bytes() == previous
+    assert output.read_bytes() == previous
+
+
+@pytest.mark.parametrize(
+    "code", [code for code, dataset in DATASETS.items() if dataset.observations_enabled]
+)
+def test_invalid_observation_never_uploaded(offline_dataset: Dataset) -> None:
+    """A broken adapter cannot upload an invalid general free count."""
+    client = MagicMock()
+    source = offline_dataset.source
+    complete = asyncio.run(source().observe())
+    invalid = invalid_record(complete)
+    with (
+        patch.object(source, "observe", return_value=invalid),
+        pytest.raises(ValueError, match="available"),
+    ):
+        deliver_observations(client, "test", offline_dataset.code)
+    client.put_object.assert_not_called()

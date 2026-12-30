@@ -1,0 +1,67 @@
+"""Supply actual adapters with deterministic inputs at the upstream boundary."""
+
+from datetime import datetime
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock
+
+import pytest
+from hamburg import Collection as HamburgCollection
+from odp_gent import Collection as GentCollection
+
+from app.adapters.belgium import gent
+from app.adapters.germany import hamburg
+from app.adapters.netherlands import amsterdam
+from app.datasets import DATASETS
+from app.providers.mobidrom import MobidromCatalog, read_snapshot
+from tests.samples import PUBLICATIONS, garage, gent_facility, hamburg_facility
+
+if TYPE_CHECKING:
+    from mobidrom import ParkingFeed, ParkingPublication
+
+    from app.datasets import Dataset
+
+
+@pytest.fixture
+def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
+    """Mock only the fetch, using the exact publication reviewed for each feed."""
+    dataset = DATASETS[code]
+    if dataset.source is amsterdam.Municipality:
+        monkeypatch.setattr(
+            amsterdam, "fetch_car_garages", AsyncMock(return_value=[garage()])
+        )
+    elif dataset.source is gent.Municipality:
+        rows = [
+            gent_facility(),
+            gent_facility(
+                facility_id="https://stad.gent/parking/unknown",
+                name="Unknown readings",
+                free_space=None,
+                total_capacity=None,
+                updated_at=None,
+                is_open=None,
+                temporary_closed=None,
+            ),
+        ]
+        result = GentCollection(rows, len(rows), 1, complete=True)
+        monkeypatch.setattr(gent, "fetch_collection", AsyncMock(return_value=result))
+    elif dataset.source is hamburg.Municipality:
+        result = HamburgCollection([hamburg_facility()], 1, 1, complete=True)
+        monkeypatch.setattr(hamburg, "fetch_collection", AsyncMock(return_value=result))
+    elif issubclass(dataset.source, MobidromCatalog):
+        feed = dataset.source.selection.feed
+        path = PUBLICATIONS.get(feed)
+        if path is None or not path.is_file():
+            pytest.fail(f"{code}: missing reviewed publication for {feed}")
+        publication = read_snapshot(path, feed, datetime.fromisoformat(path.stem))
+
+        def replay(requested: ParkingFeed) -> ParkingPublication:
+            if requested != feed:
+                pytest.fail(f"{code}: requested {requested}, expected {feed}")
+            return publication
+
+        monkeypatch.setattr(
+            "mobidrom.MOBIDROM.parking_collection", AsyncMock(side_effect=replay)
+        )
+    else:
+        pytest.fail(f"{code}: add an offline source fixture")
+    return dataset

@@ -4,18 +4,20 @@ import asyncio
 import json
 import unittest
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from app.adapters.germany.duesseldorf import SELECTION, Municipality
 from app.datasets import DATASETS
+from app.providers.mobidrom import read_snapshot
 from app.records import SourceError, timestamp
 from examples.duesseldorf import DATASET, export_pair
-from examples.nrw import read_snapshot
+from tests.samples import FOLLOW_UPS, PUBLICATIONS
 
-FILES = sorted((Path(__file__).parent / "fixtures/nrw/duesseldorf").glob("*.json"))
+FILE = PUBLICATIONS[SELECTION.feed]
+FILES = (FILE, FOLLOW_UPS[SELECTION.feed])
 KAISER = "34[PH 34 - Kaiser-Park]"
 
 
@@ -24,7 +26,9 @@ class DuesseldorfTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Read a real snapshot for each independent test."""
-        self.snapshot = read_snapshot(FILES[0], SELECTION.feed, datetime.now(UTC))
+        self.snapshot = read_snapshot(
+            FILE, SELECTION.feed, datetime.fromisoformat(FILE.stem)
+        )
 
     def test_local_pair(self) -> None:
         """Both fixtures must produce matching identities and complete selections."""
@@ -122,10 +126,10 @@ class DuesseldorfTests(unittest.TestCase):
         """Reject invalid geometry before replacing either output."""
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
-            asyncio.run(export_pair(directory, FILES[0]))
+            asyncio.run(export_pair(directory, FILE))
             previous = {p: p.read_bytes() for p in directory.iterdir()}
-            path = directory / FILES[0].name
-            body = json.loads(FILES[0].read_bytes())
+            path = directory / FILE.name
+            body = json.loads(FILE.read_bytes())
             rows = body["parkingPublicationLight"]["parkingSite"]
             site = next(r for r in rows if r["id"] == KAISER)
             rows.remove(site)

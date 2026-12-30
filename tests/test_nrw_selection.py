@@ -14,6 +14,7 @@ from app.export import export_dataset
 from app.observations import export_observations
 from app.providers.mobidrom import FacilitySelection, MobidromObservations
 from app.records import SourceError
+from tests.samples import FOLLOW_UPS, PUBLICATIONS
 
 # See docs/sources.md for the independent city listing and review boundary.
 DOM = FacilitySelection(
@@ -23,7 +24,6 @@ DOM = FacilitySelection(
     facility_type="garage",
     includes={"PH02", "PH09"}.__contains__,
 )
-FIXTURES = Path(__file__).parent / "fixtures" / "nrw" / "koeln"
 
 
 class Sample(MobidromObservations):
@@ -70,7 +70,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_complete_sample(self) -> None:
         """Verify both real responses against the same independently scoped list."""
-        for path in sorted(FIXTURES.glob("*.json")):
+        for path in (PUBLICATIONS[DOM.feed], FOLLOW_UPS[DOM.feed]):
             self.response.read = AsyncMock(return_value=path.read_bytes())
             for export in (export_dataset, export_observations):
                 output = self.directory / export.__name__
@@ -93,7 +93,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_reject_drift_without_replacing_either_file(self) -> None:
         """No failing selection may overwrite the last good bytes or switch feeds."""
-        body = next(FIXTURES.glob("*.json")).read_bytes()
+        body = PUBLICATIONS[DOM.feed].read_bytes()
         first, second = [
             next(
                 r
@@ -144,9 +144,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_distribution_is_bound_to_review(self) -> None:
         """A populated regional response cannot silently replace the city feed."""
-        self.response.read = AsyncMock(
-            return_value=next(FIXTURES.glob("*.json")).read_bytes()
-        )
+        self.response.read = AsyncMock(return_value=PUBLICATIONS[DOM.feed].read_bytes())
         publication = await self.client.parking_collection(DOM.feed)
         with (
             patch.object(type(publication), "complete", new=False),

@@ -41,9 +41,11 @@ uv run python -m pytest -v
 uv run pre-commit run --all-files
 ```
 
-Pytest blocks Internet sockets by default. Unix sockets remain available for asyncio. CI also runs the test process and its children in a separate network namespace.
+Pytest blocks Internet sockets and allows Unix sockets for asyncio. CI also starts pytest in a network namespace so child processes such as the installed CLI run offline.
 
-The [contract tests](tests/test_contracts.py) run for every registered dataset, including local-only streams. Add a reviewed [offline input](tests/offline.py) for each new dataset and declare its observation version in [the snapshot suite](tests/test_snapshots.py) if supported. Check the source selection, terms, coordinates, IDs, counts and missing values against the input before accepting a snapshot. Failure tests must preserve the previous export byte for byte.
+The [contract tests](tests/test_contracts.py) run for every registered dataset and supported stream, including local-only exports. New MOBIDROM selections reuse the publication for their feed. For a new feed, pin the exact reviewed file in [PUBLICATIONS](tests/samples.py). For a new provider, supply its response through the [offline dataset fixture](tests/conftest.py). Keep reusable sample builders in [samples.py](tests/samples.py).
+
+Review the source selection, terms, coordinates, IDs, counts and missing values before accepting snapshots. [Snapshot tests](tests/test_snapshots.py) check the observation envelope against the presence of identity records. The snapshot pins the exact format per dataset. Each failure case must preserve the previous export byte for byte. Invalid observations must also be rejected before upload.
 
 Syrupy omits only generated delivery IDs and retrieval times. For an intentional change run `uv run python -m pytest tests/test_snapshots.py --snapshot-update`, review the diff in `tests/__snapshots__` and rerun the full suite without updating. CI never updates snapshots.
 

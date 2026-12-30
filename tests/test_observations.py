@@ -15,7 +15,7 @@ from app.datasets import DATASETS
 from app.export import validate_payload
 from app.observations import collect_observations, export_observations
 from app.records import Collection, validate_observation
-from tests.test_catalog import garage
+from tests.samples import garage
 
 
 class ObservationTests(unittest.TestCase):

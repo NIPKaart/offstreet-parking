@@ -9,10 +9,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from mobidrom import ParkingFeed
 from typer.testing import CliRunner
 
 from app.cli import app
 from app.datasets import DATASETS
+from tests.samples import PUBLICATIONS
 
 
 class CommandTests(unittest.TestCase):
@@ -84,10 +86,7 @@ class CommandTests(unittest.TestCase):
 
     def test_installed_command(self) -> None:
         """Run the installed executable outside the repository with short options."""
-        snapshot = (
-            Path(__file__).resolve().parent
-            / "fixtures/nrw/wuppertal/20261229T234144Z.json"
-        )
+        snapshot = PUBLICATIONS[ParkingFeed.PARKING_WUPPERTAL].resolve()
         with TemporaryDirectory() as directory:
             result = subprocess.run(  # noqa: S603 - fixed arguments and venv script
                 [
@@ -152,9 +151,7 @@ class CommandTests(unittest.TestCase):
 
     def test_local_replay(self) -> None:
         """Validate in memory and export both streams with the saved source clock."""
-        snapshot = (
-            Path(__file__).parent / "fixtures/nrw/wuppertal/20261229T234144Z.json"
-        )
+        snapshot = PUBLICATIONS[ParkingFeed.PARKING_WUPPERTAL].resolve()
         with (
             TemporaryDirectory() as directory,
             patch("app.delivery.boto3.client", side_effect=AssertionError),

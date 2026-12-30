@@ -18,6 +18,7 @@ from mobidrom import (
 
 from app.records import SourceError
 from examples import nrw
+from tests.samples import FOLLOW_UPS, PUBLICATIONS
 
 FIXTURES = Path(__file__).parent / "fixtures" / "nrw"
 
@@ -169,7 +170,8 @@ class NRWTests(unittest.TestCase):
             ("koeln", 32, 0, 2, 62, 29, 598.9095),
         ):
             with self.subTest(city=city):
-                paths = sorted((FIXTURES / city).glob("*.json"), reverse=True)
+                feed = nrw.FEEDS[city]
+                paths = [FOLLOW_UPS[feed], PUBLICATIONS[feed]]
                 summary = nrw.summarize(nrw.replay(city, paths))
                 self.assertEqual(summary["polls"], 2)
                 self.assertEqual(

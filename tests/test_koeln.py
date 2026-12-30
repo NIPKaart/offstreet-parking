@@ -11,11 +11,13 @@ from unittest.mock import patch
 
 from app.adapters.germany.koeln import SELECTION
 from app.datasets import DATASETS
+from app.providers.mobidrom import read_snapshot
 from app.records import SourceError
 from examples.koeln import DATASET, export_catalog
-from examples.nrw import read_snapshot
+from tests.samples import FOLLOW_UPS, PUBLICATIONS
 
-FILES = sorted((Path(__file__).parent / "fixtures/nrw/koeln").glob("*.json"))
+FILE = PUBLICATIONS[SELECTION.feed]
+FILES = (FILE, FOLLOW_UPS[SELECTION.feed])
 
 
 class KoelnTests(unittest.TestCase):
@@ -23,8 +25,8 @@ class KoelnTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Replay a complete response including disputed and event sites."""
-        fetched = datetime.fromisoformat(FILES[0].stem).replace(tzinfo=UTC)
-        self.snapshot = read_snapshot(FILES[0], SELECTION.feed, fetched)
+        fetched = datetime.fromisoformat(FILE.stem).replace(tzinfo=UTC)
+        self.snapshot = read_snapshot(FILE, SELECTION.feed, fetched)
 
     def test_catalog(self) -> None:
         """Occupancy changes leave catalog identities unchanged."""
@@ -57,7 +59,7 @@ class KoelnTests(unittest.TestCase):
                             "facility_type",
                         },
                     )
-                if file == FILES[0]:
+                if file == FILE:
                     first = rows
                 else:
                     self.assertEqual(rows, first)
@@ -86,7 +88,7 @@ class KoelnTests(unittest.TestCase):
         selected = next(s for s in sites if s.id == "PH01")
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "catalog.json"
-            asyncio.run(export_catalog(output, FILES[0]))
+            asyncio.run(export_catalog(output, FILE))
             previous = output.read_bytes()
             for bad in (
                 (),
