@@ -19,6 +19,8 @@ class BrusselTests(IsolatedAsyncioTestCase):
         row = brussel_garage()
         rows = [row, replace(row, garage_id="another-id")]
         with (
+            patch("app.adapters.belgium.brussel.GARAGES", {"Ecuyer"}),
+            patch("app.adapters.belgium.brussel.EXCLUDED", ()),
             patch.object(ODPBrussel, "all_garages", return_value=rows),
             self.assertRaisesRegex(SourceError, "ambiguous"),
         ):
@@ -45,3 +47,16 @@ class BrusselTests(IsolatedAsyncioTestCase):
             catalog_record(previous),
             catalog_record(current) | {"external_id": "previous-id"},
         )
+
+    async def test_new_candidate(self) -> None:
+        """Report an unreviewed name without exporting it."""
+        rows = [brussel_garage(), brussel_garage("New")]
+        with (
+            patch("app.adapters.belgium.brussel.GARAGES", {"Ecuyer"}),
+            patch("app.adapters.belgium.brussel.EXCLUDED", ()),
+            patch.object(ODPBrussel, "all_garages", return_value=rows),
+            self.assertLogs("app.adapters.belgium.selection") as logs,
+        ):
+            result = await Municipality().collect()
+        self.assertIn("Added ['New']", logs.output[0])
+        self.assertEqual(result.records, [catalog_record(rows[0])])

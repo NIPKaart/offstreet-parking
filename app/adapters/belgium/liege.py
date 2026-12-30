@@ -2,6 +2,7 @@
 
 from liege import Garage, ODPLiege, ODPLiegeError
 
+from app.adapters.belgium.selection import check_names
 from app.records import Collection, SourceError
 
 # The city has reassigned gids. Review by source name and preserve the current gid.
@@ -20,6 +21,33 @@ GARAGES = {
     "Parking de l'Anneau d'Or",
 }
 
+# Count repeated names separately when checking the full publication.
+EXCLUDED = (
+    "P+R Bressoux",
+    "P+R Sclessin",
+    "Palais des Congrès",
+    "Parking Avenue Blonden",
+    "Parking Cadran Bons-Enfants",
+    "Parking Cadran Saint-Hubert",
+    "Parking Espace Guillemins",
+    "Parking Espace Guillemins",
+    "Parking Fragnée - Delhaize",
+    "Parking Fragnée - Quai de Rome",
+    "Parking Guillemins P1",
+    "Parking Guillemins P2",
+    "Parking Guillemins P3",
+    "Parking Kennedy",
+    "Parking Natalis",
+    "Parking Opéra",
+    "Parking Rotterdam",
+    "Parking Saint-Denis",
+    "Parking Sauvenière",
+    "Parking Sauvenière",
+    "Parking Val-Benoît",
+    "Parking Val-Benoît bis",
+    "Parking Ysaye",
+)
+
 
 class Municipality:
     """Collect a catalog without treating capacity as availability."""
@@ -33,10 +61,8 @@ class Municipality:
             msg = "Liège source retrieval failed"
             raise SourceError(msg) from error
 
+        check_names("Liège", [row.name for row in rows], GARAGES, EXCLUDED)
         records = [catalog_record(row) for row in rows if row.name in GARAGES]
-        if not records or len({r["source_name"] for r in records}) != len(records):
-            msg = "Empty or ambiguous Liège garage selection"
-            raise SourceError(msg)
         records.sort(key=lambda record: record["external_id"])
         return Collection(records, len(records), 1, complete=True)
 
