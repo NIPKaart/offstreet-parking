@@ -73,7 +73,7 @@ On 2026-12-30 the [City of Brussels and mobilite.brussels](https://opendata.brus
 
 The [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/geojson/LAU_RG_01M_2024_4326.geojson) boundary screen for BE_21004 placed CCN, Vleurgat and Porte de Hal - Parvis outside the city and Rogier on the margin. Hold these four for address review. Exclude P+R Heysel and Passage 44 (current public access unconfirmed). Keep display points separate from entrances.
 
-`ODPBrussel.all_garages()` checks the full feed against `nhits` and rejects duplicate IDs. All ten portal IDs in the [2024 sample](https://github.com/klaasnicolaas/python-brussel/blob/ee615e5f22bf22fe9f85cc2ed9b1306695c5a8d3/tests/fixtures/garages.json) changed by December 2026. French names select the reviewed set. Preserve each current `recordid` for core identity reconciliation and display the Dutch name where available. No capacity, availability or portal update times are delivered.
+`ODPBrussel.all_garages()` checks the full feed against `nhits` and rejects duplicate IDs. All ten portal IDs in the [2024 sample](https://github.com/klaasnicolaas/python-brussel/blob/ee615e5f22bf22fe9f85cc2ed9b1306695c5a8d3/tests/fixtures/garages.json) changed by December 2026. French names select the reviewed set. Preserve each current `recordid` for core identity reconciliation and display the Dutch name where available. Round WGS84 points to core's seven decimal places. The nine overlapping garages in the 2024 sample moved by less than a millimetre between projections. No capacity, availability or portal update times are delivered.
 
 ## NRW distribution decisions
 

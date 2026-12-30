@@ -111,7 +111,7 @@ def brussel_garage(name: str = "Ecuyer") -> BrusselGarage:
         name={"fr": name, "nl": "Schildknaap" if name == "Ecuyer" else name},
         capacity=484,
         provider="Interparking",
-        longitude=4.353419,
-        latitude=50.849297,
+        longitude=4.3534189963256225,
+        latitude=50.84929700254168,
         updated_at=datetime(2026, 12, 30, tzinfo=UTC),
     )

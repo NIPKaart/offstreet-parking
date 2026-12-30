@@ -59,5 +59,9 @@ def catalog_record(row: Garage) -> dict:
         "name": row.name["nl"] or row.name["fr"],
         "source_name": row.name["fr"],
         "facility_type": "garage",
-        "geometry": {"type": "Point", "coordinates": [row.longitude, row.latitude]},
+        # Match core's precision across portal reprojections and ID changes.
+        "geometry": {
+            "type": "Point",
+            "coordinates": [round(row.longitude, 7), round(row.latitude, 7)],
+        },
     }
