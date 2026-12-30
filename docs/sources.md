@@ -8,7 +8,7 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 | Hamburg | `de-hamburg-pr` / `pr-all` | `hamburg.park_and_ride_collection()`: count/ID-verified pagination. |
 | Gent | `be-gent-parking` / `live-facilities-all` | `odp_gent.parking_collection()`: count/ID-verified pagination of the unified live feed. |
 
-The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md) pilots use `mobidrom==0.1.0` for paired local exports. No NRW feed is registered for delivery.
+The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md) pilots use `mobidrom==0.1.0` for paired local exports. [Köln](koeln.md) exports a local catalog only. No NRW feed is registered for delivery.
 
 ## Amsterdam
 
@@ -71,7 +71,7 @@ Checked 2026-12-29 using [mobidrom 0.1.0](https://github.com/NIPKaart/python-mob
 | --- | --- | --- |
 | [Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf) · Stadt Düsseldorf · BY | Primary for reviewed Düsseldorf garages under [#734](https://github.com/NIPKaart/offstreet-parking/issues/734). Keep district totals, P+R and the [trial holds](nrw-parking.md#düsseldorf) outside that selection. | Published 15:00 on Dec 29. 73 rows, 39 site free counts. Earlier reads ranged from 50 to 73 rows. |
 | [Wuppertal](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-wuppertal) · Stadt Wuppertal · Zero | [Five public garages](wuppertal.md) for local review. Exclude all assignments and avoid parallel operator imports. | 29 Dec 23:41–23:45 UTC, 61 IDs matched the bundle, 26 had general counts. |
-| [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln) · Stadt Köln · Zero | Primary for reviewed Köln garages under [#735](https://github.com/NIPKaart/offstreet-parking/issues/735). Keep event lots and disputed closures out. | Published 14:59 on Dec 29. 41 rows with counts. Check the original site clock and closure evidence before using a reading. |
+| [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln) · Stadt Köln · Zero | [31 reviewed garages](koeln.md) from a fixed roster of 41. Municipal catalog only. | Dec 30 maintenance warning. No observations until the city restores reliable readings. |
 | [APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa) · APCOA Deutschland GmbH · BY | NRW operator catalog candidates only, after screening for public access and municipal overlap. | Published 13:00 on Dec 29. 81 rows with update times, no general free counts. |
 | [Contipark](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-contipark) · Contipark · BY | Same review under [#738](https://github.com/NIPKaart/offstreet-parking/issues/738). No parallel import of a municipal facility. | Published 17:00 on Dec 28. 143 rows without site update times or general free counts. |
 | [Bergkamen](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bergkamen) · Stadt Bergkamen · Zero | Municipal parking catalog on hold under [#739](https://github.com/NIPKaart/offstreet-parking/issues/739). | HTTP 200 with no sites or publication time. The bundle had 15 IDs starting with `parking-garages-bergkamen-`. |
@@ -86,7 +86,7 @@ Keep the municipal route for a reviewed facility until a separate decision chang
 
 ### Evidence required before delivery
 
-Use [ReviewedGarages](../app/cities/germany/nrw.py) for a bounded, independently reviewed set. Record the original IDs, exact source names, geographic bounds (west, south, east, north), explicit exclusions, supporting municipal or operator links and review date in a reviewed change. Do not initialize the list from a successful poll. A missing exclusion does not invalidate the selection. A missing expected ID does, even at equal row count. The raw publication's completeness stays unknown.
+Use [ReviewedGarages](../app/cities/germany/nrw.py) for a bounded, independently reviewed set. Record the original IDs, exact source names, geographic bounds (west, south, east, north), explicit exclusions, supporting municipal or operator links and review date in a reviewed change. Do not initialize the list from a successful poll. A missing exclusion invalidates the selection when the city requires a full roster. A missing expected ID does, even at equal row count. The raw publication's completeness stays unknown.
 
 The [offline control](../tests/test_nrw_selection.py) covers two garages only. The [city inventory](https://www.stadt-koeln.de/leben-in-koeln/verkehr/parken/parkhaeuser/) lists Am Dom and Philharmonie as underground garages. Both saved Köln publications identify them as `PH02` and `PH09` in the test window. Exclude `PH03` because the inventory and source description report closure despite a positive count. The window is a test boundary, not a city boundary. Run `uv run python -m unittest tests.test_nrw_selection`. This proves the two-site check and both v3 export paths. It grants no completeness claim for either city.
 
