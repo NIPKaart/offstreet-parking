@@ -11,10 +11,11 @@ from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
+from app.cities.germany.bielefeld import SITES, Municipality
 from app.cities.germany.nrw import ReviewedGarages
 from app.datasets import DATASETS
 from app.records import SourceError
-from examples.bielefeld import DATASET, SITES, Municipality, export_catalog
+from examples.bielefeld import DATASET, export_catalog
 from examples.nrw import read_snapshot
 
 FILE = Path(__file__).parent / "fixtures/nrw/bielefeld/20261230T015828Z.json"
@@ -31,7 +32,8 @@ class BielefeldTests(unittest.TestCase):
 
     def test_catalog(self) -> None:
         """Preserve the exact source identities with independently reviewed types."""
-        self.assertNotIn(DATASET.code, [d.code for d in DATASETS.values()])
+        self.assertIs(DATASET, DATASETS["bielefeld"])
+        self.assertFalse(DATASET.catalog_enabled)
         self.assertFalse(DATASET.observations_enabled)
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "catalog.json"

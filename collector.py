@@ -18,7 +18,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.datasets import DATASETS, KINDS, cities_for
+from app.datasets import DATASETS, KINDS, Dataset, cities_for
 from app.export import MAX_BYTES, encode, export_dataset, validate_payload
 from app.observations import collect_observations
 from app.records import SourceError
@@ -54,17 +54,27 @@ def put(client: BaseClient, bucket: str, key: str, data: bytes) -> None:
             raise ValueError(message) from error
 
 
+def delivery_dataset(city: str, kind: str) -> Dataset:
+    """Reject disabled deliveries before accessing files or fetching data."""
+    dataset = DATASETS[city]
+    if not dataset.enabled_for(kind):
+        msg = f"{city} delivery disabled for {kind}"
+        raise SourceError(msg)
+    return dataset
+
+
 def upload(
     client: BaseClient, bucket: str, pending: Path, city: str = "amsterdam"
 ) -> str:
     """Validate the persisted catalog and upload exactly those bytes."""
+    dataset = delivery_dataset(city, "catalog")
     with pending.open("rb") as stream:
         data = stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         message = "Pending delivery exceeds 32 MiB"
         raise ValueError(message)
     payload = json.loads(data)
-    validate_payload(payload, DATASETS[city])
+    validate_payload(payload, dataset)
     key = f"offstreet/{payload['dataset']}/{UUID(payload['delivery_id'])}.json"
     put(client, bucket, key, data)
     return key
@@ -74,7 +84,7 @@ def run_once(
     client: BaseClient, bucket: str, directory: Path, city: str = "amsterdam"
 ) -> str:
     """Keep the pending catalog until acknowledged; never fetch its replacement."""
-    dataset = DATASETS[city]
+    dataset = delivery_dataset(city, "catalog")
     directory = directory / dataset.code
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "delivery.lock").open("a") as lock:
@@ -96,6 +106,7 @@ def deliver_observations(
     client: BaseClient, bucket: str, city: str = "amsterdam"
 ) -> str:
     """Fetch and upload once; on failure nothing is kept, the next run is newer."""
+    delivery_dataset(city, "observations")
     payload = asyncio.run(collect_observations(city))
     fetched_at = datetime.fromisoformat(payload["fetched_at"])
     key = (
@@ -130,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     cities = cities_for(args.kind)
     if args.city:
         if args.city not in cities:
-            parser.error(f"{args.city} does not support {args.kind}")
+            parser.error(f"{args.city} delivery disabled for {args.kind}")
         cities = [args.city]
     if not cities:
         return 0

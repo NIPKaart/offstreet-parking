@@ -1,4 +1,4 @@
-# Bielefeld garage pilot
+# Bielefeld garage catalog
 
 Use [Stadt Bielefeld, Parkplätze Bielefeld](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bielefeld) via [MOBIDROM JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-bielefeld.json), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). NIPKaart selects and normalises the records. The export carries this credit, the source and licence URLs and the modification notice.
 
@@ -47,4 +47,4 @@ Compare [GOLDBECK](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplae
 
 Local v3 catalog only, de-bielefeld-garages / reviewed-garages. Require the exact municipal feed, unique source IDs and all 16 reviewed names, types, addresses, access descriptions and points. Ignore unrelated IDs after identity validation. A change to a reviewed identity blocks replacement of the previous catalog. Completeness refers only to the selection.
 
-No scheduler registration or observation delivery. The municipal counts have no site times. Do not copy regional timestamps, infer accessible availability, or combine this selection with P+R or municipal disabled bays.
+Both delivery streams are disabled. The municipal counts have no site times. Do not copy regional timestamps, infer accessible availability, or combine this selection with P+R or municipal disabled bays.

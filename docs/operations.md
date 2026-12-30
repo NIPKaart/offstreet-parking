@@ -24,7 +24,9 @@ Each scheduler starts one finite command per eligible dataset, with a separate r
 
 ### Catalog-only registration
 
-Every entry in [DATASETS](../app/datasets.py) delivers a catalog. Set `observations_enabled=False` on a catalog-only dataset. Set it to `True` only for a source with a verified observation stream. The flag is local configuration and never enters a delivery payload.
+All adapters are listed in [DATASETS](../app/datasets.py). Local catalog export works for every entry. Both R2 settings default to off. Set `catalog_enabled=True` to schedule and permit catalog delivery. A source with `supports_observations=True` can export observations locally. Enabling their delivery requires that capability, an enabled catalog and `observations_enabled=True`. These settings stay out of delivery payloads.
+
+For example, `uv run python export.py --city bielefeld --output /tmp/bielefeld.json` writes a local catalog. The corresponding `collector.py --city bielefeld` request fails before accessing credentials or pending files while delivery is disabled.
 
 The scheduler reads the collector command's `--kind` (default `catalog`). A catalog-only source has no observation process, retry deadline or observation object. A scheduler with no eligible sources waits for shutdown. One-shot batch collection exits successfully for an empty stream. Explicit observation requests for a catalog-only source fail before fetching or uploading.
 
@@ -32,7 +34,7 @@ Dortmund delivers a daily catalog of 13 garages. Check it locally with `uv run p
 
 Köln has two independent catalog jobs. Run `uv run python export.py --city koeln --output /tmp/koeln.json` and `uv run python export.py --city koeln-contipark --output /tmp/koeln-contipark.json` to verify them locally. After deployment, check the separate `offstreet/de-koeln-garages/` and `offstreet/de-koeln-contipark/` prefixes. Expect no matching observation objects. Review each source and catalog separately in core.
 
-Other local pilots remain outside the registry. To activate a reviewed pilot, move its dataset definition into the application registry and have its example reuse that entry. Docker excludes `examples/`. Rebuild and recreate both services after registry changes. Verify the catalog key, absence of observation uploads for the new dataset and normal observation delivery for existing sources. Core approval is separate.
+Bielefeld, Dortmund P+R, Düsseldorf and Wuppertal have both delivery settings off. Keep the adapters in the application because Docker excludes `examples/`. Review each stream before enabling it. Check existing pending files before reactivation. Rebuild and recreate both services after registry changes. Verify the catalog key, absence of observation uploads for the new dataset and normal observation delivery for existing sources. Core approval is separate.
 
 On 2026-09-28 Amsterdam's observations had a median age of ~40 seconds (range 17 seconds to 5 minutes), so the feed refreshes about once a minute. Existing jobs and legacy data are not touched.
 

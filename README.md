@@ -23,7 +23,7 @@
 
 Collect Amsterdam car garages/P+R, Hamburg P+R, Gent garages/parking lots/P+R and selected garages in Köln and Dortmund for [NIPKaart][nipkaart] as two separate streams, delivered as JSON files to a private Cloudflare R2 bucket. Core picks them up from there. This collector has no core API or database credentials.
 
-Catalogs describe facilities; observations carry source times, status and general availability. Catalogs run daily. Only datasets with [observations enabled](docs/operations.md#catalog-only-registration) run the two-minute observation job.
+Catalogs describe facilities; observations carry source times, status and general availability. Enabled catalogs run daily. Only datasets with [observations enabled](docs/operations.md#catalog-only-registration) run the two-minute observation job.
 
 ## Documentation
 
@@ -43,9 +43,9 @@ uv run pre-commit run --all-files
 
 Source HTTP and parsing live in the universal packages; this collector selects and maps their records. Source packages are pinned to exact versions in `pyproject.toml` and `uv.lock`.
 
-## Connected sources
+## Datasets
 
-| City | Selection |
+| Source | Selection |
 | --- | --- |
 | Amsterdam | Car garages and P+R |
 | Hamburg | P+R |
@@ -53,14 +53,12 @@ Source HTTP and parsing live in the universal packages; this collector selects a
 | [Dortmund](docs/dortmund.md) | 13 municipal garages, catalog only |
 | [Köln](docs/koeln.md) | 31 municipal garages, catalog only |
 | [Köln · Contipark](docs/operators.md) | Six additional garages, catalog only |
+| [Bielefeld](docs/bielefeld.md) | 16 garages, local catalog only |
+| [Dortmund P+R](docs/nrw-pr.md) | Four facilities, local catalog only |
+| [Düsseldorf](docs/duesseldorf.md) | 31 garages, local catalog and observations |
+| [Wuppertal](docs/wuppertal.md) | Five garages, local catalog and observations |
 
 See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
-
-The [Bielefeld pilot](docs/bielefeld.md) exports 16 reviewed garages locally without observations.
-
-The [NRW P+R comparison](docs/nrw-pr.md) includes a local catalog of four Dortmund facilities.
-
-The [Düsseldorf pilot](docs/duesseldorf.md) exports 31 reviewed garages locally for core review.
 
 ## Contributing
 

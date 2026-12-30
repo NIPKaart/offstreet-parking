@@ -23,7 +23,7 @@ FORMAT = "nipkaart-offstreet-observations-2"
 async def collect_observations(city: str) -> dict:
     """Return one complete observation delivery or raise without partial data."""
     dataset = DATASETS[city]
-    if not dataset.observations_enabled:
+    if not dataset.supports_observations:
         msg = f"{city} does not support observations"
         raise SourceError(msg)
     fetched_at = datetime.now(UTC)

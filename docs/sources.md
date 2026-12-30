@@ -10,8 +10,12 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 | Dortmund | `de-dortmund-garages` / `reviewed-garages` | [13 municipal garages](dortmund.md), catalog only. |
 | Köln | `de-koeln-garages` / `reviewed-garages` | [31 municipal garages](koeln.md), catalog only. |
 | Köln · Contipark | `de-koeln-contipark` / `reviewed-garages` | [Six additional garages](operators.md), catalog only. |
+| Bielefeld | `de-bielefeld-garages` / `reviewed-garages` | [16 garages](bielefeld.md), local catalog only. |
+| Dortmund P+R | `de-dortmund-pr` / `pr-all` | [Four facilities](nrw-pr.md), local catalog only. |
+| Düsseldorf | `de-duesseldorf-garages` / `reviewed-garages` | [31 garages](duesseldorf.md), local paired export. |
+| Wuppertal | `de-wuppertal-garages` / `reviewed-garages` | [Five garages](wuppertal.md), local paired export. |
 
-The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md) pilots use `mobidrom==0.1.0` for paired local exports. Only Dortmund and the two Köln catalog selections are registered for NRW.
+See the [NRW comparison](nrw-parking.md) for historical snapshots. The [registry](../app/datasets.py) controls delivery per stream.
 
 ## Amsterdam
 
