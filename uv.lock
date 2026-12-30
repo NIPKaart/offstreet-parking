@@ -564,15 +564,15 @@ wheels = [
 
 [[package]]
 name = "odp-gent"
-version = "1.0.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/dc/68/05f986ea4c96c15aa7da46cf22e3903f5c4335572759c548554d570f351f/odp_gent-1.0.0.tar.gz", hash = "sha256:fa27e9663eb450bea1cf49607415bfc08130be813043d2e657e0f21a8d7a4a50", size = 10837, upload-time = "2026-10-13T20:10:59.446Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8f/e6/54763deee4099a9ec96849cd2b194a542096294e35db6cd155966b6e5076/odp_gent-2.0.0.tar.gz", hash = "sha256:b7e4534de4b10544c3f49d2117a77c78f1ca9386ceded631b28019066cad938f", size = 10911, upload-time = "2026-12-30T14:37:06.817Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a7/6d/41bff75eb9ef327fbe6b0b633033695a9a900b4164c3c80c5ab0531f440d/odp_gent-1.0.0-py3-none-any.whl", hash = "sha256:a7e713371fedb4b0e7d4a80cc1a18aed8193d078fb687f4d1f22e5d3d3b2976f", size = 11908, upload-time = "2026-10-13T20:10:58.265Z" },
+    { url = "https://files.pythonhosted.org/packages/62/68/28ca85927951094529cb96ac384411bcf2b0ee3c59d16a6944add9fa6916/odp_gent-2.0.0-py3-none-any.whl", hash = "sha256:dbb44aad6a4f02a235641247c61a15be8f65fe6f1cb7f63e05b8eb5e44c9c650", size = 11973, upload-time = "2026-12-30T14:37:05.746Z" },
 ]
 
 [[package]]
@@ -614,7 +614,7 @@ requires-dist = [
     { name = "mobidrom", specifier = "==0.1.0" },
     { name = "muenster", specifier = "==2.0.0" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
-    { name = "odp-gent", specifier = "==1.0.0" },
+    { name = "odp-gent", specifier = "==2.0.0" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "typer", specifier = ">=0.31.1" },
 ]

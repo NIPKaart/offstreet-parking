@@ -12,7 +12,7 @@ dependencies = [
     "boto3>=1.40,<2",
     "hamburg==5.0.0",
     "mobidrom==0.1.0",
-    "odp-gent==1.0.0",
+    "odp-gent==2.0.0",
     "odp-amsterdam==7.2.1",
     "rich>=15.0.0",
     "typer>=0.31.1",
