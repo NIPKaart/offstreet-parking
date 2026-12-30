@@ -44,6 +44,7 @@ class ReviewedGarages:
     expected: Mapping[str, str]
     excluded: frozenset[str] = frozenset()
     require_full_roster: bool = False
+    source_type: str = "carPark"
 
     def __post_init__(self) -> None:
         """Require a nonempty reference independent of the current response."""
@@ -101,7 +102,7 @@ class ReviewedGarages:
                 problems.append(f"outside area {site.id!r}")
             if site.name != self.expected[site.id]:
                 problems.append(f"renamed {site.id!r} to {site.name!r}")
-            if site.type != "carPark":
+            if site.type != self.source_type:
                 problems.append(f"changed type {site.id!r} to {site.type!r}")
             selected[site.id] = site
         if missing := self.expected.keys() - selected.keys():

@@ -19,3 +19,7 @@ Full responses retrieved 2026-12-30 00:41:25 UTC with a final newline, under [Da
 - APCOA Deutschland GmbH, [Parkplätze APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parking-apcoa.json).
 
 [Operator review](../../../docs/operators.md) selects and normalizes six Contipark records. Retain the original assignments only for research.
+
+## Dortmund
+
+Stadt Dortmund, [Parkplätze Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkpltaeze-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkpltaeze-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). Full response retrieved 2026-12-30 01:06:22 UTC with a final newline. See the [independent garage review](../../../docs/dortmund.md).
