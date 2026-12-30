@@ -26,26 +26,16 @@ EXCLUDED = (
     "P+R Bressoux",
     "P+R Sclessin",
     "Palais des Congrès",
-    "Parking Avenue Blonden",
     "Parking Cadran Bons-Enfants",
     "Parking Cadran Saint-Hubert",
-    "Parking Espace Guillemins",
-    "Parking Espace Guillemins",
-    "Parking Fragnée - Delhaize",
-    "Parking Fragnée - Quai de Rome",
     "Parking Guillemins P1",
     "Parking Guillemins P2",
     "Parking Guillemins P3",
     "Parking Kennedy",
-    "Parking Natalis",
     "Parking Opéra",
-    "Parking Rotterdam",
     "Parking Saint-Denis",
     "Parking Sauvenière",
     "Parking Sauvenière",
-    "Parking Val-Benoît",
-    "Parking Val-Benoît bis",
-    "Parking Ysaye",
 )
 
 
@@ -61,10 +51,22 @@ class Municipality:
             msg = "Liège source retrieval failed"
             raise SourceError(msg) from error
 
+        rows = [row for row in rows if is_candidate(row)]
         check_names("Liège", [row.name for row in rows], GARAGES, EXCLUDED)
         records = [catalog_record(row) for row in rows if row.name in GARAGES]
         records.sort(key=lambda record: record["external_id"])
         return Collection(records, len(records), 1, complete=True)
+
+
+def is_candidate(row: Garage) -> bool:
+    """Skip pass or booking offers unless a reviewed garage changed access."""
+    schedule = (row.schedule or "").strip().casefold()
+    if not schedule.startswith(("sur abonnement", "sur réservation")):
+        return True
+    if row.name in GARAGES:
+        msg = f"Review restricted access for Liège garage {row.garage_id}"
+        raise SourceError(msg)
+    return False
 
 
 def catalog_record(row: Garage) -> dict:

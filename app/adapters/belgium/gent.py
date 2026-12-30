@@ -1,5 +1,7 @@
 """Select Gent garages, parking lots and P+R from the complete live source feed."""
 
+import re
+
 from odp_gent import Collection as SourceCollection
 from odp_gent import ODPGent, ParkingFacility
 from odp_gent.exceptions import ODPGentError
@@ -29,10 +31,6 @@ FACILITY_TYPES = {
         "https://stad.gent/nl/mobiliteit-openbare-werken/parkeren/"
         "parkings-gent/parking-het-getouw"
     ): "garage",
-    (
-        "https://stad.gent/nl/mobiliteit-openbare-werken/parkeren/"
-        "park-and-ride-pr/pr-loopexpo"
-    ): "park_and_ride",
 }
 
 
@@ -83,12 +81,16 @@ def facility_type(row: ParkingFacility) -> str:
     """Use reviewed ID overrides where the generic source type is misleading."""
     if row.facility_id in FACILITY_TYPES:
         return FACILITY_TYPES[row.facility_id]
-    if row.parking_type == "carPark":
-        return "garage"
-    if row.parking_type == "offStreetParkingGround":
-        return "parking_lot"
-    message = "Unknown Gent parking type"
-    raise ValueError(message)
+    if row.parking_type not in {"carPark", "offStreetParkingGround"}:
+        message = "Unknown Gent parking type"
+        raise ValueError(message)
+    if re.fullmatch(
+        r"https://stad\.gent/nl/mobiliteit-openbare-werken/parkeren/"
+        r"park-and-ride-pr/pr-[a-z0-9]+(?:-[a-z0-9]+)*/?",
+        row.facility_id,
+    ):
+        return "park_and_ride"
+    return "garage" if row.parking_type == "carPark" else "parking_lot"
 
 
 def catalog_record(row: ParkingFacility) -> dict[str, object]:

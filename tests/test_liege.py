@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from liege import ODPLiege, ODPLiegeError
 
-from app.adapters.belgium.liege import Municipality
+from app.adapters.belgium.liege import Municipality, is_candidate
 from app.adapters.belgium.selection import check_names
 from app.records import SourceError
 from tests.samples import liege_garage
@@ -62,3 +62,13 @@ class LiegeTests(IsolatedAsyncioTestCase):
         with self.assertLogs("app.adapters.belgium.selection") as logs:
             check_names("Liège", ["A", "Sauvenière"], {"A"}, excluded)
         self.assertIn("missing ['Sauvenière']", logs.output[0])
+
+    def test_access_change(self) -> None:
+        """Review changes to known garages and ignore restricted offers elsewhere."""
+        for schedule in (" Sur abonnement 24h/24", "sur réservation 7j/7"):
+            with self.subTest(schedule=schedule):
+                offer = replace(liege_garage("New"), schedule=schedule)
+                self.assertFalse(is_candidate(offer))
+                self.assertTrue(is_candidate(replace(offer, schedule="24h/24")))
+                with self.assertRaisesRegex(SourceError, "restricted access"):
+                    is_candidate(replace(offer, name="Parking Cathédrale"))

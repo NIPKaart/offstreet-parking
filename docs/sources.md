@@ -45,7 +45,7 @@ Identity is the original `fields.id` facility URL, not the changing portal `reco
 
 ### Facility types
 
-The feed's `offStreetParkingGround` label is not reliable enough to equate every row with a surface parking lot. Reviewed original-ID overrides preserve these distinctions:
+The feed's `offStreetParkingGround` label is not reliable enough to equate every row with a surface parking lot. Use the [city’s P+R directory](https://stad.gent/nl/mobiliteit-openbare-werken/parkeren/park-and-ride-pr) to recognise municipal facility IDs under `park-and-ride-pr/pr-…` in the live feed. The Loop matches this path. Ledeberg uses a regular parking URL and still needs an explicit override. No additional HTTP request is needed.
 
 | Facility | Delivered type | Evidence |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ The collector pins the published [odp-gent v1.0.0](https://github.com/klaasnicol
 
 ## Selection by name
 
-Brussels and Liège compare the complete feed with `GARAGES` and `EXCLUDED` before filtering. Keep one exclusion per source row, including repeated names. Check collector logs or run `offstreet validate DATASET` for added and missing names. Unreviewed names stay out. A missing or ambiguous selected name stops that delivery and triggers the normal retry. Verify changes with the publisher before updating the lists. A simultaneous addition and removal does not prove a rename.
+Brussels and Liège fetch the full feed, then compare candidate names with `GARAGES` and `EXCLUDED` before filtering. Keep one exclusion per source row, including repeated names. Check collector logs or run `offstreet validate DATASET` for added and missing names. Unreviewed names stay out. A missing or ambiguous selected name stops that delivery and triggers the normal retry. Verify changes with the publisher before updating the lists. A simultaneous addition and removal does not prove a rename.
 
 ## Brussels
 
@@ -80,6 +80,8 @@ The [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/
 `ODPBrussel.all_garages()` checks the full feed against `nhits` and rejects duplicate IDs. All ten portal IDs in the [2024 sample](https://github.com/klaasnicolaas/python-brussel/blob/ee615e5f22bf22fe9f85cc2ed9b1306695c5a8d3/tests/fixtures/garages.json) changed by December 2026. French names select the reviewed set. Preserve each current `recordid` for core identity reconciliation and display the Dutch name where available. Round WGS84 points to core's seven decimal places. The nine overlapping garages in the 2024 sample moved by less than a millimetre between projections. No capacity, availability or portal update times are delivered.
 
 ## Liège
+
+Schedules starting with `sur abonnement` or `sur réservation` exclude ten offers as of 2026-12-30. These need no individual exclusions. If the restriction disappears, the name enters the usual review. If a selected garage gains a restriction, stop delivery for review. Other opening hours alone cannot establish public access or distinguish a garage from a surface lot.
 
 Checked on 2026-12-30. [Ville de Liège](https://opendata.liege.be/api/explore/v2.1/catalog/datasets/parkings-voitures-hors-voirie) publishes 35 offstreet locations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The newest record-level `last_modified` was 2026-10-16. The daily catalog contains no observations. All selected points are within [Eurostat LAU 2024](https://gisco-services.ec.europa.eu/distribution/v2/lau/) BE_62063.
 
@@ -125,6 +127,7 @@ Define the feed, geographic bounds, source type, output type and ID rule in [Fac
 | [Düsseldorf](duesseldorf.md) | PH numbers in the municipal IDs with explicit holds and Heerdt. |
 | [Dortmund P+R](nrw-pr.md) | Dedicated municipal distribution and numeric P+R IDs. |
 | [Dortmund garages](dortmund.md) and [Bielefeld](bielefeld.md) | Reviewed IDs because the feed uses `other` for several facility types. |
+| [Herne](nrw-remaining.md#herne) | Keep the four reviewed IDs. The municipal feed labels both surface lots and garages as `carPark`. |
 | [Wuppertal](wuppertal.md) and [Contipark](operators.md) | Reviewed IDs because the source type cannot establish public access, structure or overlap. |
 
 Check the URL and all source IDs before selection, including ignored rows. Reject malformed or duplicate IDs, empty selections, invalid selected names, unexpected selected types and out-of-bounds points. Keep the previous files on failure. Changes to ordinary names and valid display points flow into the current catalog. Hold changes to selection rules and exceptions for independent source review.

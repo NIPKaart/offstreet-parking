@@ -59,6 +59,31 @@ class GentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gent.facility_type(facility(parking_type="unknown"))
 
+    def test_municipal_park_and_ride_ids(self) -> None:
+        """Only the city's dedicated P+R paths override generic source types."""
+        base = (
+            "https://stad.gent/nl/mobiliteit-openbare-werken/parkeren/park-and-ride-pr/"
+        )
+        for slug in ("pr-loopexpo", "pr-gentbrugge-e17"):
+            row = facility(
+                facility_id=base + slug, parking_type="offStreetParkingGround"
+            )
+            record = gent.catalog_record(row)
+            self.assertEqual(record["facility_type"], "park_and_ride")
+            self.assertEqual(record["external_id"], base + slug)
+        for identity in (
+            base + "pr-",
+            base + "pr-loop/details",
+            base.replace("stad.gent", "example.org") + "pr-loop",
+        ):
+            self.assertEqual(
+                gent.facility_type(facility(facility_id=identity, name="P+R")), "garage"
+            )
+        with self.assertRaises(ValueError):
+            gent.facility_type(
+                facility(facility_id=base + "pr-loop", parking_type="unknown")
+            )
+
     def test_original_time_zero_and_unknown_health_are_preserved(self) -> None:
         """General counts never become an accessible availability claim."""
         self.assertEqual(
