@@ -424,12 +424,16 @@ wheels = [
 
 [[package]]
 name = "muenster"
-version = "0.0.0"
-source = { git = "https://github.com/klaasnicolaas/python-muenster.git?rev=41e6308107028590768dd6e8ad7d46d477ce895d#41e6308107028590768dd6e8ad7d46d477ce895d" }
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "tzdata" },
     { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e0/0b/b249a93cd61dea8fe7e3f1d879a590e853db6f58f2636468795ba996b020/muenster-2.0.0.tar.gz", hash = "sha256:52aee165be7248d700d4e5b3f523026df9027610046f97a83f20b7d18f55e21c", size = 8420, upload-time = "2026-12-30T13:55:14.554Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3d/c8/dc79c7c7bd6dc47bf50d95517075473d506648a8ad5e74f4b5cd4fd3acba/muenster-2.0.0-py3-none-any.whl", hash = "sha256:0045075173db21db08572844d56fa64dbbf27b478fb6d767e1eec4156db10765", size = 9473, upload-time = "2026-12-30T13:55:13.638Z" },
 ]
 
 [[package]]
@@ -608,7 +612,7 @@ requires-dist = [
     { name = "hamburg", specifier = "==5.0.0" },
     { name = "liege", specifier = "==2.0.1" },
     { name = "mobidrom", specifier = "==0.1.0" },
-    { name = "muenster", git = "https://github.com/klaasnicolaas/python-muenster.git?rev=41e6308107028590768dd6e8ad7d46d477ce895d" },
+    { name = "muenster", specifier = "==2.0.0" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
     { name = "odp-gent", specifier = "==1.0.0" },
     { name = "rich", specifier = ">=15.0.0" },
