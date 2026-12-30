@@ -28,7 +28,7 @@ class KoelnTests(unittest.TestCase):
 
     def test_catalog(self) -> None:
         """Occupancy changes leave catalog identities unchanged."""
-        self.assertIs(DATASET, DATASETS["koeln"])
+        self.assertIs(DATASET, DATASETS["de-koeln-garages"])
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "catalog.json"
             for file in FILES:

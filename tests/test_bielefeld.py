@@ -31,7 +31,7 @@ class BielefeldTests(unittest.TestCase):
 
     def test_catalog(self) -> None:
         """Preserve the exact source identities with independently reviewed types."""
-        self.assertIs(DATASET, DATASETS["bielefeld"])
+        self.assertIs(DATASET, DATASETS["de-bielefeld-garages"])
         self.assertFalse(DATASET.catalog_enabled)
         self.assertFalse(DATASET.observations_enabled)
         with TemporaryDirectory() as tmp:

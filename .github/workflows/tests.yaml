@@ -30,4 +30,8 @@ jobs:
       - name: Run offline behavior tests
         run: uv run python -m pytest -v
       - name: Check safe local entrypoint
-        run: uv run python main.py --help
+        run: uv run offstreet --help
+      - name: Validate scheduler services
+        run: |
+          cp .env.example .env
+          docker compose config --quiet

@@ -10,17 +10,18 @@ import typer
 from rich.console import Console
 
 from app.cli.display import show_info, show_list, summary
-from app.cli.options import City, Code, DatasetArg, Directory, Kind, invoke, selection
-from app.datasets import DATASETS, cities_for
+from app.cli.options import DatasetArg, Directory, Kind  # noqa: TC001 - Typer
+from app.datasets import DATASETS
 from app.delivery import ConfigurationError, deliver
 from app.local import prepare
 from app.providers.mobidrom import MobidromCatalog
 from app.records import SourceError
+from app.scheduler import run_scheduler
 
 app = typer.Typer(
     help=__doc__,
     pretty_exceptions_enable=False,
-    epilog="Use DATASET or --city ALIAS. Select a stream with --kind.",
+    epilog="Example: offstreet info de-bielefeld-garages",
 )
 Snapshot = Annotated[
     Path | None, typer.Option(help="Replay raw MOBIDROM YYYYMMDDTHHMMSSZ.json offline.")
@@ -38,14 +39,14 @@ def list_datasets(
         bool, typer.Option("--json", help="Print a JSON array for scripts.")
     ] = False,
 ) -> None:
-    """List dataset aliases and stream states offline."""
+    """List datasets and stream states offline."""
     countries = {item.description.country for item in DATASETS.values()}
     if country is not None and country.upper() not in countries:
         msg = f"Choose from {', '.join(sorted(countries))}."
         raise typer.BadParameter(msg, param_hint="--country")
     rows = [
-        summary(alias, item)
-        for alias, item in DATASETS.items()
+        summary(item)
+        for item in DATASETS.values()
         if country is None or item.description.country == country.upper()
     ]
     if as_json:
@@ -55,15 +56,14 @@ def list_datasets(
 
 
 @app.command()
-def info(code: DatasetArg = None, dataset: Code = None, city: City = None) -> None:
+def info(code: DatasetArg) -> None:
     """Inspect source, licence and delivery settings offline."""
-    alias = selection(dataset, city, code)
-    show_info(alias, DATASETS[alias])
+    show_info(DATASETS[code])
 
 
-def local(alias: str, kind: str, snapshot: Path | None, output: Path | None) -> None:
+def local(code: str, kind: str, snapshot: Path | None, output: Path | None) -> None:
     """Check local options and report failures without a traceback."""
-    item = DATASETS[alias]
+    item = DATASETS[code]
     if kind == "observations" and not item.supports_observations:
         msg = f"{item.code} does not support observations"
         raise typer.BadParameter(msg)
@@ -74,7 +74,7 @@ def local(alias: str, kind: str, snapshot: Path | None, output: Path | None) -> 
         if snapshot and output and snapshot.resolve() == output.resolve():
             msg = "--output must differ from --snapshot"
             raise typer.BadParameter(msg)
-        count = asyncio.run(prepare(alias, kind, snapshot, output))
+        count = asyncio.run(prepare(code, kind, snapshot, output))
     except (SourceError, OSError, ValueError, TypeError, KeyError) as error:
         reason = "timed out" if isinstance(error, TimeoutError) else f"failed: {error}"
         Console(stderr=True, markup=False).print(
@@ -90,76 +90,63 @@ def local(alias: str, kind: str, snapshot: Path | None, output: Path | None) -> 
 
 @app.command()
 def validate(
-    code: DatasetArg = None,
-    dataset: Code = None,
-    city: City = None,
+    code: DatasetArg,
     kind: Kind = "catalog",
     snapshot: Snapshot = None,
 ) -> None:
     """Validate a delivery in memory without writing files or contacting R2."""
-    local(selection(dataset, city, code), kind, snapshot, None)
+    local(code, kind, snapshot, None)
 
 
 @app.command()
-def export(  # noqa: PLR0913 - keep both legacy dataset options
-    *,
+def export(
     output: Annotated[
         Path, typer.Option("--output", "-o", help="Destination JSON file.")
     ],
-    code: DatasetArg = None,
-    dataset: Code = None,
-    city: City = None,
+    code: DatasetArg,
     kind: Kind = "catalog",
     snapshot: Snapshot = None,
 ) -> None:
     """Write a verified local JSON file atomically without contacting R2."""
-    local(selection(dataset, city, code), kind, snapshot, output)
+    local(code, kind, snapshot, output)
 
 
 @app.command("collect")
 def collect(
-    code: DatasetArg = None,
-    dataset: Code = None,
-    city: City = None,
+    code: DatasetArg,
     kind: Kind = "catalog",
     directory: Directory = Path("/data"),
 ) -> None:
     """Deliver one enabled dataset to private R2."""
-    run_delivery(selection(dataset, city, code), kind, directory)
-
-
-legacy = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
-
-
-@legacy.command()
-def batch(
-    directory: Directory = Path("/data"),
-    kind: Kind = "catalog",
-    dataset: Code = None,
-    city: City = None,
-) -> None:
-    """Deliver one dataset or all enabled datasets for the selected stream."""
-    selected = None if dataset is None and city is None else selection(dataset, city)
-    run_delivery(selected, kind, directory)
-
-
-def run_delivery(selected: str | None, kind: str, directory: Path) -> None:
-    """Reject disabled streams before touching credentials or pending files."""
-    cities = cities_for(kind)
-    if selected is not None:
-        if selected not in cities:
-            msg = f"{DATASETS[selected].code} delivery disabled for {kind}"
-            raise typer.BadParameter(msg)
-        cities = [selected]
-    if cities:
-        try:
-            failed = deliver(cities, kind, directory)
-        except ConfigurationError as error:
-            raise typer.BadParameter(str(error)) from error
-        if failed:
+    if not DATASETS[code].enabled_for(kind):
+        msg = f"{code} delivery disabled for {kind}"
+        raise typer.BadParameter(msg)
+    try:
+        if not deliver(code, kind, directory):
             raise typer.Exit(1)
+    except ConfigurationError as error:
+        raise typer.BadParameter(str(error)) from error
 
 
-def main() -> int:
+@app.command()
+def schedule(
+    kind: Kind,
+    interval: Annotated[
+        int, typer.Option(min=1, help="Seconds between successful runs.")
+    ],
+    timeout: Annotated[
+        int, typer.Option(min=1, help="Deadline in seconds per dataset.")
+    ],
+    lock: Annotated[Path, typer.Option(help="Shared lock file for this stream.")],
+) -> None:
+    """Schedule enabled datasets for one stream until shutdown."""
+    try:
+        run_scheduler(kind, interval, timeout, lock)
+    except OSError as error:
+        typer.echo(f"Scheduler unavailable: {error}", err=True)
+        raise typer.Exit(1) from error
+
+
+def main() -> None:
     """Show help unless a command is explicitly requested."""
-    return invoke(app, sys.argv[1:] or ["--help"])
+    app(args=sys.argv[1:] or ["--help"])

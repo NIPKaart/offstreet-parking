@@ -154,9 +154,9 @@ def replay(source: CatalogSource, snapshot: Path) -> datetime:
     return fetched
 
 
-async def collect_catalog(city: str, snapshot: Path | None = None) -> dict:
+async def collect_catalog(code: str, snapshot: Path | None = None) -> dict:
     """Bound collection and return the validated delivery."""
-    dataset = DATASETS[city]
+    dataset = DATASETS[code]
     source = dataset.source()
     retrieved_at = datetime.now(UTC) if snapshot is None else replay(source, snapshot)
     async with asyncio.timeout(FETCH_TIMEOUT):
@@ -164,8 +164,8 @@ async def collect_catalog(city: str, snapshot: Path | None = None) -> dict:
     return catalog_payload(dataset, result, retrieved_at)
 
 
-async def export_dataset(city: str, output: Path) -> int:
+async def export_dataset(code: str, output: Path) -> int:
     """Write only a verified complete catalog."""
-    payload = await collect_catalog(city)
+    payload = await collect_catalog(code)
     write_payload(payload, output)
     return payload["source_count"]

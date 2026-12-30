@@ -11,12 +11,12 @@ if TYPE_CHECKING:
     from app.datasets import Dataset
 
 
-def summary(alias: str, dataset: Dataset) -> dict[str, str]:
+def summary(dataset: Dataset) -> dict[str, str]:
     """Describe support and delivery independently for both streams."""
     observations = "enabled" if dataset.observations_enabled else "local-only"
     return {
         "dataset": dataset.code,
-        "city": alias,
+        "municipality": dataset.description.municipality_name,
         "country": dataset.description.country,
         "catalog": "enabled" if dataset.catalog_enabled else "local-only",
         "observations": observations
@@ -36,7 +36,7 @@ def show_list(rows: list[dict[str, str]]) -> None:
     console = Console()
     table = Table(
         "Dataset",
-        "City alias",
+        "Municipality",
         "Country",
         "Catalog",
         "Observations",
@@ -47,7 +47,7 @@ def show_list(rows: list[dict[str, str]]) -> None:
     for row in rows:
         table.add_row(
             row["dataset"],
-            row["city"],
+            row["municipality"],
             row["country"],
             state(row["catalog"]),
             state(row["observations"]),
@@ -59,7 +59,7 @@ def show_list(rows: list[dict[str, str]]) -> None:
         return
     for row in rows:
         console.print(row["dataset"], style="bold cyan")
-        console.print(f"{row['country']} · {row['city']}")
+        console.print(f"{row['country']} · {row['municipality']}")
         console.print(
             "Catalog",
             state(row["catalog"]),
@@ -69,13 +69,13 @@ def show_list(rows: list[dict[str, str]]) -> None:
         console.print()
 
 
-def show_info(alias: str, dataset: Dataset) -> None:
+def show_info(dataset: Dataset) -> None:
     """Group registered source, reuse terms and delivery settings."""
     console = Console(markup=False, highlight=False)
     source = dataset.description
-    row = summary(alias, dataset)
+    row = summary(dataset)
     console.print(dataset.code, style="bold cyan")
-    console.print(f"{source.municipality_name} · {source.country} · {alias}")
+    console.print(f"{source.municipality_name} · {source.country}")
     sections = {
         "Source": {
             "Name": source.name,

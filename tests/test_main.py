@@ -1,7 +1,5 @@
 """Offline checks for local commands and private R2 delivery."""
 
-import contextlib
-import io
 import json
 import os
 import subprocess
@@ -13,7 +11,7 @@ from unittest.mock import patch
 
 from typer.testing import CliRunner
 
-import main
+from app.cli import app
 from app.datasets import DATASETS
 
 
@@ -22,33 +20,16 @@ class CommandTests(unittest.TestCase):
 
     def test_default_command_needs_no_environment_or_network(self) -> None:
         """Default help never requires bucket credentials."""
-        result = subprocess.run(
-            [sys.executable, "main.py"],
+        result = subprocess.run(  # noqa: S603 - installed command
+            [str(Path(sys.executable).with_name("offstreet"))],
             env={},
             capture_output=True,
             text=True,
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("--city", result.stdout)
-        self.assertIn("--kind", result.stdout)
-
-    def test_explicit_arguments_use_r2_collector(self) -> None:
-        """The compatibility entry point forwards the selection and exit code."""
-        with patch.object(main, "collect", return_value=1) as collect:
-            self.assertEqual(main.main(["--city", "hamburg"]), 1)
-        collect.assert_called_once_with(["--city", "hamburg"])
-
-    def test_old_inspection_and_unknown_sources_are_rejected(self) -> None:
-        """Removed fetch mode cannot bypass complete R2 delivery."""
-        for args in (["--fetch", "hamburg"], ["--city", "unknown"]):
-            with (
-                self.subTest(args=args),
-                contextlib.redirect_stderr(io.StringIO()),
-                self.assertRaises(SystemExit) as error,
-            ):
-                main.main(args)
-            self.assertEqual(error.exception.code, 2)
+        self.assertIn("schedule", result.stdout)
+        self.assertIn("collect", result.stdout)
 
     def test_list(self) -> None:
         """List every dataset without credentials or network access."""
@@ -57,9 +38,9 @@ class CommandTests(unittest.TestCase):
             patch.dict(os.environ, {}, clear=True),
             patch("socket.getaddrinfo", side_effect=AssertionError),
         ):
-            table = runner.invoke(main.app, ["list"])
-            result = runner.invoke(main.app, ["list", "--json"])
-            filtered = runner.invoke(main.app, ["list", "--country", "de", "--json"])
+            table = runner.invoke(app, ["list"])
+            result = runner.invoke(app, ["list", "--json"])
+            filtered = runner.invoke(app, ["list", "--country", "de", "--json"])
         self.assertEqual(table.exit_code, 0, table.output)
         self.assertIn("de-dortmund-garages", table.stdout)
         self.assertEqual(result.exit_code, 0, result.output)
@@ -77,18 +58,14 @@ class CommandTests(unittest.TestCase):
     def test_info(self) -> None:
         """Read source terms and capabilities from the registration offline."""
         with patch("socket.getaddrinfo", side_effect=AssertionError):
-            result = CliRunner().invoke(
-                main.app, ["info", "--dataset", "de-bielefeld-garages"]
-            )
+            result = CliRunner().invoke(app, ["info", "de-bielefeld-garages"])
         self.assertEqual(result.exit_code, 0, result.output)
         for value in ("Stadt Bielefeld", "CC-BY-4.0", "local-only", "unsupported"):
             self.assertIn(value, result.stdout)
 
     def test_compact_list(self) -> None:
         """Keep all registered codes legible on a narrow terminal."""
-        result = CliRunner().invoke(
-            main.app, ["list", "-c", "DE"], env={"COLUMNS": "48"}
-        )
+        result = CliRunner().invoke(app, ["list", "-c", "DE"], env={"COLUMNS": "48"})
         self.assertEqual(result.exit_code, 0, result.output)
         for dataset in DATASETS.values():
             self.assertEqual(
@@ -99,7 +76,7 @@ class CommandTests(unittest.TestCase):
     def test_suggestions(self) -> None:
         """Suggest exact codes without delivering anything on a typo."""
         with patch("app.delivery.boto3.client") as client:
-            result = CliRunner().invoke(main.app, ["collect", "de-koeln"])
+            result = CliRunner().invoke(app, ["collect", "de-koeln"])
         self.assertEqual(result.exit_code, 2)
         self.assertIn("de-koeln-contipark", result.stderr)
         self.assertIn("de-koeln-garages", result.stderr)
@@ -136,12 +113,12 @@ class CommandTests(unittest.TestCase):
 
     def test_completion(self) -> None:
         """Complete the two distinct Köln codes through Typer's shell interface."""
-        result = subprocess.run(
-            [sys.executable, "main.py"],
+        result = subprocess.run(  # noqa: S603 - installed command
+            [str(Path(sys.executable).with_name("offstreet"))],
             env={
-                "COMP_WORDS": "main.py validate --dataset de-ko",
-                "COMP_CWORD": "3",
-                "_MAIN.PY_COMPLETE": "complete_bash",
+                "COMP_WORDS": "offstreet validate de-ko",
+                "COMP_CWORD": "2",
+                "_OFFSTREET_COMPLETE": "complete_bash",
             },
             capture_output=True,
             text=True,
@@ -156,22 +133,20 @@ class CommandTests(unittest.TestCase):
         """Reject conflicting, unsupported or disabled requests before any I/O."""
         for args in (
             ["collect"],
-            ["collect", "de-koeln-garages", "--city", "koeln"],
-            ["validate", "de-hamburg-pr", "--dataset", "be-gent-parking"],
             ["info"],
             ["list", "--country", "ZZ"],
-            ["validate", "--city", "gent", "--kind", "invalid"],
-            ["validate", "--dataset", "dortmund"],
-            ["collect", "--dataset", "de-dortmund-pr"],
-            ["collect", "--dataset", "de-koeln-garages", "--kind", "observations"],
-            ["validate", "--city", "koeln", "--kind", "observations"],
-            ["validate", "--city", "gent", "--snapshot", "missing.json"],
-            ["validate", "--city", "gent", "--dataset", "be-gent-parking"],
-            ["collect", "--city", "gent", "--dataset", "de-hamburg-pr"],
-            ["collect", "--city", "gent", "--snapshot", "missing.json"],
+            ["validate", "be-gent-parking", "--kind", "invalid"],
+            ["validate", "dortmund"],
+            ["collect", "de-dortmund-pr"],
+            ["collect", "de-koeln-garages", "--kind", "observations"],
+            ["validate", "de-koeln-garages", "--kind", "observations"],
+            ["validate", "be-gent-parking", "--snapshot", "missing.json"],
+            ["collect", "be-gent-parking", "--snapshot", "missing.json"],
+            ["collect", "--city", "gent"],
+            ["info", "--dataset", "de-hamburg-pr"],
         ):
             with self.subTest(args=args), patch.dict(os.environ, {}, clear=True):
-                result = CliRunner().invoke(main.app, args)
+                result = CliRunner().invoke(app, args)
                 self.assertEqual(result.exit_code, 2, result.output)
                 self.assertIn("Error", result.stderr)
 
@@ -192,24 +167,26 @@ class CommandTests(unittest.TestCase):
                 args = ["--kind", kind, "--snapshot", str(snapshot)]
                 with patch("app.local.write_payload") as write:
                     self.assertEqual(
-                        main.main(
-                            ["validate", "--dataset", "de-wuppertal-garages", *args]
-                        ),
+                        CliRunner()
+                        .invoke(app, ["validate", "de-wuppertal-garages", *args])
+                        .exit_code,
                         0,
                     )
                     write.assert_not_called()
                 output = Path(directory) / f"{kind}.json"
                 self.assertEqual(
-                    main.main(
+                    CliRunner()
+                    .invoke(
+                        app,
                         [
                             "export",
-                            "--city",
-                            "wuppertal",
+                            "de-wuppertal-garages",
                             *args,
                             "--output",
                             str(output),
-                        ]
-                    ),
+                        ],
+                    )
+                    .exit_code,
                     0,
                 )
                 data = json.loads(output.read_bytes())
@@ -225,7 +202,6 @@ class CommandTests(unittest.TestCase):
             snapshot.write_bytes(b"{")
             args = [
                 "export",
-                "--dataset",
                 "de-bielefeld-garages",
                 "--output",
                 str(output),
@@ -234,12 +210,12 @@ class CommandTests(unittest.TestCase):
                 with (
                     self.subTest(extra=extra),
                     patch.object(
-                        DATASETS["bielefeld"].source,
+                        DATASETS["de-bielefeld-garages"].source,
                         "collect",
                         side_effect=TimeoutError,
                     ),
                 ):
-                    result = CliRunner().invoke(main.app, [*args, *extra])
+                    result = CliRunner().invoke(app, [*args, *extra])
                 self.assertEqual(result.exit_code, 1, result.output)
                 self.assertIn("failed" if extra else "timed out", result.stderr)
                 self.assertEqual(output.read_bytes(), b"last good")
@@ -257,7 +233,9 @@ class CommandTests(unittest.TestCase):
             patch("app.delivery.boto3.client") as client,
             patch("app.delivery.run_once") as deliver,
         ):
-            self.assertEqual(main.main(["collect", "de-koeln-contipark"]), 0)
+            self.assertEqual(
+                CliRunner().invoke(app, ["collect", "de-koeln-contipark"]).exit_code, 0
+            )
             deliver.assert_called_once_with(
-                client.return_value, "test", Path("/data"), "koeln-contipark"
+                client.return_value, "test", Path("/data"), "de-koeln-contipark"
             )

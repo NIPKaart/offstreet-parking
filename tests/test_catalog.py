@@ -128,7 +128,10 @@ class CatalogTests(unittest.TestCase):
                 output.write_bytes(b"last good")
                 with self.assertRaises(ValueError):
                     write_records(
-                        DATASETS["amsterdam"], result, output, datetime.now(UTC)
+                        DATASETS["nl-amsterdam-garages"],
+                        result,
+                        output,
+                        datetime.now(UTC),
                     )
                 self.assertEqual(output.read_bytes(), b"last good")
 
@@ -140,14 +143,16 @@ class CatalogTests(unittest.TestCase):
                 Municipality, "collect", new_callable=AsyncMock
             ) as collect:
                 collect.return_value = Collection([record()], 1, 1, complete=True)
-                self.assertEqual(asyncio.run(export_dataset("amsterdam", output)), 1)
+                self.assertEqual(
+                    asyncio.run(export_dataset("nl-amsterdam-garages", output)), 1
+                )
                 first = json.loads(output.read_text())
-                asyncio.run(export_dataset("amsterdam", output))
+                asyncio.run(export_dataset("nl-amsterdam-garages", output))
                 second = json.loads(output.read_text())
             self.assertEqual(first["format"], "nipkaart-offstreet-catalog-3")
             self.assertEqual(first["dataset"], "nl-amsterdam-garages")
             self.assertEqual(
-                first["source"], DATASETS["amsterdam"].description.as_dict()
+                first["source"], DATASETS["nl-amsterdam-garages"].description.as_dict()
             )
             self.assertEqual(first["records"], second["records"])
             self.assertNotEqual(first["delivery_id"], second["delivery_id"])
@@ -160,18 +165,22 @@ class CatalogTests(unittest.TestCase):
             output.write_bytes(b"last good")
             result = Collection([record()], 1, 1, complete=True)
             with patch("app.export.MAX_BYTES", 1), self.assertRaises(ValueError):
-                write_records(DATASETS["amsterdam"], result, output, datetime.now(UTC))
+                write_records(
+                    DATASETS["nl-amsterdam-garages"], result, output, datetime.now(UTC)
+                )
             with (
                 patch.object(Path, "replace", side_effect=OSError),
                 self.assertRaises(OSError),
             ):
-                write_records(DATASETS["amsterdam"], result, output, datetime.now(UTC))
+                write_records(
+                    DATASETS["nl-amsterdam-garages"], result, output, datetime.now(UTC)
+                )
             self.assertEqual(output.read_bytes(), b"last good")
             self.assertEqual(list(Path(directory).glob("*.tmp")), [])
 
     def test_source_block_identifies_the_dataset_for_core(self) -> None:
         """Core discovers and approves sources from this block (core ADR 0013)."""
-        source = DATASETS["amsterdam"].description.as_dict()
+        source = DATASETS["nl-amsterdam-garages"].description.as_dict()
         self.assertEqual(source["licence"], "CC-BY-4.0")
         self.assertEqual(
             source["area"],
@@ -192,7 +201,7 @@ class CatalogTests(unittest.TestCase):
         self,
     ) -> None:
         """A delivery must describe its own dataset and stay inside its area."""
-        dataset = DATASETS["amsterdam"]
+        dataset = DATASETS["nl-amsterdam-garages"]
         payload = {
             "format": "nipkaart-offstreet-catalog-3",
             "dataset": dataset.code,
@@ -232,7 +241,7 @@ class CatalogTests(unittest.TestCase):
                     )
                 )
                 with self.assertRaises(SourceError):
-                    asyncio.run(export_dataset("amsterdam", output))
+                    asyncio.run(export_dataset("nl-amsterdam-garages", output))
             self.assertFalse(output.exists())
 
     def test_source_deadline_preserves_existing_output(self) -> None:
@@ -250,5 +259,5 @@ class CatalogTests(unittest.TestCase):
                 patch("app.export.FETCH_TIMEOUT", 0.001),
                 self.assertRaises(TimeoutError),
             ):
-                asyncio.run(export_dataset("amsterdam", output))
+                asyncio.run(export_dataset("nl-amsterdam-garages", output))
             self.assertEqual(output.read_bytes(), b"last good")

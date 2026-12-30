@@ -149,7 +149,7 @@ class GentTests(unittest.TestCase):
         )
         with patch.object(gent, "fetch_collection", new=AsyncMock(return_value=result)):
             data = asyncio.run(gent.Municipality().collect())
-            observations = asyncio.run(collect_observations("gent"))
+            observations = asyncio.run(collect_observations("be-gent-parking"))
         self.assertEqual(data.total_count, 3)
         self.assertEqual(data.pages_fetched, 2)
         self.assertEqual(
@@ -184,7 +184,7 @@ class GentTests(unittest.TestCase):
                 output = Path(directory) / "catalog.json"
                 output.write_text("previous", encoding="utf-8")
                 with self.assertRaises(SourceError):
-                    asyncio.run(export_dataset("gent", output))
+                    asyncio.run(export_dataset("be-gent-parking", output))
                 self.assertEqual(output.read_text(), "previous")
                 method.assert_awaited_once_with(max_records=10000)
 
@@ -196,11 +196,13 @@ class GentTests(unittest.TestCase):
             patch.object(gent, "fetch_collection", new=AsyncMock(return_value=rows)),
             patch("app.delivery.put") as upload,
         ):
-            run_once(MagicMock(), "test", Path(directory), city="gent")
+            run_once(MagicMock(), "test", Path(directory), code="be-gent-parking")
             catalog_key, catalog_bytes = upload.call_args.args[2:]
             self.assertTrue(catalog_key.startswith("offstreet/be-gent-parking/"))
             catalog = json.loads(catalog_bytes)
-            self.assertEqual(catalog["source"], DATASETS["gent"].description.as_dict())
+            self.assertEqual(
+                catalog["source"], DATASETS["be-gent-parking"].description.as_dict()
+            )
             self.assertEqual(
                 catalog["source"]["area"]["municipality"],
                 {"scheme": "be-ins", "code": "44021", "name": "Gent"},
@@ -208,7 +210,7 @@ class GentTests(unittest.TestCase):
             self.assertTrue(
                 (Path(directory) / "be-gent-parking" / "last.json").exists()
             )
-            deliver_observations(MagicMock(), "test", city="gent")
+            deliver_observations(MagicMock(), "test", code="be-gent-parking")
             key, data = upload.call_args.args[2:]
             self.assertTrue(key.startswith("offstreet-observations/be-gent-parking/"))
             self.assertEqual(

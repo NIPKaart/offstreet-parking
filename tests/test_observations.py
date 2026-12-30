@@ -100,7 +100,7 @@ class ObservationTests(unittest.TestCase):
                 )
                 client.return_value.__aenter__.return_value.all_garages = fetch
                 self.assertEqual(
-                    asyncio.run(export_observations("amsterdam", output)), 2
+                    asyncio.run(export_observations("nl-amsterdam-garages", output)), 2
                 )
             fetch.assert_awaited_once_with(vehicle="car")
             payload = json.loads(output.read_text())
@@ -111,7 +111,7 @@ class ObservationTests(unittest.TestCase):
                 datetime.fromisoformat(payload["fetched_at"]), datetime.now(UTC)
             )
             with self.assertRaises((ValueError, KeyError)):
-                validate_payload(payload, DATASETS["amsterdam"])
+                validate_payload(payload, DATASETS["nl-amsterdam-garages"])
 
     def test_incomplete_selection_is_rejected(self) -> None:
         """A broken fetch cannot become a delivery."""
@@ -128,4 +128,4 @@ class ObservationTests(unittest.TestCase):
             ):
                 fetch.return_value = result
                 with self.assertRaises(ValueError):
-                    asyncio.run(collect_observations("amsterdam"))
+                    asyncio.run(collect_observations("nl-amsterdam-garages"))

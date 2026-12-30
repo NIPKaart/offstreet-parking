@@ -54,20 +54,18 @@ def put(client: BaseClient, bucket: str, key: str, data: bytes) -> None:
             raise ValueError(message) from error
 
 
-def delivery_dataset(city: str, kind: str) -> Dataset:
+def delivery_dataset(code: str, kind: str) -> Dataset:
     """Reject disabled deliveries before accessing files or fetching data."""
-    dataset = DATASETS[city]
+    dataset = DATASETS[code]
     if not dataset.enabled_for(kind):
-        msg = f"{city} delivery disabled for {kind}"
+        msg = f"{code} delivery disabled for {kind}"
         raise SourceError(msg)
     return dataset
 
 
-def upload(
-    client: BaseClient, bucket: str, pending: Path, city: str = "amsterdam"
-) -> str:
+def upload(client: BaseClient, bucket: str, pending: Path, code: str) -> str:
     """Validate the persisted catalog and upload exactly those bytes."""
-    dataset = delivery_dataset(city, "catalog")
+    dataset = delivery_dataset(code, "catalog")
     with pending.open("rb") as stream:
         data = stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
@@ -80,11 +78,9 @@ def upload(
     return key
 
 
-def run_once(
-    client: BaseClient, bucket: str, directory: Path, city: str = "amsterdam"
-) -> str:
+def run_once(client: BaseClient, bucket: str, directory: Path, code: str) -> str:
     """Keep the pending catalog until acknowledged; never fetch its replacement."""
-    dataset = delivery_dataset(city, "catalog")
+    dataset = delivery_dataset(code, "catalog")
     directory = directory / dataset.code
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "delivery.lock").open("a") as lock:
@@ -93,21 +89,19 @@ def run_once(
         if not pending.exists():
             for temporary in directory.glob(".parking-*.tmp"):
                 temporary.unlink()
-            asyncio.run(export_dataset(city, pending))
+            asyncio.run(export_dataset(code, pending))
         sync_directory(directory)
-        key = upload(client, bucket, pending, city)
+        key = upload(client, bucket, pending, code)
         pending.replace(directory / "last.json")
         sync_directory(directory)
         print(f"Delivered {key}", flush=True)
         return key
 
 
-def deliver_observations(
-    client: BaseClient, bucket: str, city: str = "amsterdam"
-) -> str:
+def deliver_observations(client: BaseClient, bucket: str, code: str) -> str:
     """Fetch and upload once; on failure nothing is kept, the next run is newer."""
-    delivery_dataset(city, "observations")
-    payload = asyncio.run(collect_observations(city))
+    delivery_dataset(code, "observations")
+    payload = asyncio.run(collect_observations(code))
     fetched_at = datetime.fromisoformat(payload["fetched_at"])
     key = (
         f"offstreet-observations/{payload['dataset']}/"
@@ -131,8 +125,9 @@ class ConfigurationError(Exception):
     """Report invalid non-secret delivery settings."""
 
 
-def deliver(cities: list[str], kind: str, directory: Path) -> bool:
-    """Return whether any source failed, keeping credential errors out of logs."""
+def deliver(code: str, kind: str, directory: Path) -> bool:
+    """Deliver a single enabled dataset and keep credentials out of errors."""
+    delivery_dataset(code, kind)
     try:
         endpoint = os.environ["R2_ENDPOINT"]
         bucket = os.environ["R2_BUCKET"]
@@ -153,28 +148,10 @@ def deliver(cities: list[str], kind: str, directory: Path) -> bool:
                 response_checksum_validation="when_required",
             ),
         )
-        failed = False
-        for city in cities:
-            try:
-                if kind == "observations":
-                    deliver_observations(client, bucket, city)
-                else:
-                    run_once(client, bucket, directory, city)
-            except (
-                BotoCoreError,
-                ClientError,
-                SourceError,
-                OSError,
-                ValueError,
-                TypeError,
-                KeyError,
-            ) as error:
-                print(
-                    f"{city} {kind} failed ({type(error).__name__}); "
-                    "nothing new delivered",
-                    flush=True,
-                )
-                failed = True
+        if kind == "observations":
+            deliver_observations(client, bucket, code)
+        else:
+            run_once(client, bucket, directory, code)
     except (
         BotoCoreError,
         ClientError,
@@ -185,8 +162,8 @@ def deliver(cities: list[str], kind: str, directory: Path) -> bool:
         KeyError,
     ) as error:
         print(
-            f"Collector failed ({type(error).__name__}); nothing new delivered",
+            f"{code} {kind} failed ({type(error).__name__}); nothing new delivered",
             flush=True,
         )
-        return True
-    return failed
+        return False
+    return True

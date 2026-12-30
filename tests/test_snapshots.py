@@ -27,17 +27,25 @@ def offline_source(key: str) -> AbstractContextManager:
     """Replace only the upstream request, keeping the real export path."""
     dataset = DATASETS[key]
     module = dataset.source.__module__
-    if key == "amsterdam":
+    if key == "nl-amsterdam-garages":
         return patch(
             f"{module}.fetch_car_garages", return_value=[test_catalog.garage()]
         )
-    if key in {"gent", "hamburg"}:
-        fixtures = test_gent if key == "gent" else test_hamburg
+    if key in {"be-gent-parking", "de-hamburg-pr"}:
+        fixtures = test_gent if key == "be-gent-parking" else test_hamburg
         result = fixtures.SourceCollection([fixtures.facility()], 1, 1, complete=True)
         return patch(f"{module}.fetch_collection", return_value=result)
     if not issubclass(dataset.source, MobidromCatalog):
         raise TypeError(key)
-    folder = "contipark" if key == "koeln-contipark" else key
+    folder = {
+        "de-koeln-contipark": "contipark",
+        "de-koeln-garages": "koeln",
+        "de-bielefeld-garages": "bielefeld",
+        "de-dortmund-garages": "dortmund",
+        "de-dortmund-pr": "dortmund-pr",
+        "de-duesseldorf-garages": "duesseldorf",
+        "de-wuppertal-garages": "wuppertal",
+    }[key]
     path = min((Path(__file__).parent / "fixtures/nrw" / folder).glob("*.json"))
     publication = read_snapshot(
         path, dataset.source.selection.feed, datetime.fromisoformat(path.stem)

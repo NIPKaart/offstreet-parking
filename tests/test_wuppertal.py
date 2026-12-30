@@ -27,7 +27,7 @@ class WuppertalTests(unittest.TestCase):
 
     def test_pair(self) -> None:
         """Keep closed garages closed even with a positive general count."""
-        self.assertIs(DATASET, DATASETS["wuppertal"])
+        self.assertIs(DATASET, DATASETS["de-wuppertal-garages"])
         self.assertFalse(DATASET.catalog_enabled)
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)

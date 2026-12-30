@@ -96,7 +96,7 @@ class Dataset:
         return issubclass(self.source, ObservationSource)
 
     def enabled_for(self, kind: str) -> bool:
-        """Apply the same delivery policy to scheduling, batches and retries."""
+        """Apply the same delivery policy to scheduling, collection and retries."""
         if kind == "catalog":
             return self.catalog_enabled
         if kind == "observations":
@@ -104,8 +104,17 @@ class Dataset:
         raise ValueError(kind)
 
 
-DATASETS = {
-    "gent": Dataset(
+def register(*datasets: Dataset) -> dict[str, Dataset]:
+    """Index by delivery code and reject duplicate identities at startup."""
+    registry = {dataset.code: dataset for dataset in datasets}
+    if len(registry) != len(datasets):
+        msg = "Duplicate dataset code"
+        raise ValueError(msg)
+    return registry
+
+
+DATASETS = register(
+    Dataset(
         code="be-gent-parking",
         selection="live-facilities-all",
         source=gent.Municipality,
@@ -131,7 +140,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "hamburg": Dataset(
+    Dataset(
         code="de-hamburg-pr",
         selection="pr-all",
         source=hamburg.Municipality,
@@ -160,7 +169,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "amsterdam": Dataset(
+    Dataset(
         code="nl-amsterdam-garages",
         selection="car-garages-and-pr",
         source=amsterdam.Municipality,
@@ -185,7 +194,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "koeln": Dataset(
+    Dataset(
         code="de-koeln-garages",
         selection="reviewed-garages",
         source=koeln.Municipality,
@@ -211,7 +220,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "koeln-contipark": Dataset(
+    Dataset(
         code="de-koeln-contipark",
         selection="reviewed-garages",
         source=contipark_koeln.Contipark,
@@ -240,7 +249,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "dortmund": Dataset(
+    Dataset(
         code="de-dortmund-garages",
         selection="reviewed-garages",
         source=dortmund.Municipality,
@@ -266,7 +275,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "duesseldorf": Dataset(
+    Dataset(
         code="de-duesseldorf-garages",
         selection="reviewed-garages",
         source=duesseldorf.Municipality,
@@ -291,7 +300,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "wuppertal": Dataset(
+    Dataset(
         code="de-wuppertal-garages",
         selection="reviewed-garages",
         source=wuppertal.Municipality,
@@ -316,7 +325,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "dortmund-pr": Dataset(
+    Dataset(
         code="de-dortmund-pr",
         selection="pr-all",
         source=dortmund_pr.ParkAndRide,
@@ -341,7 +350,7 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-    "bielefeld": Dataset(
+    Dataset(
         code="de-bielefeld-garages",
         selection="reviewed-garages",
         source=bielefeld.Municipality,
@@ -367,14 +376,4 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
-}
-
-
-KINDS = ("catalog", "observations")
-
-
-def cities_for(kind: str) -> list[str]:
-    """List only datasets enabled for delivery of this stream."""
-    if kind not in KINDS:
-        raise ValueError(kind)
-    return [city for city, dataset in DATASETS.items() if dataset.enabled_for(kind)]
+)

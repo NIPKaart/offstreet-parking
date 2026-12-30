@@ -10,11 +10,11 @@ if TYPE_CHECKING:
 
 
 async def prepare(
-    city: str, kind: str, snapshot: Path | None, output: Path | None
+    code: str, kind: str, snapshot: Path | None, output: Path | None
 ) -> int:
     """Apply the same validation and serialization for checks and atomic exports."""
     fetch = collect_observations if kind == "observations" else collect_catalog
-    payload = await fetch(city, snapshot)
+    payload = await fetch(code, snapshot)
     if output is None:
         encode(payload)
     else:
