@@ -8,7 +8,11 @@ maintainers = [{ name = "NIPKaart", email = "hello@nipkaart.nl" }]
 license = "MIT"
 readme = "README.md"
 keywords = ["offstreet", "parking", "nipkaart", "locations", "api"]
-dependencies = ["boto3>=1.40,<2"]
+dependencies = [
+    "boto3>=1.40,<2",
+    "rich>=15.0.0",
+    "typer>=0.31.1",
+]
 
 [project.urls]
 Homepage = "https://github.com/nipkaart/offstreet-parking"

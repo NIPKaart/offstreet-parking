@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import asyncio
 import base64
 import fcntl
@@ -15,10 +14,11 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 import boto3
+import typer
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.cli import add_selection, selection
+from app.cli import City, Code, Directory, Kind, invoke, selection
 from app.datasets import DATASETS, Dataset, cities_for
 from app.export import MAX_BYTES, encode, export_dataset, validate_payload
 from app.observations import collect_observations
@@ -128,33 +128,55 @@ def sync_directory(directory: Path) -> None:
         os.close(descriptor)
 
 
+class ConfigurationError(Exception):
+    """Report invalid non-secret delivery settings."""
+
+
+legacy = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+
+
+@legacy.command()
+def batch(
+    directory: Directory = Path("/data"),
+    kind: Kind = "catalog",
+    dataset: Code = None,
+    city: City = None,
+) -> None:
+    """Deliver one dataset or all enabled datasets for the selected stream."""
+    selected = None if dataset is None and city is None else selection(dataset, city)
+    run_delivery(selected, kind, directory)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Require R2 credentials and keep credential-bearing errors out of logs."""
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    configure(parser, required=False)
-    return deliver(parser, parser.parse_args(argv))
+    """Keep the original scheduler entry point."""
+    return invoke(legacy, argv)
 
 
-def configure(parser: argparse.ArgumentParser, *, required: bool = True) -> None:
-    """Only legacy invocations default to all enabled datasets."""
-    add_selection(parser, required=required)
-    parser.add_argument("--directory", type=Path, default=Path("/data"))
-
-
-def deliver(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
-    """Check delivery flags before credentials, pending files or source requests."""
-    cities = cities_for(args.kind)
-    if selected := selection(args):
+def run_delivery(selected: str | None, kind: str, directory: Path) -> None:
+    """Reject disabled streams before touching credentials or pending files."""
+    cities = cities_for(kind)
+    if selected is not None:
         if selected not in cities:
-            parser.error(f"{selected} delivery disabled for {args.kind}")
+            msg = f"{DATASETS[selected].code} delivery disabled for {kind}"
+            raise typer.BadParameter(msg)
         cities = [selected]
-    if not cities:
-        return 0
+    if cities:
+        try:
+            failed = deliver(cities, kind, directory)
+        except ConfigurationError as error:
+            raise typer.BadParameter(str(error)) from error
+        if failed:
+            raise typer.Exit(1)
+
+
+def deliver(cities: list[str], kind: str, directory: Path) -> bool:
+    """Return whether any source failed, keeping credential errors out of logs."""
     try:
         endpoint = os.environ["R2_ENDPOINT"]
         bucket = os.environ["R2_BUCKET"]
         if not endpoint.startswith("https://") or not bucket:
-            parser.error("R2_ENDPOINT must use HTTPS and R2_BUCKET must be set")
+            msg = "R2_ENDPOINT must use HTTPS and R2_BUCKET must be set"
+            raise ConfigurationError(msg)
         client = boto3.client(
             "s3",
             endpoint_url=endpoint,
@@ -172,10 +194,10 @@ def deliver(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         failed = False
         for city in cities:
             try:
-                if args.kind == "observations":
+                if kind == "observations":
                     deliver_observations(client, bucket, city)
                 else:
-                    run_once(client, bucket, args.directory, city)
+                    run_once(client, bucket, directory, city)
             except (
                 BotoCoreError,
                 ClientError,
@@ -186,7 +208,7 @@ def deliver(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 KeyError,
             ) as error:
                 print(
-                    f"{city} {args.kind} failed ({type(error).__name__}); "
+                    f"{city} {kind} failed ({type(error).__name__}); "
                     "nothing new delivered",
                     flush=True,
                 )
@@ -200,10 +222,12 @@ def deliver(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         TypeError,
         KeyError,
     ) as error:
-        parser.exit(
-            1, f"Collector failed ({type(error).__name__}); nothing new delivered\n"
+        print(
+            f"Collector failed ({type(error).__name__}); nothing new delivered",
+            flush=True,
         )
-    return 1 if failed else 0
+        return True
+    return failed
 
 
 if __name__ == "__main__":

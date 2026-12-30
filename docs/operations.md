@@ -8,13 +8,25 @@ Run `uv run python main.py` for help. The offline list shows each dataset code, 
 
 ```sh
 uv run python main.py list
+uv run python main.py list --country DE --json
+uv run python main.py info --dataset de-bielefeld-garages
 uv run python main.py validate --dataset de-bielefeld-garages
 uv run python main.py export --dataset de-dortmund-pr --output /tmp/dortmund-pr.json
 uv run python main.py validate --dataset de-wuppertal-garages --kind observations \
   --snapshot tests/fixtures/nrw/wuppertal/20261229T234144Z.json
 ```
 
-Choose one `--dataset` or its `--city` alias. The default `--kind` is `catalog`. Both local commands fetch the source unless given a raw MOBIDROM publication named `YYYYMMDDTHHMMSSZ.json`. Use a file from the selected feed. Replay takes the UTC retrieval time from the filename and the feed URL from the registration. It cannot independently establish provenance. Neither command accesses R2. Validation runs the same size and serialization checks in memory. Export replaces the destination only after success.
+Use `list --json` for scripts. Each object has `dataset`, `city` (legacy alias), `country`, `catalog` and `observations`. The optional country filter accepts registered two-letter codes, ignoring case. Use `info` to check the registered selection, publisher, source URL, licence, terms and attribution offline. These commands describe the registry and do not verify live source health.
+
+For optional dataset completion in a Bash session, run the following from the repository root. Type `./main.py validate --dataset de-ko` and press Tab to complete either Köln selection. Completion reads only the local registry.
+
+```bash
+uv sync --locked
+source .venv/bin/activate
+source <(./main.py --show-completion)
+```
+
+Choose one `--dataset` or its `--city` alias. The default `--kind` is `catalog`. The `validate` and `export` commands fetch the source unless given a raw MOBIDROM publication named `YYYYMMDDTHHMMSSZ.json`. Use a file from the selected feed. Replay takes the UTC retrieval time from the filename and the feed URL from the registration. It cannot independently establish provenance. Neither command accesses R2. Validation runs the same size and serialization checks in memory. Export replaces the destination only after success.
 
 ## Delivery
 

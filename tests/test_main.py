@@ -11,6 +11,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from typer.testing import CliRunner
+
 import main
 from app.datasets import DATASETS
 
@@ -50,23 +52,63 @@ class CommandTests(unittest.TestCase):
 
     def test_list(self) -> None:
         """List every dataset without credentials or network access."""
+        runner = CliRunner()
         with (
             patch.dict(os.environ, {}, clear=True),
             patch("socket.getaddrinfo", side_effect=AssertionError),
-            contextlib.redirect_stdout(io.StringIO()) as output,
         ):
-            self.assertEqual(main.main(["list"]), 0)
-        rows = output.getvalue().splitlines()[1:]
+            table = runner.invoke(main.app, ["list"])
+            result = runner.invoke(main.app, ["list", "--json"])
+            filtered = runner.invoke(main.app, ["list", "--country", "de", "--json"])
+        self.assertEqual(table.exit_code, 0, table.output)
+        self.assertIn("de-dortmund-garages", table.stdout)
+        self.assertEqual(result.exit_code, 0, result.output)
+        rows = json.loads(result.stdout)
         self.assertEqual(len(rows), len(DATASETS))
-        self.assertIn("de-dortmund-pr\tdortmund-pr\tlocal-only\tunsupported", rows)
-        self.assertIn("de-dortmund-garages\tdortmund\tenabled\tunsupported", rows)
-        self.assertIn("de-wuppertal-garages\twuppertal\tlocal-only\tlocal-only", rows)
-        self.assertIn("de-hamburg-pr\thamburg\tenabled\tenabled", rows)
+        states = {row["dataset"]: (row["catalog"], row["observations"]) for row in rows}
+        self.assertEqual(states["de-dortmund-pr"], ("local-only", "unsupported"))
+        self.assertEqual(states["de-dortmund-garages"], ("enabled", "unsupported"))
+        self.assertEqual(states["de-wuppertal-garages"], ("local-only", "local-only"))
+        self.assertEqual(states["de-hamburg-pr"], ("enabled", "enabled"))
+        self.assertEqual(
+            json.loads(filtered.stdout), [r for r in rows if r["country"] == "DE"]
+        )
+
+    def test_info(self) -> None:
+        """Read source terms and capabilities from the registration offline."""
+        with patch("socket.getaddrinfo", side_effect=AssertionError):
+            result = CliRunner().invoke(
+                main.app, ["info", "--dataset", "de-bielefeld-garages"]
+            )
+        self.assertEqual(result.exit_code, 0, result.output)
+        for value in ("Stadt Bielefeld", "CC-BY-4.0", "local-only", "unsupported"):
+            self.assertIn(value, result.stdout)
+
+    def test_completion(self) -> None:
+        """Complete the two distinct Köln codes through Typer's shell interface."""
+        result = subprocess.run(
+            [sys.executable, "main.py"],
+            env={
+                "COMP_WORDS": "main.py validate --dataset de-ko",
+                "COMP_CWORD": "3",
+                "_MAIN.PY_COMPLETE": "complete_bash",
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout.splitlines(), ["de-koeln-contipark", "de-koeln-garages"]
+        )
 
     def test_invalid_selection(self) -> None:
         """Reject conflicting, unsupported or disabled requests before any I/O."""
         for args in (
             ["collect"],
+            ["info"],
+            ["list", "--country", "ZZ"],
+            ["validate", "--city", "gent", "--kind", "invalid"],
             ["validate", "--dataset", "dortmund"],
             ["collect", "--dataset", "de-dortmund-pr"],
             ["collect", "--dataset", "de-koeln-garages", "--kind", "observations"],
@@ -76,15 +118,10 @@ class CommandTests(unittest.TestCase):
             ["collect", "--city", "gent", "--dataset", "de-hamburg-pr"],
             ["collect", "--city", "gent", "--snapshot", "missing.json"],
         ):
-            with (
-                self.subTest(args=args),
-                patch.dict(os.environ, {}, clear=True),
-                contextlib.redirect_stderr(io.StringIO()) as stderr,
-                self.assertRaises(SystemExit) as error,
-            ):
-                main.main(args)
-            self.assertEqual(error.exception.code, 2)
-            self.assertIn("error:", stderr.getvalue())
+            with self.subTest(args=args), patch.dict(os.environ, {}, clear=True):
+                result = CliRunner().invoke(main.app, args)
+                self.assertEqual(result.exit_code, 2, result.output)
+                self.assertIn("Error", result.stderr)
 
     def test_local_replay(self) -> None:
         """Validate in memory and export both streams with the saved source clock."""
@@ -101,7 +138,7 @@ class CommandTests(unittest.TestCase):
                 ("observations", "fetched_at"),
             ):
                 args = ["--kind", kind, "--snapshot", str(snapshot)]
-                with patch("export.write_payload") as write:
+                with patch("app.local.write_payload") as write:
                     self.assertEqual(
                         main.main(
                             ["validate", "--dataset", "de-wuppertal-garages", *args]
@@ -149,12 +186,10 @@ class CommandTests(unittest.TestCase):
                         "collect",
                         side_effect=TimeoutError,
                     ),
-                    contextlib.redirect_stderr(io.StringIO()) as stderr,
-                    self.assertRaises(SystemExit) as error,
                 ):
-                    main.main([*args, *extra])
-                self.assertEqual(error.exception.code, 1)
-                self.assertIn("failed" if extra else "timed out", stderr.getvalue())
+                    result = CliRunner().invoke(main.app, [*args, *extra])
+                self.assertEqual(result.exit_code, 1, result.output)
+                self.assertIn("failed" if extra else "timed out", result.stderr)
                 self.assertEqual(output.read_bytes(), b"last good")
 
     def test_collect_by_code(self) -> None:

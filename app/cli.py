@@ -1,25 +1,56 @@
-"""Common dataset selection for local commands and R2 delivery."""
+"""Shared Typer options and registry lookup for offstreet commands."""
 
-from __future__ import annotations
+from pathlib import Path
+from typing import Annotated, Literal
 
-from typing import TYPE_CHECKING
+import typer
 
-from app.datasets import DATASETS, KINDS
-
-if TYPE_CHECKING:
-    import argparse
+from app.datasets import DATASETS
 
 
-def add_selection(parser: argparse.ArgumentParser, *, required: bool = True) -> None:
-    """Resolve either a stable dataset code or a legacy alias to one registry key."""
-    aliases = {dataset.code: city for city, dataset in DATASETS.items()}
-    group = parser.add_mutually_exclusive_group(required=required)
-    group.add_argument("--dataset", choices=aliases)
-    group.add_argument("--city", choices=DATASETS, help="Legacy dataset alias")
-    parser.add_argument("--kind", choices=KINDS, default="catalog")
-    parser.set_defaults(aliases=aliases)
+def dataset_codes(incomplete: str) -> list[str]:
+    """Complete canonical codes directly from the current registry."""
+    return sorted(d.code for d in DATASETS.values() if d.code.startswith(incomplete))
 
 
-def selection(args: argparse.Namespace) -> str | None:
-    """Allow omitted selections only for legacy batch collection."""
-    return args.aliases[args.dataset] if args.dataset else args.city
+Code = Annotated[
+    str | None,
+    typer.Option(
+        "--dataset", help="Dataset code from list.", autocompletion=dataset_codes
+    ),
+]
+City = Annotated[
+    str | None, typer.Option("--city", help="Legacy alias instead of --dataset.")
+]
+Kind = Annotated[
+    Literal["catalog", "observations"], typer.Option(help="Delivery stream.")
+]
+Directory = Annotated[Path, typer.Option(help="Local catalog delivery directory.")]
+
+
+def selection(dataset: str | None, city: str | None) -> str:
+    """Resolve exactly one unambiguous dataset before any I/O."""
+    if (dataset is None) == (city is None):
+        msg = "Specify exactly one of --dataset or --city."
+        raise typer.BadParameter(msg)
+    if city is not None:
+        if city not in DATASETS:
+            msg = f"Unknown alias '{city}'. See list."
+            raise typer.BadParameter(msg, param_hint="--city")
+        return city
+    for alias, item in DATASETS.items():
+        if item.code == dataset:
+            return alias
+    msg = f"Unknown dataset '{dataset}'. See list."
+    raise typer.BadParameter(msg, param_hint="--dataset")
+
+
+def invoke(command: typer.Typer, argv: list[str] | None) -> int:
+    """Preserve the script return codes for callers invoking main directly."""
+    try:
+        command(args=argv)
+    except SystemExit as error:
+        if error.code == 2:
+            raise
+        return int(error.code or 0)
+    return 0
