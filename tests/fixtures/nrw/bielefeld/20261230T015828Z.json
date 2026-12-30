@@ -1,0 +1,546 @@
+{
+  "modelBaseVersion": "3",
+  "parkingPublicationLight": {
+    "publicationTime": "2026-12-03T03:00:54.446753038Z",
+    "parkingSite": [
+      {
+        "id": "parking-parking-spaces-bielefeld-8529225202193",
+        "type": "other",
+        "name": "Parkhaus Ritterstraße",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.mein-contipark.de/parkplatz-finden/parken-in-bielefeld/parkhaus-ritterstrasse-bielefeld--ci3cp1124437",
+        "numberOfSpaces": 456,
+        "availableSpaces": 283,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Ritterstraße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Ritterstraße 5"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.02193714683054,
+            "longitude": 8.529221388611505
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8529865201903",
+        "type": "other",
+        "name": "Tiefgarage Altstadt-Carré",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.mein-contipark.de/parkplatz-finden/parken-in-bielefeld/tiefgarage-altstadt-carre-bielefeld--ci3cp1124396",
+        "numberOfSpaces": 415,
+        "availableSpaces": 319,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Waldhof, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Waldhof 19"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.0190336297982,
+            "longitude": 8.529861012945673
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8535615202930",
+        "type": "other",
+        "name": "Parkhaus Stadthalle",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.orbe-parkgaragen.de/portfolio-items/stadthalle-bielefeld/",
+        "numberOfSpaces": 444,
+        "availableSpaces": 352,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "fuelType": "battery"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Nahariyastraße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "gegenüber Nahariyastraße 1"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.02930338048056,
+            "longitude": 8.535611335097366
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8532295203015",
+        "type": "other",
+        "name": "Parkhaus Bahnhofsviertel 1",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "http://www.apcoa.de/parken/bielefeld/neues-bahnhofsviertel/",
+        "numberOfSpaces": 723,
+        "availableSpaces": 658,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Boulevard, 33613 Bielefeld",
+          "specificAccessInformation": [
+            "Joseph-Massolle-Straße 1"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.030153307248106,
+            "longitude": 8.532294845083191
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8535715201750",
+        "type": "other",
+        "name": "Parkhaus Ankergärten",
+        "openingTimesDescription": [
+          "Mo-Fr 6:45 - 20:30",
+          "Sa 8:45 - 19:00",
+          "So und an Feiertagen geschlossen, Keine Ausfahrt nach Schließung"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.parkopedia.de/parken/garage/ankerg%C3%A4rten/33602/bielefeld/?arriving=202112221100&leaving=202112221300",
+        "numberOfSpaces": 150,
+        "availableSpaces": 47,
+        "locationAndDimension": {
+          "locationDescriptor": "Ravensberger Straße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "zwischen Ravensberger Straße 10b und 12a"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.01750248475373,
+            "longitude": 8.535716195192979
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8536835202623",
+        "type": "other",
+        "name": "Tiefgarage Willy-Brandt-Platz",
+        "openingTimesDescription": [
+          "Mo-Fr 7:00 - 20:30",
+          "Sa 8:00 - 20:00",
+          "So und an Feiertagen geschlossen, Ausfahrt nach Schließung: Keine Angabe"
+        ],
+        "isOpenNow": false,
+        "urlLinkAddress": "https://www.proeinzelhandel-owl.de/parkhaeuser/tiefgarage-willy-brandt-platz/",
+        "numberOfSpaces": 411,
+        "availableSpaces": 264,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Neumarkt, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Kavalleriestraße 13 und Herforder Straße 22"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.02623436035181,
+            "longitude": 8.536835517806162
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8531145201895",
+        "type": "other",
+        "name": "Tiefgarage Welle",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.proeinzelhandel-owl.de/parkhaeuser/tiefgarage-welle/",
+        "numberOfSpaces": 289,
+        "availableSpaces": 267,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Am Bach, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Am Bach 20"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.01895559872853,
+            "longitude": 8.531149775103607
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8528655202811",
+        "type": "other",
+        "name": "Parkhaus Am Hauptbahnhof",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.parkopedia.de/parken/garage/hauptbahnhof/33613/bielefeld/?arriving=202112131330&leaving=202112131530",
+        "numberOfSpaces": 850,
+        "availableSpaces": 786,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Jöllenbecker Straße, 33613 Bielefeld",
+          "specificAccessInformation": [
+            "Große-Kurfürsten-Straße 81 und Jöllenbecker Straße 21"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.028114648464076,
+            "longitude": 8.528651617036083
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8533355202198",
+        "type": "other",
+        "name": "Parkhaus Am Jahnplatz",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.apcoa.de/parken/bielefeld/am-jahnplatz-renteistrasse/",
+        "numberOfSpaces": 98,
+        "availableSpaces": 88,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Niederwall, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "gegenüber Renteistraße 6"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.021981714937496,
+            "longitude": 8.533350402392932
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8529185202391",
+        "type": "other",
+        "name": "Parkhaus Karstadt",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.q-park.de/de-de/staedte/bielefeld/karstadt/",
+        "numberOfSpaces": 350,
+        "availableSpaces": 346,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Elsa-Brändström-Straße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Elsa-Brändström-Straße 6"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.0239141316539,
+            "longitude": 8.529187514939203
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8534085202464",
+        "type": "other",
+        "name": "Parkhaus Centrum",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.q-park.de/de-de/staedte/bielefeld/centrum/",
+        "numberOfSpaces": 325,
+        "availableSpaces": 298,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Jahnplatz, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Herforder Straße 9"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.024642357186835,
+            "longitude": 8.534084237607264
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8527735202315",
+        "type": "other",
+        "name": "Parkhaus Am Zwinger",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.parkopedia.de/parken/garage/am_zwinger_14/33602/bielefeld/?arriving=202112221100&leaving=202112221300",
+        "numberOfSpaces": 412,
+        "availableSpaces": 242,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Am Zwinger, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Am Zwinger 14"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.02315533363233,
+            "longitude": 8.527737774028175
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8536135202204",
+        "type": "other",
+        "name": "Tiefgarage Neues Rathaus",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.sabaparking.com/de/parkplatze-bielefeld",
+        "numberOfSpaces": 475,
+        "availableSpaces": 475,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Körnerstraße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "über Körnerstraße"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.02204108200123,
+            "longitude": 8.536134838058244
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8538245202421",
+        "type": "other",
+        "name": "Tiefgarage Kesselbrink",
+        "openingTimesDescription": [
+          "Mo-Fr 7:00 - 21:00",
+          "Sa 8:00 - 19:00",
+          "So geschlossen, Ausfahrt nach Schließung: Keine Angabe"
+        ],
+        "isOpenNow": false,
+        "urlLinkAddress": "https://www.proeinzelhandel-owl.de/parkhaeuser/tiefgarage-kesselbrink/",
+        "numberOfSpaces": 383,
+        "availableSpaces": 299,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Kesselbrink, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Friedrich-Ebert-Straße 17 und Friedrich-Verleger Straße 16"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.0242103720851,
+            "longitude": 8.538249019071927
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8533465202597",
+        "type": "other",
+        "name": "Parkhaus LOOM",
+        "openingTimesDescription": [
+          "Mo-Sa 8:00 - 22:00 (Einfahrt bis 21:30)",
+          "So geschlossen, Keine Ausfahrt nach Schließung"
+        ],
+        "isOpenNow": false,
+        "urlLinkAddress": "https://www.loom-bielefeld.de/center/anfahrt-parken/parken/",
+        "numberOfSpaces": 529,
+        "availableSpaces": 501,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "fuelType": "battery"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Stresemannstraße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "gegenüber Zimmerstraße 10"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.0259740649049,
+            "longitude": 8.533461160758964
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8535805202021",
+        "type": "other",
+        "name": "Tiefgarage Am Theater",
+        "openingTimesDescription": [
+          "Mo-So durchgehend"
+        ],
+        "isOpenNow": true,
+        "urlLinkAddress": "https://www.proeinzelhandel-owl.de/parkhaeuser/tiefgarage-am-theater/",
+        "numberOfSpaces": 169,
+        "availableSpaces": 90,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Brunnenstraße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Brunnenstraße 4"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.02021153869174,
+            "longitude": 8.535801236757415
+          }
+        }
+      },
+      {
+        "id": "parking-parking-spaces-bielefeld-8529955202620",
+        "type": "other",
+        "name": "Tiefgarage Marktpassage (nicht für gasbetriebene Fahrzeuge!)",
+        "openingTimesDescription": [
+          "Mo-Sa 8:30 - 20:30",
+          "So geschlossen, Zugang zum Parkhaus nur über das Einkaufscenter! Deshalb gilt: Ausfahrt und Zugang sind nur während der Öffnungszeiten möglich."
+        ],
+        "isOpenNow": false,
+        "urlLinkAddress": "https://www.mein-contipark.de/parkplatz-finden/parken-in-bielefeld/tiefgarage-marktpassage-bielefeld--ci3cp1124214",
+        "numberOfSpaces": 154,
+        "availableSpaces": 145,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          }
+        ],
+        "locationAndDimension": {
+          "locationDescriptor": "Friedenstraße, 33602 Bielefeld",
+          "specificAccessInformation": [
+            "Friedenstraße 20"
+          ],
+          "coordinatesForDisplay": {
+            "latitude": 52.026207097027644,
+            "longitude": 8.529951224338006
+          }
+        }
+      }
+    ]
+  }
+}

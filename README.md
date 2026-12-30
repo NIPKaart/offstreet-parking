@@ -56,6 +56,8 @@ Source HTTP and parsing live in the universal packages; this collector selects a
 
 See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
 
+The [Bielefeld pilot](docs/bielefeld.md) exports 16 reviewed garages locally without observations.
+
 The [NRW P+R comparison](docs/nrw-pr.md) includes a local catalog of four Dortmund facilities.
 
 The [Düsseldorf pilot](docs/duesseldorf.md) exports 31 reviewed garages locally for core review.

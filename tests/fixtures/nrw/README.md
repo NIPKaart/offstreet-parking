@@ -25,3 +25,7 @@ Full responses retrieved 2026-12-30 00:41:25 UTC with a final newline, under [Da
 Stadt Dortmund, [Parkplätze Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkpltaeze-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkpltaeze-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). Full response retrieved 2026-12-30 01:06:22 UTC with a final newline. See the [independent garage review](../../../docs/dortmund.md).
 
 Stadt Dortmund, [Park+Ride Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-dortmund), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/pr-dortmund.json), [DL-DE-ZERO-2.0](https://www.govdata.de/dl-de/zero-2-0). Full response retrieved 2026-12-30 01:26:02 UTC with a final newline. See the [P+R comparison](../../../docs/nrw-pr.md).
+
+## Bielefeld
+
+Stadt Bielefeld, [Parkplätze Bielefeld](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bielefeld), [JSON](https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-bielefeld.json), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved 2026-12-30 01:58:28 UTC. NIPKaart reformatted the publication and retained the [16 reviewed garages](../../../docs/bielefeld.md) plus Ritterstraße as an exclusion case. All original fields on these 17 records are preserved.

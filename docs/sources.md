@@ -78,7 +78,7 @@ Checked 2026-12-29 using [mobidrom 0.1.0](https://github.com/NIPKaart/python-mob
 | [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln) · Stadt Köln · Zero | [31 reviewed garages](koeln.md) from a fixed roster of 41. Municipal catalog only. | Dec 30 maintenance warning. No observations until the city restores reliable readings. |
 | [APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa) · APCOA Deutschland GmbH · BY | [Operator comparison](operators.md). Hold pending identity and type review. | Published 13:00 on Dec 29. 81 rows with update times, no general free counts. |
 | [Contipark](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-contipark) · Contipark · BY | [Six public Köln garages](operators.md) in a separate daily catalog. No observations. | Published 17:00 on Dec 28. 143 rows without site update times or general free counts. |
-| [Bielefeld](nrw-remaining.md#bielefeld) · Stadt Bielefeld · CC BY 4.0 | Review 16 garages out of 853. | 21 untimed counts. |
+| [Bielefeld](nrw-remaining.md#bielefeld) · Stadt Bielefeld · CC BY 4.0 | [Local catalog of 16 garages](bielefeld.md) out of 853. | 21 untimed counts. |
 | [Herne](nrw-remaining.md#herne) · Stadt Herne · Zero | Review seven garages out of 60. | No capacity or readings. |
 | [GOLDBECK](nrw-remaining.md#operators-on-hold) · GOLDBECK Parking Services GmbH · Zero | Hold 49 sites including a misplaced point. | 12 stale counts. |
 | [APAG](nrw-remaining.md#operators-on-hold) · MOBIDROM · CC0 | Hold seven sites pending access and type checks. | Seven stale counts. |
