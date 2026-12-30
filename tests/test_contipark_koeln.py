@@ -13,12 +13,13 @@ from mobidrom import ParkingFeed
 from app.adapters.germany.contipark_koeln import SELECTION
 from app.datasets import DATASETS
 from app.observations import collect_observations
+from app.providers.mobidrom import read_snapshot
 from app.records import SourceError
 from examples.contipark_koeln import DATASET, export_catalog
-from examples.nrw import read_snapshot
+from tests.samples import PUBLICATIONS
 
 ROOT = Path(__file__).parent / "fixtures/nrw"
-FILE = ROOT / "contipark/20261230T004125Z.json"
+FILE = PUBLICATIONS[SELECTION.feed]
 
 
 class OperatorTests(unittest.TestCase):

@@ -13,11 +13,12 @@ from mobidrom import ParkingFeed
 
 from app.adapters.germany.dortmund_pr import SELECTION
 from app.datasets import DATASETS
+from app.providers.mobidrom import read_snapshot
 from app.records import SourceError
 from examples.dortmund_pr import DATASET, export_catalog
-from examples.nrw import read_snapshot
+from tests.samples import PUBLICATIONS
 
-FILE = Path(__file__).parent / "fixtures/nrw/dortmund-pr/20261230T012602Z.json"
+FILE = PUBLICATIONS[SELECTION.feed]
 
 
 class DortmundPRTests(unittest.TestCase):

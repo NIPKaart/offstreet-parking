@@ -16,6 +16,19 @@
         },
         "name": "Example",
         "source_name": "Example"
+      },
+      {
+        "external_id": "https://stad.gent/parking/unknown",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            3.72,
+            51.05
+          ],
+          "type": "Point"
+        },
+        "name": "Unknown readings",
+        "source_name": "Unknown readings"
       }
     ],
     "selection": "live-facilities-all",
@@ -43,7 +56,7 @@
       "source_url": "https://data.stad.gent/api/records/1.0/search/?dataset=bezetting-parkeergarages-real-time",
       "terms_url": "https://www.vlaanderen.be/digitaal-vlaanderen/onze-diensten-en-platformen/open-data/voorwaarden-voor-het-hergebruik-van-overheidsinformatie/modellicentie-gratis-hergebruik"
     },
-    "source_count": 1
+    "source_count": 2
   },
   "observations": {
     "dataset": "be-gent-parking",
@@ -56,9 +69,17 @@
         "observed_at": "2026-10-13T10:03:00Z",
         "source_state": "ok",
         "status": "counting"
+      },
+      {
+        "available": null,
+        "capacity": null,
+        "external_id": "https://stad.gent/parking/unknown",
+        "observed_at": null,
+        "source_state": "ok",
+        "status": null
       }
     ],
     "selection": "live-facilities-all",
-    "source_count": 1
+    "source_count": 2
   }
 }

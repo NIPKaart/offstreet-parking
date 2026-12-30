@@ -16,7 +16,7 @@ from app.export import (
     validate_payload,
     write_payload,
 )
-from app.records import SourceError, timestamp
+from app.records import SourceError, timestamp, validate_observation
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -49,10 +49,14 @@ def observation_payload(
         or result.pages_fetched < 1
         or not 0 < result.total_count <= MAX_RECORDS
         or len(result.records) != result.total_count
-        or len({record["external_id"] for record in result.records})
-        != result.total_count
     ):
-        message = "Observation selection is empty, incomplete or contains duplicate IDs"
+        message = "Observation selection is empty or incomplete"
+        raise ValueError(message)
+    for record in result.records:
+        validate_observation(record)
+    ids = {record["external_id"] for record in result.records}
+    if len(ids) != result.total_count:
+        message = "Observation selection contains duplicate IDs"
         raise ValueError(message)
     payload = {
         "format": FORMAT,
@@ -78,9 +82,7 @@ def observation_payload(
             },
             dataset,
         )
-        if {record["external_id"] for record in result.identity_records} != {
-            record["external_id"] for record in result.records
-        }:
+        if {record["external_id"] for record in result.identity_records} != ids:
             message = (
                 "Identity claims and observations belong to different source snapshots"
             )

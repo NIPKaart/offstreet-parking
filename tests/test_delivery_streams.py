@@ -15,22 +15,20 @@ from typer.testing import CliRunner
 from app import delivery
 from app.cli import app
 from app.datasets import DATASETS, Dataset, register
+from app.providers.mobidrom import read_snapshot
 from app.records import SourceError
 from app.scheduler import Shutdown, schedule, scheduled_commands
-from examples.nrw import read_snapshot
+from tests.samples import PUBLICATIONS
 
+# Independently reviewed delivery opt-ins. New local datasets need no entry.
+OBSERVATIONS = ("be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages")
 CATALOG_ONLY = {
-    "de-koeln-garages": ("koeln", 31),
-    "de-koeln-contipark": ("contipark", 6),
-    "de-dortmund-garages": ("dortmund", 13),
+    "de-koeln-garages": 31,
+    "de-koeln-contipark": 6,
+    "de-dortmund-garages": 13,
 }
-LOCAL = {
-    "de-duesseldorf-garages",
-    "de-wuppertal-garages",
-    "de-bielefeld-garages",
-    "de-dortmund-pr",
-}
-CATALOGS = ["be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages", *CATALOG_ONLY]
+CATALOGS = (*OBSERVATIONS, *CATALOG_ONLY)
+LOCAL = DATASETS.keys() - set(CATALOGS)
 COMMAND = str(Path(sys.executable).with_name("offstreet"))
 
 
@@ -39,9 +37,7 @@ class StreamTests(unittest.TestCase):
 
     def test_scheduled_commands(self) -> None:
         """Both Compose commands keep their arguments and per-source isolation."""
-        live = {"be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages"}
-        self.assertEqual(set(DATASETS), set(CATALOGS) | LOCAL)
-        for kind, codes in (("catalog", CATALOGS), ("observations", live)):
+        for kind, codes in (("catalog", CATALOGS), ("observations", OBSERVATIONS)):
             self.assertEqual(
                 scheduled_commands(kind),
                 {code: [COMMAND, "collect", code, "--kind", kind] for code in codes},
@@ -60,10 +56,6 @@ class StreamTests(unittest.TestCase):
             replace(local, catalog_enabled=True, observations_enabled=True)
         with self.assertRaises(ValueError):
             replace(base, catalog_enabled=False)
-        self.assertEqual(
-            {key for key in LOCAL if DATASETS[key].supports_observations},
-            {"de-duesseldorf-garages", "de-wuppertal-garages"},
-        )
         with self.assertRaisesRegex(ValueError, "Duplicate dataset code"):
             register(base, base)
 
@@ -157,24 +149,23 @@ class StreamTests(unittest.TestCase):
         self.assertIn("de-hamburg-pr", logs.output[0])
         self.assertEqual(
             [call.args[-1] for call in observe.call_args_list],
-            ["be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages"],
+            list(OBSERVATIONS),
         )
 
     def test_catalog_delivery(self) -> None:
         """Replay the registered catalogs through the pending file and mock upload."""
-        root = Path(__file__).parent / "fixtures/nrw"
         with (
             TemporaryDirectory() as tmp,
             patch("app.delivery.boto3.client") as factory,
             patch("mobidrom.MOBIDROM.parking_collection") as fetch,
         ):
             client = factory.return_value
-            for code, (folder, count) in CATALOG_ONLY.items():
+            for code, count in CATALOG_ONLY.items():
                 dataset = DATASETS[code]
-                snapshot = min((root / folder).glob("*.json"))
+                snapshot = PUBLICATIONS[dataset.source.selection.feed]
                 fetch.return_value = read_snapshot(
                     snapshot,
-                    dataset.source().selection.feed,
+                    dataset.source.selection.feed,
                     datetime.fromisoformat(snapshot.stem),
                 )
                 key = delivery.run_once(client, "test", Path(tmp), code)

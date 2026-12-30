@@ -4,13 +4,10 @@ import asyncio
 import json
 import tempfile
 import unittest
-from dataclasses import replace
-from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from hamburg import Collection as SourceCollection
-from hamburg import ParkAndRide
 from hamburg.exceptions import UDPHamburgError
 
 from app.adapters.germany import hamburg
@@ -18,30 +15,7 @@ from app.delivery import run_once
 from app.export import export_dataset
 from app.observations import collect_observations
 from app.records import Collection, SourceError
-
-
-def facility(**changes: object) -> ParkAndRide:
-    """Build a small package DTO with source identity and measurement time."""
-    return replace(
-        ParkAndRide(
-            spot_id="12675697",
-            name="Volksdorf",
-            park_type="Parkhaus",
-            address="Example",
-            construction_year=None,
-            public_transport_line="U1",
-            disabled_parking_spaces=3,
-            tickets={},
-            url=None,
-            free_space=0,
-            capacity=357,
-            availability_pct=None,
-            longitude=10.16169,
-            latitude=53.64967,
-            updated_at=datetime(2026, 10, 10, 20, tzinfo=UTC),
-        ),
-        **changes,
-    )
+from tests.samples import hamburg_facility as facility
 
 
 class HamburgTests(unittest.TestCase):

@@ -23,7 +23,7 @@ from app.datasets import DATASETS
 from app.delivery import deliver_observations, run_once, upload
 from app.export import encode
 from app.records import SourceError
-from tests.test_catalog import garage, record
+from tests.samples import garage, record
 
 DATASET = "nl-amsterdam-garages"
 

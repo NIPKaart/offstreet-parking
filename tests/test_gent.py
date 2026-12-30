@@ -4,13 +4,11 @@ import asyncio
 import json
 import tempfile
 import unittest
-from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from odp_gent import Collection as SourceCollection
-from odp_gent import ParkingFacility
 from odp_gent.exceptions import ODPGentError
 
 from app.adapters.belgium import gent
@@ -19,25 +17,7 @@ from app.delivery import deliver_observations, run_once
 from app.export import export_dataset
 from app.observations import collect_observations
 from app.records import SourceError
-
-
-def facility(**changes: object) -> ParkingFacility:
-    """Construct a small universal-package object without provider parsing."""
-    return replace(
-        ParkingFacility(
-            facility_id="https://stad.gent/parking/example",
-            name="Example",
-            parking_type="carPark",
-            longitude=3.72,
-            latitude=51.05,
-            updated_at=datetime(2026, 10, 13, 10, 3, tzinfo=UTC),
-            total_capacity=100,
-            free_space=0,
-            is_open=True,
-            temporary_closed=False,
-        ),
-        **changes,
-    )
+from tests.samples import gent_facility as facility
 
 
 class GentTests(unittest.TestCase):

@@ -6,47 +6,18 @@ import asyncio
 import json
 import tempfile
 import unittest
-from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from odp_amsterdam import Garage
 from odp_amsterdam.exceptions import ODPAmsterdamError
-from odp_amsterdam.models import GarageCategory, VehicleType
+from odp_amsterdam.models import VehicleType
 
 from app.adapters.netherlands.amsterdam import Municipality, catalog_record
 from app.datasets import DATASETS
 from app.export import export_dataset, validate_payload, write_records
 from app.records import Collection, SourceError, validate_record
-
-
-def garage(**changes: object) -> Garage:
-    """Build a small universal-package object at the adapter boundary."""
-    return replace(
-        Garage(
-            garage_id="source-original-ID",
-            garage_name="Example P+R",
-            source_name="PR-123_ Example P+R (opendata)",
-            vehicle=VehicleType.CAR,
-            category=GarageCategory.PARK_AND_RIDE,
-            state="ok",
-            free_space_short=27,
-            free_space_long=None,
-            short_capacity=120,
-            long_capacity=None,
-            availability_pct=22.5,
-            longitude=4.9,
-            latitude=52.37,
-            updated_at=datetime(2026, 9, 28, tzinfo=UTC),
-        ),
-        **changes,
-    )
-
-
-def record() -> dict[str, object]:
-    """Return a valid catalog record for delivery recovery tests."""
-    return catalog_record(garage())
+from tests.samples import garage, record
 
 
 class CatalogTests(unittest.TestCase):

@@ -10,11 +10,12 @@ from tempfile import TemporaryDirectory
 
 from app.adapters.germany.wuppertal import SELECTION, Municipality
 from app.datasets import DATASETS
+from app.providers.mobidrom import read_snapshot
 from app.records import SourceError
-from examples.nrw import read_snapshot
 from examples.wuppertal import DATASET, export_pair
+from tests.samples import FOLLOW_UPS, PUBLICATIONS
 
-FILE = Path(__file__).parent / "fixtures/nrw/wuppertal/20261229T234144Z.json"
+FILE = PUBLICATIONS[SELECTION.feed]
 
 
 class WuppertalTests(unittest.TestCase):
@@ -48,7 +49,7 @@ class WuppertalTests(unittest.TestCase):
 
     def test_repeat(self) -> None:
         """A new general reading must leave the catalog and closure intact."""
-        path = FILE.with_name("20261229T234541Z.json")
+        path = FOLLOW_UPS[SELECTION.feed]
         fetched = datetime.fromisoformat(path.stem).replace(tzinfo=UTC)
         latest = read_snapshot(path, SELECTION.feed, fetched)
         first = asyncio.run(Municipality(self.snapshot).observe())
