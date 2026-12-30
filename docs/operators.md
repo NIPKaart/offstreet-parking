@@ -1,6 +1,6 @@
 # Operator review, 2026-12-30
 
-[Issue #738](https://github.com/NIPKaart/offstreet-parking/issues/738). Use the operator as primary only for the six garages below. Keep all other operator records out of this pilot.
+[Issue #738](https://github.com/NIPKaart/offstreet-parking/issues/738). Use the operator as primary only for the six garages below. Keep all other operator records out of this selection.
 
 ```sh
 uv run python -m examples.contipark_koeln --output catalog.json --snapshot tests/fixtures/nrw/contipark/20261230T004125Z.json
@@ -68,4 +68,4 @@ Compare both operator feeds to the 31 [Düsseldorf](duesseldorf.md) and 31 [Köl
 
 ## Delivery gate
 
-The [scheduler](operations.md#catalog-only-registration) skips this dataset for observations when registered. The pilot has `observations_enabled=False` and remains outside DATASETS. No R2 upload or production approval.
+Registered as `koeln-contipark` for daily catalog delivery. The [scheduler](operations.md#catalog-only-registration) skips observations. Deployment and core approval are separate.

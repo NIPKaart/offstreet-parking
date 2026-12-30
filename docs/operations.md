@@ -2,7 +2,7 @@
 
 How the collector runs and delivers. The formats are in [formats.md](formats.md).
 
-`main.py` forwards explicit arguments to the R2 collector; without arguments it shows offline help. Use `collector.py --city amsterdam|hamburg|gent --kind catalog|observations` for one source and stream. Omitting `--city` runs all sources enabled for the selected stream, continues after individual failures and returns a nonzero exit if any source failed.
+`main.py` forwards explicit arguments to the R2 collector; without arguments it shows offline help. Use `collector.py --city amsterdam|hamburg|gent|koeln|koeln-contipark --kind catalog|observations` for one source and stream. Omitting `--city` runs all sources enabled for the selected stream, continues after individual failures and returns a nonzero exit if any source failed.
 
 | Stream | Default cadence | R2 key |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ docker compose up -d
 
 `compose.yaml` runs two independent services on one volume. Each has its own lock and a deadline for each run:
 
-- `collector`: Amsterdam, Hamburg and Gent catalogs, every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
+- `collector`: Amsterdam, Hamburg, Gent and both Köln catalogs, every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
 - `observations`: Amsterdam, Hamburg and Gent observations, every `OBSERVATION_INTERVAL_SECONDS` (default 120).
 
 Each scheduler starts one finite command per eligible dataset, with a separate retry deadline per dataset and a shared-volume lock per stream. Catalog pending/last files remain under their dataset folders; Amsterdam's existing paths stay intact. A failed Hamburg command does not prevent the scheduler from trying Amsterdam and cannot replace its pending catalog.
@@ -28,7 +28,9 @@ Every entry in [DATASETS](../app/datasets.py) delivers a catalog. Set `observati
 
 The scheduler reads the collector command's `--kind` (default `catalog`). A catalog-only source has no observation process, retry deadline or observation object. A scheduler with no eligible sources waits for shutdown. One-shot batch collection exits successfully for an empty stream. Explicit observation requests for a catalog-only source fail before fetching or uploading.
 
-Local pilots remain outside the registry. To activate a reviewed pilot, move its dataset definition into the application registry and have its example reuse that entry. Docker excludes `examples/`. Rebuild and recreate both services after registry changes. Verify the catalog key, absence of observation uploads for the new dataset and normal observation delivery for existing sources. Core approval is separate.
+Köln has two independent catalog jobs. Run `uv run python export.py --city koeln --output /tmp/koeln.json` and `uv run python export.py --city koeln-contipark --output /tmp/koeln-contipark.json` to verify them locally. After deployment, check the separate `offstreet/de-koeln-garages/` and `offstreet/de-koeln-contipark/` prefixes. Expect no matching observation objects. Review each source and catalog separately in core.
+
+Other local pilots remain outside the registry. To activate a reviewed pilot, move its dataset definition into the application registry and have its example reuse that entry. Docker excludes `examples/`. Rebuild and recreate both services after registry changes. Verify the catalog key, absence of observation uploads for the new dataset and normal observation delivery for existing sources. Core approval is separate.
 
 On 2026-09-28 Amsterdam's observations had a median age of ~40 seconds (range 17 seconds to 5 minutes), so the feed refreshes about once a minute. Existing jobs and legacy data are not touched.
 

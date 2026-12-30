@@ -7,7 +7,7 @@ uv run python -m examples.koeln --output catalog.json --snapshot tests/fixtures/
 uv run python -m unittest tests.test_koeln
 ```
 
-Only `de-koeln-garages` / `reviewed-garages` catalog v3. No observations, scheduling, R2 delivery or automatic activation. The [city](https://www.stadt-koeln.de/leben-in-koeln/verkehr/parken/parkhaeuser/) warns that occupancy is out of date during maintenance. Neither general counts nor user assignments establish available accessible spaces.
+Only `de-koeln-garages` / `reviewed-garages` catalog v3. Registered for daily catalog delivery as `koeln`. No observation job. Deployment and core approval are separate. The [city](https://www.stadt-koeln.de/leben-in-koeln/verkehr/parken/parkhaeuser/) warns that occupancy is out of date during maintenance. Neither general counts nor user assignments establish available accessible spaces.
 
 ## Source and coverage
 
@@ -73,4 +73,4 @@ Compare the [municipal response](https://www.mobilitaetsdaten.nrw/api/systemadap
 
 PH01, PH33 and PH38 were stale throughout the selection. Only PH01 lacked capacity, so its zero free count is unusable. All 41 had a timestamp, free count and open flag. Twelve reported closed, five of the original 32 and four of the selected 31. See also the [earlier daytime trial](nrw-parking.md).
 
-Before enabling observations, verify the maintenance notice has cleared, repeat daytime and closing-time checks against published hours, and confirm individual clocks and counts advance reliably. Keep the bundle out of delivery. Resolve [operator overlap](https://github.com/NIPKaart/offstreet-parking/issues/738) before activation. Proximity alone cannot establish identity, as arena P1 and P2 are only about 70 m apart.
+Before enabling observations, verify the maintenance notice has cleared, repeat daytime and closing-time checks against published hours, and confirm individual clocks and counts advance reliably. Keep the bundle out of delivery. Keep [operator overlaps](operators.md) out of the separate Contipark catalog. Proximity alone cannot establish identity, as arena P1 and P2 are only about 70 m apart.

@@ -11,40 +11,38 @@ from unittest.mock import patch
 
 import collector
 from app.datasets import DATASETS
-from examples.contipark_koeln import DATASET as CONTIPARK
-from examples.koeln import DATASET as KOELN
 from examples.nrw import read_snapshot
 from scheduler import schedule, scheduled_commands
 
-PILOTS = {"koeln": KOELN, "contipark": CONTIPARK}
+CATALOG_ONLY = {"koeln": "koeln", "koeln-contipark": "contipark"}
 COMMAND = ["/app/.venv/bin/python", "/app/collector.py"]
 
 
 class StreamTests(unittest.TestCase):
-    """Temporarily register the two catalog pilots without enabling delivery."""
+    """Check the registered catalog-only datasets without network access."""
 
     def test_scheduled_commands(self) -> None:
         """Both Compose commands keep their arguments and per-source isolation."""
         live = {"gent", "hamburg", "amsterdam"}
-        with patch.dict(DATASETS, PILOTS):
-            for args in ([], ["--kind", "catalog"]):
-                command = [*COMMAND, *args]
-                self.assertEqual(
-                    scheduled_commands(command),
-                    {city: [*command, "--city", city] for city in DATASETS},
-                )
-            for args in (["--kind", "observations"], ["--kind=observations"]):
-                command = [*COMMAND, *args]
-                self.assertEqual(
-                    scheduled_commands(command),
-                    {city: [*command, "--city", city] for city in live},
-                )
+        self.assertEqual(set(DATASETS), live | CATALOG_ONLY.keys())
+        for args in ([], ["--kind", "catalog"]):
+            command = [*COMMAND, *args]
+            self.assertEqual(
+                scheduled_commands(command),
+                {city: [*command, "--city", city] for city in DATASETS},
+            )
+        for args in (["--kind", "observations"], ["--kind=observations"]):
+            command = [*COMMAND, *args]
+            self.assertEqual(
+                scheduled_commands(command),
+                {city: [*command, "--city", city] for city in live},
+            )
 
     def test_idle_stream(self) -> None:
         """Wait for shutdown without a child, retry or R2 client."""
         stopped = Event()
         with (
-            patch.dict(DATASETS, PILOTS, clear=True),
+            patch.dict(DATASETS, {k: DATASETS[k] for k in CATALOG_ONLY}, clear=True),
             patch.object(stopped, "wait") as wait,
             patch("scheduler.run_command") as run,
             patch("collector.boto3.client") as client,
@@ -61,7 +59,6 @@ class StreamTests(unittest.TestCase):
     def test_explicit_rejection(self) -> None:
         """A mistaken single-source request fails before credentials or network."""
         with (
-            patch.dict(DATASETS, PILOTS),
             patch("collector.boto3.client") as client,
             patch("sys.stderr"),
             self.assertRaises(SystemExit) as error,
@@ -71,9 +68,8 @@ class StreamTests(unittest.TestCase):
         client.assert_not_called()
 
     def test_batch(self) -> None:
-        """One-shot observations skip both pilots while catalogs include them."""
+        """One-shot observations skip both Köln catalogs while catalogs include them."""
         with (
-            patch.dict(DATASETS, PILOTS),
             patch.dict(
                 os.environ,
                 {
@@ -99,17 +95,17 @@ class StreamTests(unittest.TestCase):
             )
 
     def test_catalog_delivery(self) -> None:
-        """Replay the actual pilots through the pending file and mock upload."""
+        """Replay the registered catalogs through the pending file and mock upload."""
         root = Path(__file__).parent / "fixtures/nrw"
         with (
-            patch.dict(DATASETS, PILOTS),
             TemporaryDirectory() as tmp,
             patch("collector.boto3.client") as factory,
             patch("mobidrom.MOBIDROM.parking_collection") as fetch,
         ):
             client = factory.return_value
-            for city, dataset in PILOTS.items():
-                snapshot = min((root / city).glob("*.json"))
+            for city, folder in CATALOG_ONLY.items():
+                dataset = DATASETS[city]
+                snapshot = min((root / folder).glob("*.json"))
                 fetch.return_value = read_snapshot(
                     snapshot,
                     dataset.source().garages.feed,
