@@ -6,6 +6,7 @@ from pathlib import Path
 
 from brussel import Garage as BrusselGarage
 from hamburg import ParkAndRide
+from liege import Garage as LiegeGarage
 from mobidrom import ParkingFeed
 from odp_amsterdam import Garage
 from odp_amsterdam.models import GarageCategory, VehicleType
@@ -114,4 +115,24 @@ def brussel_garage(name: str = "Ecuyer") -> BrusselGarage:
         longitude=4.3534189963256225,
         latitude=50.84929700254168,
         updated_at=datetime(2026, 12, 30, tzinfo=UTC),
+    )
+
+
+def liege_garage(name: str = "Parking Cathédrale") -> LiegeGarage:
+    """Build a municipal location, including capacity that must stay out of exports."""
+    return LiegeGarage(
+        garage_id=1272 if name == "Parking Cathédrale" else 28,
+        name=name,
+        capacity=100,
+        charging_stations=2,
+        address="",
+        municipality="Liège",
+        city="Liège",
+        provider="Effia",
+        schedule="24h/24",
+        url="",
+        longitude=5.5716,
+        latitude=50.6408,
+        created_at=None,
+        updated_at=None,
     )

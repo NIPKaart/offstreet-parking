@@ -8,7 +8,7 @@ import pytest
 from hamburg import Collection as HamburgCollection
 from odp_gent import Collection as GentCollection
 
-from app.adapters.belgium import brussel, gent
+from app.adapters.belgium import brussel, gent, liege
 from app.adapters.germany import hamburg
 from app.adapters.netherlands import amsterdam
 from app.datasets import DATASETS
@@ -19,6 +19,7 @@ from tests.samples import (
     garage,
     gent_facility,
     hamburg_facility,
+    liege_garage,
 )
 
 if TYPE_CHECKING:
@@ -40,6 +41,12 @@ def offline_dataset(code: str, monkeypatch: pytest.MonkeyPatch) -> Dataset:
             brussel.ODPBrussel,
             "all_garages",
             AsyncMock(return_value=[brussel_garage(), brussel_garage("P+R HEYSEL")]),
+        )
+    elif dataset.source is liege.Municipality:
+        monkeypatch.setattr(
+            liege.ODPLiege,
+            "all_garages",
+            AsyncMock(return_value=[liege_garage(), liege_garage("P+R Bressoux")]),
         )
     elif dataset.source is gent.Municipality:
         rows = [

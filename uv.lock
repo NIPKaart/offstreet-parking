@@ -367,6 +367,15 @@ wheels = [
 ]
 
 [[package]]
+name = "liege"
+version = "0.0.0"
+source = { git = "https://github.com/klaasnicolaas/python-liege.git?rev=886093a4646caa7b8defcc5066dfea3d206c7587#886093a4646caa7b8defcc5066dfea3d206c7587" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "yarl" },
+]
+
+[[package]]
 name = "markdown-it-py"
 version = "4.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -556,6 +565,7 @@ dependencies = [
     { name = "boto3" },
     { name = "brussel" },
     { name = "hamburg" },
+    { name = "liege" },
     { name = "mobidrom" },
     { name = "odp-amsterdam" },
     { name = "odp-gent" },
@@ -581,6 +591,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
     { name = "brussel", specifier = "==2.0.0" },
     { name = "hamburg", specifier = "==5.0.0" },
+    { name = "liege", git = "https://github.com/klaasnicolaas/python-liege.git?rev=886093a4646caa7b8defcc5066dfea3d206c7587" },
     { name = "mobidrom", specifier = "==0.1.0" },
     { name = "odp-amsterdam", specifier = "==7.2.1" },
     { name = "odp-gent", specifier = "==1.0.0" },

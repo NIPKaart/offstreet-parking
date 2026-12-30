@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from inspect import iscoroutinefunction
 
 from app.adapters import CatalogSource, ObservationSource
-from app.adapters.belgium import brussel, gent
+from app.adapters.belgium import brussel, gent, liege
 from app.adapters.germany import (
     bielefeld,
     contipark_koeln,
@@ -135,6 +135,32 @@ DATASETS = register(
             municipality_code="21004",
             municipality_name="Brussel",
             bounds=(4.34, 50.83, 4.38, 50.89),
+            expected_interval_hours=24,
+        ),
+    ),
+    Dataset(
+        code="be-liege-garages",
+        selection="reviewed-garages",
+        source=liege.Municipality,
+        description=SourceDescription(
+            name="Les parkings voitures hors voirie",
+            publisher="Ville de Liège",
+            source_url="https://opendata.liege.be/api/records/1.0/search/?dataset=parkings-voitures-hors-voirie",
+            licence="CC-BY-4.0",
+            terms_url="https://creativecommons.org/licenses/by/4.0/",
+            attribution=(
+                "Ville de Liège, Les parkings voitures hors voirie "
+                "(https://opendata.liege.be/explore/dataset/"
+                "parkings-voitures-hors-voirie/), "
+                "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), "
+                "selected and normalised by NIPKaart."
+            ),
+            country="BE",
+            subdivision="BE-WLG",
+            municipality_scheme="be-ins",
+            municipality_code="62063",
+            municipality_name="Liège",
+            bounds=(5.55, 50.62, 5.59, 50.66),
             expected_interval_hours=24,
         ),
     ),
