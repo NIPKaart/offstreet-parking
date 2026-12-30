@@ -354,6 +354,7 @@ DATASETS = register(
         code="de-bielefeld-garages",
         selection="reviewed-garages",
         source=bielefeld.Municipality,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Bielefeld",
             publisher="Stadt Bielefeld",

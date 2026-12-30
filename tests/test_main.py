@@ -62,7 +62,7 @@ class CommandTests(unittest.TestCase):
         with patch("socket.getaddrinfo", side_effect=AssertionError):
             result = CliRunner().invoke(app, ["info", "de-bielefeld-garages"])
         self.assertEqual(result.exit_code, 0, result.output)
-        for value in ("Stadt Bielefeld", "CC-BY-4.0", "local-only", "unsupported"):
+        for value in ("Stadt Bielefeld", "CC-BY-4.0", "enabled", "unsupported"):
             self.assertIn(value, result.stdout)
 
     def test_compact_list(self) -> None:

@@ -23,6 +23,7 @@ from tests.samples import PUBLICATIONS
 # Independently reviewed delivery opt-ins. New local datasets need no entry.
 OBSERVATIONS = ("be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages")
 CATALOG_ONLY = {
+    "de-bielefeld-garages": 16,
     "de-koeln-garages": 31,
     "de-koeln-contipark": 6,
     "de-dortmund-garages": 13,
