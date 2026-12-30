@@ -16,6 +16,45 @@
         },
         "name": "Museumsstraße",
         "source_name": "Museumsstraße"
+      },
+      {
+        "external_id": "parking-herne-parkmoeglichkeit.2",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.157023,
+            51.5304
+          ],
+          "type": "Point"
+        },
+        "name": "Wanner Straße / WEZ",
+        "source_name": "Wanner Straße / WEZ"
+      },
+      {
+        "external_id": "parking-herne-parkmoeglichkeit.3",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.219608,
+            51.541924
+          ],
+          "type": "Point"
+        },
+        "name": "Von-der-Heydt-Straße",
+        "source_name": "Von-der-Heydt-Straße"
+      },
+      {
+        "external_id": "parking-herne-parkmoeglichkeit.4",
+        "facility_type": "garage",
+        "geometry": {
+          "coordinates": [
+            7.224477,
+            51.536872
+          ],
+          "type": "Point"
+        },
+        "name": "Museumstraße City-Center",
+        "source_name": "Museumstraße City-Center"
       }
     ],
     "selection": "reviewed-garages",
@@ -31,10 +70,10 @@
       },
       "attribution": "Stadt Herne, Parkplätze Herne (MOBIDROM), Datenlizenz Deutschland - Zero - Version 2.0 (https://www.govdata.de/dl-de/zero-2-0), durch NIPKaart ausgewählt und normalisiert.",
       "bounds": [
-        7.223,
-        51.537,
-        7.224,
-        51.538
+        7.15,
+        51.53,
+        7.23,
+        51.55
       ],
       "expected_interval_hours": 24,
       "licence": "DL-DE-ZERO-2.0",
@@ -43,6 +82,6 @@
       "source_url": "https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/parkplaetze-herne.json",
       "terms_url": "https://www.govdata.de/dl-de/zero-2-0"
     },
-    "source_count": 1
+    "source_count": 4
   }
 }
