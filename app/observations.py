@@ -9,7 +9,13 @@ from uuid import uuid4
 
 from app.adapters import ObservationSource
 from app.datasets import DATASETS
-from app.export import FETCH_TIMEOUT, MAX_RECORDS, validate_payload, write_payload
+from app.export import (
+    FETCH_TIMEOUT,
+    MAX_RECORDS,
+    replay,
+    validate_payload,
+    write_payload,
+)
 from app.records import SourceError, timestamp
 
 if TYPE_CHECKING:
@@ -21,15 +27,16 @@ if TYPE_CHECKING:
 FORMAT = "nipkaart-offstreet-observations-2"
 
 
-async def collect_observations(city: str) -> dict:
+async def collect_observations(code: str, snapshot: Path | None = None) -> dict:
     """Return one complete observation delivery or raise without partial data."""
-    dataset = DATASETS[city]
+    dataset = DATASETS[code]
     if not issubclass(dataset.source, ObservationSource):
-        msg = f"{city} does not support observations"
+        msg = f"{code} does not support observations"
         raise SourceError(msg)
-    fetched_at = datetime.now(UTC)
+    source = dataset.source()
+    fetched_at = datetime.now(UTC) if snapshot is None else replay(source, snapshot)
     async with asyncio.timeout(FETCH_TIMEOUT):
-        result = await dataset.source().observe()
+        result = await source.observe()
     return observation_payload(dataset, result, fetched_at)
 
 
@@ -83,8 +90,8 @@ def observation_payload(
     return payload
 
 
-async def export_observations(city: str, output: Path) -> int:
+async def export_observations(code: str, output: Path) -> int:
     """Write one complete observation delivery to a local file."""
-    payload = await collect_observations(city)
+    payload = await collect_observations(code)
     write_payload(payload, output)
     return payload["source_count"]

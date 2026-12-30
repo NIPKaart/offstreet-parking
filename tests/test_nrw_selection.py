@@ -44,7 +44,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(
             patch("app.providers.mobidrom.MOBIDROM", return_value=self.client)
         )
-        template = DATASETS["hamburg"]
+        template = DATASETS["de-hamburg-pr"]
         dataset = replace(
             template,
             code="test-koeln",

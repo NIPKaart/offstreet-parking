@@ -9,6 +9,7 @@ import io
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
@@ -19,8 +20,9 @@ from botocore.stub import Stubber
 
 from app.adapters.netherlands.amsterdam import observation_record
 from app.datasets import DATASETS
+from app.delivery import deliver_observations, run_once, upload
 from app.export import encode
-from collector import deliver_observations, run_once, upload
+from app.records import SourceError
 from tests.test_catalog import garage, record
 
 DATASET = "nl-amsterdam-garages"
@@ -44,7 +46,7 @@ class CollectorTests(unittest.TestCase):
                     "delivery_id": str(uuid4()),
                     "format": "nipkaart-offstreet-catalog-3",
                     "selection": "car-garages-and-pr",
-                    "source": DATASETS["amsterdam"].description.as_dict(),
+                    "source": DATASETS["nl-amsterdam-garages"].description.as_dict(),
                     "complete": True,
                     "source_count": 1,
                     "retrieved_at": "2026-09-28T00:00:00Z",
@@ -66,6 +68,34 @@ class CollectorTests(unittest.TestCase):
             "IfNoneMatch": "*",
         }
 
+    def test_reenable_preserves_amsterdam_pending(self) -> None:
+        """A paused catalog resumes the original delivery before any new fetch."""
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            Stubber(self.client) as stub,
+            patch("app.delivery.export_dataset") as fetch,
+        ):
+            root = Path(directory)
+            path = root / "nl-amsterdam-garages"
+            path.mkdir()
+            pending = path / "pending.json"
+            pending.write_bytes(self.data)
+            last = path / "last.json"
+            last.write_bytes(b"previous")
+            disabled = replace(
+                DATASETS[DATASET], catalog_enabled=False, observations_enabled=False
+            )
+            with patch.dict(DATASETS, {DATASET: disabled}):
+                with self.assertRaises(SourceError):
+                    run_once(self.client, "test", root, DATASET)
+                self.assertEqual(pending.read_bytes(), self.data)
+                self.assertEqual(last.read_bytes(), b"previous")
+            stub.add_response("put_object", {}, self.parameters)
+            self.assertEqual(run_once(self.client, "test", root, DATASET), self.key)
+            self.assertFalse(pending.exists())
+            self.assertEqual(last.read_bytes(), self.data)
+            fetch.assert_not_awaited()
+
     def test_failed_upload_retries_without_fetching(self) -> None:
         """Failed upload and restart retain identical bytes and identity."""
         with tempfile.TemporaryDirectory() as directory, Stubber(self.client) as stub:
@@ -82,12 +112,12 @@ class CollectorTests(unittest.TestCase):
                 expected_params=self.parameters,
             )
             stub.add_response("put_object", {}, self.parameters)
-            with patch("collector.export_dataset", new_callable=AsyncMock) as fetch:
+            with patch("app.delivery.export_dataset", new_callable=AsyncMock) as fetch:
                 with self.assertRaises(self.client.exceptions.ClientError):
-                    run_once(self.client, "test", root)
+                    run_once(self.client, "test", root, DATASET)
                 self.assertEqual(pending.read_bytes(), self.data)
                 self.assertEqual((path / "last.json").read_bytes(), b"last good")
-                self.assertEqual(run_once(self.client, "test", root), self.key)
+                self.assertEqual(run_once(self.client, "test", root, DATASET), self.key)
                 fetch.assert_not_awaited()
             self.assertFalse(pending.exists())
             self.assertEqual((path / "last.json").read_bytes(), self.data)
@@ -120,10 +150,12 @@ class CollectorTests(unittest.TestCase):
                     {"Bucket": "test", "Key": self.key},
                 )
                 if remote == self.data:
-                    self.assertEqual(run_once(self.client, "test", root), self.key)
+                    self.assertEqual(
+                        run_once(self.client, "test", root, DATASET), self.key
+                    )
                 else:
                     with self.assertRaisesRegex(ValueError, "different bytes"):
-                        run_once(self.client, "test", root)
+                        run_once(self.client, "test", root, DATASET)
                     self.assertEqual(pending.read_bytes(), self.data)
                 stub.assert_no_pending_responses()
 
@@ -135,10 +167,10 @@ class CollectorTests(unittest.TestCase):
             path.mkdir()
             (path / "last.json").write_bytes(b"last good")
             with (
-                patch("collector.export_dataset", side_effect=TimeoutError),
+                patch("app.delivery.export_dataset", side_effect=TimeoutError),
                 self.assertRaises(TimeoutError),
             ):
-                run_once(self.client, "test", root)
+                run_once(self.client, "test", root, DATASET)
             self.assertEqual((path / "last.json").read_bytes(), b"last good")
             self.assertFalse((path / "pending.json").exists())
 
@@ -150,8 +182,8 @@ class CollectorTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory, Stubber(self.client) as stub:
             stub.add_response("put_object", {}, self.parameters)
-            with patch("collector.export_dataset", side_effect=collect):
-                run_once(self.client, "test", Path(directory))
+            with patch("app.delivery.export_dataset", side_effect=collect):
+                run_once(self.client, "test", Path(directory), DATASET)
             self.assertEqual(
                 (Path(directory) / DATASET / "last.json").read_bytes(), self.data
             )
@@ -161,8 +193,8 @@ class CollectorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, Stubber(self.client):
             pending = Path(directory) / "pending.json"
             pending.write_bytes(self.data)
-            with patch("collector.MAX_BYTES", 1), self.assertRaises(ValueError):
-                upload(self.client, "test", pending)
+            with patch("app.delivery.MAX_BYTES", 1), self.assertRaises(ValueError):
+                upload(self.client, "test", pending, DATASET)
             self.assertEqual(pending.read_bytes(), self.data)
 
     def test_wrong_or_incomplete_pending_never_reaches_the_bucket(self) -> None:
@@ -186,9 +218,11 @@ class CollectorTests(unittest.TestCase):
                 pending = path / "pending.json"
                 raw = json.dumps({**json.loads(self.data), **changes}).encode()
                 pending.write_bytes(raw)
-                with patch("collector.export_dataset", new_callable=AsyncMock) as fetch:
+                with patch(
+                    "app.delivery.export_dataset", new_callable=AsyncMock
+                ) as fetch:
                     with self.assertRaises(ValueError):
-                        run_once(self.client, "test", root)
+                        run_once(self.client, "test", root, DATASET)
                     fetch.assert_not_awaited()
                 self.assertEqual(pending.read_bytes(), raw)
 
@@ -200,9 +234,11 @@ class CollectorTests(unittest.TestCase):
             path.mkdir()
             with (path / "delivery.lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                with patch("collector.export_dataset", new_callable=AsyncMock) as fetch:
+                with patch(
+                    "app.delivery.export_dataset", new_callable=AsyncMock
+                ) as fetch:
                     with self.assertRaises(BlockingIOError):
-                        run_once(self.client, "test", root)
+                        run_once(self.client, "test", root, DATASET)
                     fetch.assert_not_awaited()
 
 
@@ -251,18 +287,20 @@ class ObservationCollectorTests(unittest.TestCase):
                 },
             )
             with patch(
-                "collector.collect_observations",
+                "app.delivery.collect_observations",
                 new_callable=AsyncMock,
                 return_value=self.payload,
             ):
-                self.assertEqual(deliver_observations(self.client, "test"), key)
+                self.assertEqual(
+                    deliver_observations(self.client, "test", DATASET), key
+                )
             stub.assert_no_pending_responses()
 
     def test_failed_fetch_publishes_nothing(self) -> None:
         """A source failure makes no bucket request."""
         with (
             Stubber(self.client),
-            patch("collector.collect_observations", side_effect=TimeoutError),
+            patch("app.delivery.collect_observations", side_effect=TimeoutError),
             self.assertRaises(TimeoutError),
         ):
-            deliver_observations(self.client, "test")
+            deliver_observations(self.client, "test", DATASET)

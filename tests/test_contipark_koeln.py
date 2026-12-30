@@ -80,9 +80,9 @@ class OperatorTests(unittest.TestCase):
 
     def test_no_observations(self) -> None:
         """Reject observation requests for the registered catalog."""
-        self.assertIs(DATASET, DATASETS["koeln-contipark"])
+        self.assertIs(DATASET, DATASETS["de-koeln-contipark"])
         with self.assertRaisesRegex(SourceError, "does not support observations"):
-            asyncio.run(collect_observations("koeln-contipark"))
+            asyncio.run(collect_observations("de-koeln-contipark"))
 
     def test_access(self) -> None:
         """New restrictions, uncertain closure or a relocated point require review."""

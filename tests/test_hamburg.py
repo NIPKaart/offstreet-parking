@@ -13,12 +13,11 @@ from hamburg import Collection as SourceCollection
 from hamburg import ParkAndRide
 from hamburg.exceptions import UDPHamburgError
 
-import collector
 from app.adapters.germany import hamburg
+from app.delivery import run_once
 from app.export import export_dataset
 from app.observations import collect_observations
 from app.records import Collection, SourceError
-from collector import run_once
 
 
 def facility(**changes: object) -> ParkAndRide:
@@ -95,14 +94,14 @@ class HamburgTests(unittest.TestCase):
             client = client_class.return_value.__aenter__.return_value
             client.park_and_ride_collection = AsyncMock(return_value=result)
             output = Path(directory) / "catalog.json"
-            self.assertEqual(asyncio.run(export_dataset("hamburg", output)), 1)
+            self.assertEqual(asyncio.run(export_dataset("de-hamburg-pr", output)), 1)
             catalog = json.loads(output.read_text())
             self.assertEqual(catalog["dataset"], "de-hamburg-pr")
             self.assertEqual(catalog["selection"], "pr-all")
             self.assertEqual(
                 catalog["source"]["area"]["municipality"]["code"], "02000000"
             )
-            observations = asyncio.run(collect_observations("hamburg"))
+            observations = asyncio.run(collect_observations("de-hamburg-pr"))
             self.assertEqual(observations["dataset"], catalog["dataset"])
             self.assertEqual(
                 observations["records"][0]["external_id"],
@@ -126,10 +125,10 @@ class HamburgTests(unittest.TestCase):
             output = Path(directory) / "catalog.json"
             output.write_text("previous delivery")
             with self.assertRaises(ValueError):
-                asyncio.run(export_dataset("hamburg", output))
+                asyncio.run(export_dataset("de-hamburg-pr", output))
             self.assertEqual(output.read_text(), "previous delivery")
             with self.assertRaises(ValueError):
-                asyncio.run(collect_observations("hamburg"))
+                asyncio.run(collect_observations("de-hamburg-pr"))
 
     def test_failed_source_produces_no_collection(self) -> None:
         """Provider errors become bounded collector failures."""
@@ -158,7 +157,7 @@ class HamburgTests(unittest.TestCase):
             output = Path(directory) / "catalog.json"
             output.write_text("previous delivery")
             with self.assertRaises(ValueError):
-                asyncio.run(export_dataset("hamburg", output))
+                asyncio.run(export_dataset("de-hamburg-pr", output))
             self.assertEqual(output.read_text(), "previous delivery")
 
 
@@ -177,40 +176,15 @@ class HamburgDeliveryTests(unittest.TestCase):
             tempfile.TemporaryDirectory() as directory,
         ):
             with self.assertRaises(OSError):
-                run_once(client, "test", Path(directory), "hamburg")
+                run_once(client, "test", Path(directory), "de-hamburg-pr")
             pending = Path(directory) / "de-hamburg-pr" / "pending.json"
             original = pending.read_bytes()
-            key = run_once(client, "test", Path(directory), "hamburg")
+            key = run_once(client, "test", Path(directory), "de-hamburg-pr")
             self.assertTrue(key.startswith("offstreet/de-hamburg-pr/"))
             self.assertEqual((pending.parent / "last.json").read_bytes(), original)
             self.assertEqual(client.put_object.call_args.kwargs["Body"], original)
             self.assertFalse(pending.exists())
             fetch.assert_awaited_once()
-
-    def test_one_source_failure_does_not_skip_the_other_source(self) -> None:
-        """All-source execution reports failure while delivering healthy sources."""
-        with (
-            patch.dict(
-                collector.os.environ,
-                {
-                    "R2_ENDPOINT": "https://example.test",
-                    "R2_BUCKET": "test",
-                    "AWS_ACCESS_KEY_ID": "test",
-                    "AWS_SECRET_ACCESS_KEY": "test",
-                },
-            ),
-            patch.object(collector.boto3, "client"),
-            patch.object(
-                collector,
-                "deliver_observations",
-                side_effect=["gent-key", SourceError("offline"), "key"],
-            ) as deliver,
-        ):
-            self.assertEqual(collector.main(["--kind", "observations"]), 1)
-            self.assertEqual(
-                [call.args[2] for call in deliver.call_args_list],
-                ["gent", "hamburg", "amsterdam"],
-            )
 
 
 class HamburgIdentityTests(unittest.TestCase):
@@ -249,7 +223,7 @@ class HamburgIdentityTests(unittest.TestCase):
             ),
             self.assertRaisesRegex(ValueError, "different source snapshots"),
         ):
-            asyncio.run(collect_observations("hamburg"))
+            asyncio.run(collect_observations("de-hamburg-pr"))
 
     def test_new_facility_is_delivered_for_core_review(self) -> None:
         """New source records are claims, not collector publication decisions."""
@@ -261,9 +235,9 @@ class HamburgIdentityTests(unittest.TestCase):
             tempfile.TemporaryDirectory() as directory,
         ):
             output = Path(directory) / "catalog.json"
-            asyncio.run(export_dataset("hamburg", output))
+            asyncio.run(export_dataset("de-hamburg-pr", output))
             self.assertEqual(json.loads(output.read_text())["source_count"], 2)
-            observed = asyncio.run(collect_observations("hamburg"))
+            observed = asyncio.run(collect_observations("de-hamburg-pr"))
             self.assertEqual(observed["format"], "nipkaart-offstreet-observations-3")
             self.assertEqual(len(observed["identity_records"]), 2)
 
@@ -282,7 +256,7 @@ class HamburgIdentityTests(unittest.TestCase):
             ),
             self.assertRaises(ValueError),
         ):
-            asyncio.run(collect_observations("hamburg"))
+            asyncio.run(collect_observations("de-hamburg-pr"))
 
     def test_invalid_identity_context_is_rejected(self) -> None:
         """Claims must satisfy catalog geometry and the registered source bounds."""
@@ -304,7 +278,7 @@ class HamburgIdentityTests(unittest.TestCase):
                 ),
                 self.assertRaises(ValueError),
             ):
-                asyncio.run(collect_observations("hamburg"))
+                asyncio.run(collect_observations("de-hamburg-pr"))
 
     def test_duplicate_source_ids_do_not_replace_export(self) -> None:
         """Two upstream records must not silently collapse into one facility."""
@@ -316,10 +290,10 @@ class HamburgIdentityTests(unittest.TestCase):
             output = Path(directory) / "catalog.json"
             output.write_text("previous delivery")
             with self.assertRaises(ValueError):
-                asyncio.run(export_dataset("hamburg", output))
+                asyncio.run(export_dataset("de-hamburg-pr", output))
             self.assertEqual(output.read_text(), "previous delivery")
             with self.assertRaises(ValueError):
-                asyncio.run(collect_observations("hamburg"))
+                asyncio.run(collect_observations("de-hamburg-pr"))
 
 
 class HamburgLiveIdentityTests(unittest.TestCase):
@@ -332,8 +306,8 @@ class HamburgLiveIdentityTests(unittest.TestCase):
         with patch.object(
             hamburg, "fetch_collection", AsyncMock(side_effect=[before, after])
         ) as fetch:
-            first = asyncio.run(collect_observations("hamburg"))
-            second = asyncio.run(collect_observations("hamburg"))
+            first = asyncio.run(collect_observations("de-hamburg-pr"))
+            second = asyncio.run(collect_observations("de-hamburg-pr"))
         self.assertEqual(fetch.await_count, 2)
         self.assertEqual(first["records"][0]["external_id"], "12675697")
         self.assertEqual(second["records"][0]["external_id"], "200")

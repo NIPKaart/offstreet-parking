@@ -16,7 +16,13 @@ class AdapterTests(unittest.TestCase):
 
     def test_registered_capabilities(self) -> None:
         """Only adapters with a real observation method can produce readings."""
-        expected = {"amsterdam", "gent", "hamburg", "duesseldorf", "wuppertal"}
+        expected = {
+            "nl-amsterdam-garages",
+            "be-gent-parking",
+            "de-hamburg-pr",
+            "de-duesseldorf-garages",
+            "de-wuppertal-garages",
+        }
         for key, dataset in DATASETS.items():
             with self.subTest(key=key):
                 self.assertEqual(dataset.supports_observations, key in expected)
@@ -28,11 +34,11 @@ class AdapterTests(unittest.TestCase):
         """A missing observation stream fails before any provider request."""
         with patch("mobidrom.MOBIDROM.parking_collection") as fetch:
             for key in (
-                "koeln",
-                "koeln-contipark",
-                "dortmund",
-                "dortmund-pr",
-                "bielefeld",
+                "de-koeln-garages",
+                "de-koeln-contipark",
+                "de-dortmund-garages",
+                "de-dortmund-pr",
+                "de-bielefeld-garages",
             ):
                 with self.subTest(key=key):
                     self.assertFalse(hasattr(DATASETS[key].source, "observe"))
@@ -63,9 +69,9 @@ class AdapterTests(unittest.TestCase):
                 """Registration must not run this method."""
                 raise AssertionError
 
-        dataset = DATASETS["gent"]
+        dataset = DATASETS["be-gent-parking"]
         for source in (object, SyncCatalog, SyncObservations):
             with self.subTest(source=source), self.assertRaises(TypeError):
                 replace(dataset, source=source)
         with self.assertRaises(ValueError):
-            replace(dataset, source=DATASETS["koeln"].source)
+            replace(dataset, source=DATASETS["de-koeln-garages"].source)

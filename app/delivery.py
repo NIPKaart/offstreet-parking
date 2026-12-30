@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import asyncio
 import base64
 import fcntl
@@ -10,7 +9,6 @@ import hashlib
 import json
 import os
 from datetime import datetime
-from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -18,12 +16,14 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
-from app.datasets import DATASETS, KINDS, Dataset, cities_for
+from app.datasets import DATASETS, Dataset
 from app.export import MAX_BYTES, encode, export_dataset, validate_payload
 from app.observations import collect_observations
 from app.records import SourceError
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from botocore.client import BaseClient
 
 
@@ -54,20 +54,18 @@ def put(client: BaseClient, bucket: str, key: str, data: bytes) -> None:
             raise ValueError(message) from error
 
 
-def delivery_dataset(city: str, kind: str) -> Dataset:
+def delivery_dataset(code: str, kind: str) -> Dataset:
     """Reject disabled deliveries before accessing files or fetching data."""
-    dataset = DATASETS[city]
+    dataset = DATASETS[code]
     if not dataset.enabled_for(kind):
-        msg = f"{city} delivery disabled for {kind}"
+        msg = f"{code} delivery disabled for {kind}"
         raise SourceError(msg)
     return dataset
 
 
-def upload(
-    client: BaseClient, bucket: str, pending: Path, city: str = "amsterdam"
-) -> str:
+def upload(client: BaseClient, bucket: str, pending: Path, code: str) -> str:
     """Validate the persisted catalog and upload exactly those bytes."""
-    dataset = delivery_dataset(city, "catalog")
+    dataset = delivery_dataset(code, "catalog")
     with pending.open("rb") as stream:
         data = stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
@@ -80,11 +78,9 @@ def upload(
     return key
 
 
-def run_once(
-    client: BaseClient, bucket: str, directory: Path, city: str = "amsterdam"
-) -> str:
+def run_once(client: BaseClient, bucket: str, directory: Path, code: str) -> str:
     """Keep the pending catalog until acknowledged; never fetch its replacement."""
-    dataset = delivery_dataset(city, "catalog")
+    dataset = delivery_dataset(code, "catalog")
     directory = directory / dataset.code
     directory.mkdir(parents=True, exist_ok=True)
     with (directory / "delivery.lock").open("a") as lock:
@@ -93,21 +89,19 @@ def run_once(
         if not pending.exists():
             for temporary in directory.glob(".parking-*.tmp"):
                 temporary.unlink()
-            asyncio.run(export_dataset(city, pending))
+            asyncio.run(export_dataset(code, pending))
         sync_directory(directory)
-        key = upload(client, bucket, pending, city)
+        key = upload(client, bucket, pending, code)
         pending.replace(directory / "last.json")
         sync_directory(directory)
         print(f"Delivered {key}", flush=True)
         return key
 
 
-def deliver_observations(
-    client: BaseClient, bucket: str, city: str = "amsterdam"
-) -> str:
+def deliver_observations(client: BaseClient, bucket: str, code: str) -> str:
     """Fetch and upload once; on failure nothing is kept, the next run is newer."""
-    delivery_dataset(city, "observations")
-    payload = asyncio.run(collect_observations(city))
+    delivery_dataset(code, "observations")
+    payload = asyncio.run(collect_observations(code))
     fetched_at = datetime.fromisoformat(payload["fetched_at"])
     key = (
         f"offstreet-observations/{payload['dataset']}/"
@@ -127,29 +121,19 @@ def sync_directory(directory: Path) -> None:
         os.close(descriptor)
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Require R2 credentials and keep credential-bearing errors out of logs."""
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--directory", type=Path, default=Path("/data"))
-    parser.add_argument(
-        "--city",
-        choices=DATASETS,
-        help="Deliver one source; omitted means all sources enabled for this stream.",
-    )
-    parser.add_argument("--kind", choices=KINDS, default="catalog")
-    args = parser.parse_args(argv)
-    cities = cities_for(args.kind)
-    if args.city:
-        if args.city not in cities:
-            parser.error(f"{args.city} delivery disabled for {args.kind}")
-        cities = [args.city]
-    if not cities:
-        return 0
+class ConfigurationError(Exception):
+    """Report invalid non-secret delivery settings."""
+
+
+def deliver(code: str, kind: str, directory: Path) -> bool:
+    """Deliver a single enabled dataset and keep credentials out of errors."""
+    delivery_dataset(code, kind)
     try:
         endpoint = os.environ["R2_ENDPOINT"]
         bucket = os.environ["R2_BUCKET"]
         if not endpoint.startswith("https://") or not bucket:
-            parser.error("R2_ENDPOINT must use HTTPS and R2_BUCKET must be set")
+            msg = "R2_ENDPOINT must use HTTPS and R2_BUCKET must be set"
+            raise ConfigurationError(msg)
         client = boto3.client(
             "s3",
             endpoint_url=endpoint,
@@ -164,28 +148,10 @@ def main(argv: list[str] | None = None) -> int:
                 response_checksum_validation="when_required",
             ),
         )
-        failed = False
-        for city in cities:
-            try:
-                if args.kind == "observations":
-                    deliver_observations(client, bucket, city)
-                else:
-                    run_once(client, bucket, args.directory, city)
-            except (
-                BotoCoreError,
-                ClientError,
-                SourceError,
-                OSError,
-                ValueError,
-                TypeError,
-                KeyError,
-            ) as error:
-                print(
-                    f"{city} {args.kind} failed ({type(error).__name__}); "
-                    "nothing new delivered",
-                    flush=True,
-                )
-                failed = True
+        if kind == "observations":
+            deliver_observations(client, bucket, code)
+        else:
+            run_once(client, bucket, directory, code)
     except (
         BotoCoreError,
         ClientError,
@@ -195,11 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         TypeError,
         KeyError,
     ) as error:
-        parser.exit(
-            1, f"Collector failed ({type(error).__name__}); nothing new delivered\n"
+        print(
+            f"{code} {kind} failed ({type(error).__name__}); nothing new delivered",
+            flush=True,
         )
-    return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+        return False
+    return True

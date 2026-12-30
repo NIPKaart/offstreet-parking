@@ -8,7 +8,7 @@ from examples.garage_catalog import export_garages, run
 if TYPE_CHECKING:
     from pathlib import Path
 
-DATASET = DATASETS["dortmund"]
+DATASET = DATASETS["de-dortmund-garages"]
 
 
 async def export_catalog(output: Path, snapshot: Path | None = None) -> int:

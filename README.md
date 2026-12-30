@@ -60,6 +60,8 @@ Source HTTP and parsing live in the universal packages; this collector selects a
 | [Düsseldorf](docs/duesseldorf.md) | 31 garages, local catalog and observations |
 | [Wuppertal](docs/wuppertal.md) | Five garages, local catalog and observations |
 
+Run `uv run offstreet list` offline to find a dataset code and its supported streams. Filter the list with `--country DE`, add `--json` for scripts or inspect attribution with `uv run offstreet info de-bielefeld-garages`. Use `validate` to check a delivery in memory, `export` to save a local file or `collect` to deliver an enabled stream to private R2. The two Compose services run `offstreet schedule` and select eligible datasets from the same register.
+
 See [sources](docs/sources.md) for coverage and limitations, and [operations](docs/operations.md) for local exports and R2 commands.
 
 ## Contributing

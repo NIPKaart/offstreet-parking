@@ -4,7 +4,7 @@ For [#704](https://github.com/NIPKaart/offstreet-parking/issues/704), **keep bot
 
 ## Published client check ([#732](https://github.com/NIPKaart/offstreet-parking/issues/732))
 
-The offline replay uses [mobidrom 0.1.0](https://github.com/NIPKaart/python-mobidrom/releases/tag/v0.1.0) from the locked `cities` group. Run `uv sync --locked` and `uv run python -m unittest tests.test_nrw`. The client parses the saved publication. The trial applies the local selection and general occupancy rules.
+The offline replay uses [mobidrom 0.1.0](https://github.com/NIPKaart/python-mobidrom/releases/tag/v0.1.0) from the locked runtime dependencies. Run `uv sync --locked` and `uv run python -m unittest tests.test_nrw`. The client parses the saved publication. The trial applies the local selection and general occupancy rules.
 
 On 2026-12-29 all four [saved responses](../tests/fixtures/nrw/README.md) produced the same catalog, observations and metrics as [#731](https://github.com/NIPKaart/offstreet-parking/pull/731). Each Düsseldorf snapshot selected 63 of 73 rows and each Köln snapshot selected 32 of 41. Two snapshot fields are new. `publication_time` keeps the exact source string, separate from the filename's retrieval time and each site's update time. `complete` remains null, even when counts agree. For example, replacing one ID can leave the row count unchanged while reducing the intersection across snapshots.
 
