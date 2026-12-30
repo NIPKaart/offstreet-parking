@@ -17,7 +17,7 @@ dependencies = [
     "rich>=15.0.0",
     "typer>=0.31.1",
     "brussel==2.0.0",
-    "liege",
+    "liege==2.0.1",
 ]
 
 [project.scripts]
@@ -48,9 +48,6 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-root = ""
 module-name = "app"
-
-[tool.uv.sources]
-liege = { git = "https://github.com/klaasnicolaas/python-liege.git", rev = "886093a4646caa7b8defcc5066dfea3d206c7587" }
 
 [tool.pytest.ini_options]
 addopts = "--disable-socket --allow-unix-socket"
