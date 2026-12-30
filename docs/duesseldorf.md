@@ -1,6 +1,6 @@
 # Düsseldorf garage review
 
-Reviewed on 2026-12-29 for [#734](https://github.com/NIPKaart/offstreet-parking/issues/734). The local pilot covers 31 public garages in Düsseldorf (DE-NW, de-ags 05111000). The municipal [parking guidance system](https://www.duesseldorf.de/verkehrsmanagement/mobil-in-duesseldorf/mit-dem-auto/parken-in-duesseldorf) also reports district totals and other facility types. Only the exact set below can be marked complete.
+Reviewed on 2026-12-29 for [#734](https://github.com/NIPKaart/offstreet-parking/issues/734). The adapter covers 31 public garages in Düsseldorf (DE-NW, de-ags 05111000). The municipal [parking guidance system](https://www.duesseldorf.de/verkehrsmanagement/mobil-in-duesseldorf/mit-dem-auto/parken-in-duesseldorf) also reports district totals and other facility types. Only the exact set below can be marked complete.
 
 ## Reproduce the core handoff
 
@@ -15,7 +15,7 @@ uv run python -m examples.duesseldorf --directory /tmp/dus-live
 
 The first command after installation replays the saved response with its original UTC retrieval time. The second fetches [Parkplätze Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf) once. Each run generates new delivery UUIDs. Give core the matching `catalog.json` and `observations.json` for local import testing. Both use [v3](formats.md) with `de-duesseldorf-garages` / `reviewed-garages`. The catalog records are exactly the observation identity records. Preserve the source block including attribution to Landeshauptstadt Düsseldorf under [DL-DE-BY 2.0](https://www.govdata.de/dl-de/by-2-0).
 
-The local command has no upload step. Adding this dataset to `DATASETS` would start another daily catalog and a two-minute observation job (721 scheduled fetches per day before retries). Keep registration separate until core has checked identity overlap, approved the source and confirmed import behavior and the polling budget. No production acceptance is implied.
+The local command has no upload step. Enabling both delivery streams would start another daily catalog and a two-minute observation job (721 scheduled fetches per day before retries). Keep both streams disabled until core has checked identity overlap, approved the source and confirmed import behavior and the polling budget. No production acceptance is implied.
 
 ## Selection evidence
 

@@ -1,4 +1,4 @@
-"""Register deliverable datasets separately from source-specific HTTP clients."""
+"""Register datasets independently of delivery settings."""
 
 from __future__ import annotations
 
@@ -6,7 +6,16 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from app.cities.belgium import gent
-from app.cities.germany import contipark_koeln, dortmund, hamburg, koeln
+from app.cities.germany import (
+    bielefeld,
+    contipark_koeln,
+    dortmund,
+    dortmund_pr,
+    duesseldorf,
+    hamburg,
+    koeln,
+    wuppertal,
+)
 from app.cities.netherlands import amsterdam
 
 if TYPE_CHECKING:
@@ -74,7 +83,25 @@ class Dataset:
     selection: str
     source: Callable[[], Source]
     description: SourceDescription
-    observations_enabled: bool
+    supports_observations: bool = False
+    catalog_enabled: bool = False
+    observations_enabled: bool = False
+
+    def __post_init__(self) -> None:
+        """Only enable readings for a supported source with a catalog."""
+        if self.observations_enabled and not (
+            self.supports_observations and self.catalog_enabled
+        ):
+            msg = f"{self.code} requires observation support and catalog delivery"
+            raise ValueError(msg)
+
+    def enabled_for(self, kind: str) -> bool:
+        """Apply the same delivery policy to scheduling, batches and retries."""
+        if kind == "catalog":
+            return self.catalog_enabled
+        if kind == "observations":
+            return self.observations_enabled
+        raise ValueError(kind)
 
 
 DATASETS = {
@@ -82,6 +109,8 @@ DATASETS = {
         code="be-gent-parking",
         selection="live-facilities-all",
         source=gent.Municipality,
+        supports_observations=True,
+        catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
             name="Gent realtime parkeervoorzieningen",
@@ -107,6 +136,8 @@ DATASETS = {
         code="de-hamburg-pr",
         selection="pr-all",
         source=hamburg.Municipality,
+        supports_observations=True,
+        catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
             name="Hamburg Park + Ride Anlagen",
@@ -136,6 +167,8 @@ DATASETS = {
         selection="car-garages-and-pr",
         source=amsterdam.Municipality,
         # Licence and terms verified on data.overheid.nl on 2026-09-28.
+        supports_observations=True,
+        catalog_enabled=True,
         observations_enabled=True,
         description=SourceDescription(
             name="Amsterdam parkeergarages en P+R",
@@ -159,7 +192,7 @@ DATASETS = {
         code="de-koeln-garages",
         selection="reviewed-garages",
         source=koeln.Municipality,
-        observations_enabled=False,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Köln",
             publisher="Stadt Köln",
@@ -185,7 +218,7 @@ DATASETS = {
         code="de-koeln-contipark",
         selection="reviewed-garages",
         source=contipark_koeln.Contipark,
-        observations_enabled=False,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Contipark",
             publisher=(
@@ -214,7 +247,7 @@ DATASETS = {
         code="de-dortmund-garages",
         selection="reviewed-garages",
         source=dortmund.Municipality,
-        observations_enabled=False,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Dortmund",
             publisher="Stadt Dortmund",
@@ -236,6 +269,109 @@ DATASETS = {
             expected_interval_hours=24,
         ),
     ),
+    "duesseldorf": Dataset(
+        code="de-duesseldorf-garages",
+        selection="reviewed-garages",
+        source=duesseldorf.Municipality,
+        supports_observations=True,
+        description=SourceDescription(
+            name="Parkplätze Düsseldorf",
+            publisher="Landeshauptstadt Düsseldorf",
+            source_url=duesseldorf.GARAGES.feed.value,
+            licence="DL-DE-BY-2.0",
+            terms_url="https://www.govdata.de/dl-de/by-2-0",
+            attribution=(
+                "Landeshauptstadt Düsseldorf, Parkplätze Düsseldorf (MOBIDROM), "
+                "Datenlizenz Deutschland - Namensnennung - Version 2.0 "
+                "(https://www.govdata.de/dl-de/by-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05111000",
+            municipality_name="Düsseldorf",
+            bounds=duesseldorf.GARAGES.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
+    "wuppertal": Dataset(
+        code="de-wuppertal-garages",
+        selection="reviewed-garages",
+        source=wuppertal.Municipality,
+        supports_observations=True,
+        description=SourceDescription(
+            name="Parkplätze Wuppertal",
+            publisher="Stadt Wuppertal",
+            source_url=wuppertal.GARAGES.feed.value,
+            licence="DL-DE-ZERO-2.0",
+            terms_url="https://www.govdata.de/dl-de/zero-2-0",
+            attribution=(
+                "Stadt Wuppertal, Parkplätze Wuppertal (MOBIDROM), "
+                "Datenlizenz Deutschland - Zero - Version 2.0 "
+                "(https://www.govdata.de/dl-de/zero-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05124000",
+            municipality_name="Wuppertal",
+            bounds=wuppertal.GARAGES.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
+    "dortmund-pr": Dataset(
+        code="de-dortmund-pr",
+        selection="pr-all",
+        source=dortmund_pr.ParkAndRide,
+        description=SourceDescription(
+            name="Park+Ride Dortmund",
+            publisher="Stadt Dortmund",
+            source_url=dortmund_pr.SITES.feed.value,
+            licence="DL-DE-ZERO-2.0",
+            terms_url="https://www.govdata.de/dl-de/zero-2-0",
+            attribution=(
+                "Stadt Dortmund, Park+Ride Dortmund (MOBIDROM), "
+                "Datenlizenz Deutschland - Zero - Version 2.0 "
+                "(https://www.govdata.de/dl-de/zero-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05913000",
+            municipality_name="Dortmund",
+            bounds=dortmund_pr.SITES.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
+    "bielefeld": Dataset(
+        code="de-bielefeld-garages",
+        selection="reviewed-garages",
+        source=bielefeld.Municipality,
+        description=SourceDescription(
+            name="Parkplätze Bielefeld",
+            publisher="Stadt Bielefeld",
+            source_url=bielefeld.SITES.feed.value,
+            licence="CC-BY-4.0",
+            terms_url="https://creativecommons.org/licenses/by/4.0/",
+            attribution=(
+                "Stadt Bielefeld, Parkplätze Bielefeld (MOBIDROM), "
+                "https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/"
+                "parkplaetze-bielefeld, "
+                "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05711000",
+            municipality_name="Bielefeld",
+            bounds=bielefeld.SITES.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
 }
 
 
@@ -243,11 +379,7 @@ KINDS = ("catalog", "observations")
 
 
 def cities_for(kind: str) -> list[str]:
-    """Every registered dataset delivers a catalog. Observations require opt-in."""
-    if kind == "catalog":
-        return list(DATASETS)
-    if kind == "observations":
-        return [
-            city for city, dataset in DATASETS.items() if dataset.observations_enabled
-        ]
-    raise ValueError(kind)
+    """List only datasets enabled for delivery of this stream."""
+    if kind not in KINDS:
+        raise ValueError(kind)
+    return [city for city, dataset in DATASETS.items() if dataset.enabled_for(kind)]

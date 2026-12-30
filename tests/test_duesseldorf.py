@@ -28,7 +28,8 @@ class DuesseldorfTests(unittest.TestCase):
 
     def test_local_pair(self) -> None:
         """Both fixtures must produce matching identities and complete selections."""
-        self.assertNotIn(DATASET.code, {dataset.code for dataset in DATASETS.values()})
+        self.assertIs(DATASET, DATASETS["duesseldorf"])
+        self.assertFalse(DATASET.catalog_enabled)
         self.assertEqual(len(FILES), 2)
         with TemporaryDirectory() as tmp:
             directory = Path(tmp)
