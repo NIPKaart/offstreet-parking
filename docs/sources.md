@@ -7,10 +7,11 @@ Source HTTP and parsing belong to the universal packages; the collector maps the
 | Amsterdam | `nl-amsterdam-garages` / `car-garages-and-pr` | `odp-amsterdam.all_garages(vehicle="car")`: complete feed without pagination. |
 | Hamburg | `de-hamburg-pr` / `pr-all` | `hamburg.park_and_ride_collection()`: count/ID-verified pagination. |
 | Gent | `be-gent-parking` / `live-facilities-all` | `odp_gent.parking_collection()`: count/ID-verified pagination of the unified live feed. |
+| Dortmund | `de-dortmund-garages` / `reviewed-garages` | [13 municipal garages](dortmund.md), catalog only. |
 | Köln | `de-koeln-garages` / `reviewed-garages` | [31 municipal garages](koeln.md), catalog only. |
 | Köln · Contipark | `de-koeln-contipark` / `reviewed-garages` | [Six additional garages](operators.md), catalog only. |
 
-The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md) pilots use `mobidrom==0.1.0` for paired local exports. [Dortmund](dortmund.md) has a local catalog only. Only the two Köln catalog selections are registered for NRW.
+The [NRW trial](nrw-parking.md) evaluates saved Düsseldorf and Köln snapshots locally. The [Düsseldorf](duesseldorf.md) and [Wuppertal](wuppertal.md) pilots use `mobidrom==0.1.0` for paired local exports. Only Dortmund and the two Köln catalog selections are registered for NRW.
 
 ## Amsterdam
 
@@ -72,7 +73,7 @@ Checked 2026-12-29 using [mobidrom 0.1.0](https://github.com/NIPKaart/python-mob
 | Distribution and provider | Scope and route | Evidence from the sample (UTC) |
 | --- | --- | --- |
 | [Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf) · Stadt Düsseldorf · BY | Primary for reviewed Düsseldorf garages under [#734](https://github.com/NIPKaart/offstreet-parking/issues/734). Keep district totals, P+R and the [trial holds](nrw-parking.md#düsseldorf) outside that selection. | Published 15:00 on Dec 29. 73 rows, 39 site free counts. Earlier reads ranged from 50 to 73 rows. |
-| [Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkpltaeze-dortmund) · Stadt Dortmund · Zero | [13 independently classified garages](dortmund.md) from 20 records. Local only. | Dec 30 checks found 19 stale readings and one missing clock in both distributions. |
+| [Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkpltaeze-dortmund) · Stadt Dortmund · Zero | [13 independently classified garages](dortmund.md) from 20 records. Daily catalog only. | Dec 30 checks found 19 stale readings and one missing clock in both distributions. |
 | [Wuppertal](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-wuppertal) · Stadt Wuppertal · Zero | [Five public garages](wuppertal.md) for local review. Exclude all assignments and avoid parallel operator imports. | 29 Dec 23:41–23:45 UTC, 61 IDs matched the bundle, 26 had general counts. |
 | [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln) · Stadt Köln · Zero | [31 reviewed garages](koeln.md) from a fixed roster of 41. Municipal catalog only. | Dec 30 maintenance warning. No observations until the city restores reliable readings. |
 | [APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa) · APCOA Deutschland GmbH · BY | [Operator comparison](operators.md). Hold pending identity and type review. | Published 13:00 on Dec 29. 81 rows with update times, no general free counts. |

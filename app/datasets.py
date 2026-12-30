@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from app.cities.belgium import gent
-from app.cities.germany import contipark_koeln, hamburg, koeln
+from app.cities.germany import contipark_koeln, dortmund, hamburg, koeln
 from app.cities.netherlands import amsterdam
 
 if TYPE_CHECKING:
@@ -207,6 +207,32 @@ DATASETS = {
             municipality_code="05315000",
             municipality_name="Köln",
             bounds=contipark_koeln.GARAGES.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
+    "dortmund": Dataset(
+        code="de-dortmund-garages",
+        selection="reviewed-garages",
+        source=dortmund.Municipality,
+        observations_enabled=False,
+        description=SourceDescription(
+            name="Parkplätze Dortmund",
+            publisher="Stadt Dortmund",
+            source_url=dortmund.GARAGES.feed.value,
+            licence="DL-DE-ZERO-2.0",
+            terms_url="https://www.govdata.de/dl-de/zero-2-0",
+            attribution=(
+                "Stadt Dortmund, Parkplätze Dortmund (MOBIDROM), "
+                "Datenlizenz Deutschland - Zero - Version 2.0 "
+                "(https://www.govdata.de/dl-de/zero-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05913000",
+            municipality_name="Dortmund",
+            bounds=dortmund.GARAGES.bounds,
             expected_interval_hours=24,
         ),
     ),
