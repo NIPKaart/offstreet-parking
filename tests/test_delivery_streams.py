@@ -26,6 +26,7 @@ CATALOG_ONLY = {
     "de-koeln-garages": 31,
     "de-koeln-contipark": 6,
     "de-dortmund-garages": 13,
+    "de-wuppertal-garages": 5,
 }
 CATALOGS = (*OBSERVATIONS, *CATALOG_ONLY)
 LOCAL = DATASETS.keys() - set(CATALOGS)

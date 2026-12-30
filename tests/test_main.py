@@ -51,7 +51,7 @@ class CommandTests(unittest.TestCase):
         states = {row["dataset"]: (row["catalog"], row["observations"]) for row in rows}
         self.assertEqual(states["de-dortmund-pr"], ("local-only", "unsupported"))
         self.assertEqual(states["de-dortmund-garages"], ("enabled", "unsupported"))
-        self.assertEqual(states["de-wuppertal-garages"], ("local-only", "local-only"))
+        self.assertEqual(states["de-wuppertal-garages"], ("enabled", "local-only"))
         self.assertEqual(states["de-hamburg-pr"], ("enabled", "enabled"))
         self.assertEqual(
             json.loads(filtered.stdout), [r for r in rows if r["country"] == "DE"]

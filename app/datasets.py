@@ -304,6 +304,7 @@ DATASETS = register(
         code="de-wuppertal-garages",
         selection="reviewed-garages",
         source=wuppertal.Municipality,
+        catalog_enabled=True,
         description=SourceDescription(
             name="Parkplätze Wuppertal",
             publisher="Stadt Wuppertal",
