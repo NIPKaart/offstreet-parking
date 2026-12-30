@@ -57,6 +57,8 @@ See [sources](docs/sources.md) for coverage and limitations, and [operations](do
 
 The [Düsseldorf pilot](docs/duesseldorf.md) exports 31 reviewed garages locally for core review.
 
+The [Dortmund pilot](docs/dortmund.md) exports 13 reviewed garages locally without occupancy.
+
 ## Contributing
 
 Would you like to contribute to the development of this project? Then read the prepared [contribution guidelines](CONTRIBUTING.md) and go ahead!
