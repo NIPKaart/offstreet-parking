@@ -14,6 +14,7 @@ DATASET = Dataset(
     code="de-duesseldorf-garages",
     selection="reviewed-garages",
     source=Municipality,
+    observations_enabled=True,
     description=SourceDescription(
         name="Parkplätze Düsseldorf",
         publisher="Landeshauptstadt Düsseldorf",

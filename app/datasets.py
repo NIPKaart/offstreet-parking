@@ -74,6 +74,7 @@ class Dataset:
     selection: str
     source: Callable[[], Source]
     description: SourceDescription
+    observations_enabled: bool
 
 
 DATASETS = {
@@ -81,6 +82,7 @@ DATASETS = {
         code="be-gent-parking",
         selection="live-facilities-all",
         source=gent.Municipality,
+        observations_enabled=True,
         description=SourceDescription(
             name="Gent realtime parkeervoorzieningen",
             publisher="Mobiliteitsbedrijf Gent",
@@ -105,6 +107,7 @@ DATASETS = {
         code="de-hamburg-pr",
         selection="pr-all",
         source=hamburg.Municipality,
+        observations_enabled=True,
         description=SourceDescription(
             name="Hamburg Park + Ride Anlagen",
             publisher=(
@@ -133,6 +136,7 @@ DATASETS = {
         selection="car-garages-and-pr",
         source=amsterdam.Municipality,
         # Licence and terms verified on data.overheid.nl on 2026-09-28.
+        observations_enabled=True,
         description=SourceDescription(
             name="Amsterdam parkeergarages en P+R",
             publisher="Gemeente Amsterdam",
@@ -152,3 +156,17 @@ DATASETS = {
         ),
     ),
 }
+
+
+KINDS = ("catalog", "observations")
+
+
+def cities_for(kind: str) -> list[str]:
+    """Every registered dataset delivers a catalog. Observations require opt-in."""
+    if kind == "catalog":
+        return list(DATASETS)
+    if kind == "observations":
+        return [
+            city for city, dataset in DATASETS.items() if dataset.observations_enabled
+        ]
+    raise ValueError(kind)

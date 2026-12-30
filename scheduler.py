@@ -12,7 +12,7 @@ from threading import Event
 from time import monotonic
 from typing import TYPE_CHECKING
 
-from app.datasets import DATASETS
+from app.datasets import KINDS, cities_for
 
 if TYPE_CHECKING:
     from types import FrameType
@@ -43,10 +43,22 @@ def run_command(command: list[str], timeout: int, stopped: Event) -> bool:
                     process.wait()
 
 
+def scheduled_commands(command: list[str]) -> dict[str, list[str]]:
+    """Read the collector's stream without changing its command or other options."""
+    parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    parser.add_argument("--kind", choices=KINDS, default="catalog")
+    args, _ = parser.parse_known_args(command)
+    return {city: [*command, "--city", city] for city in cities_for(args.kind)}
+
+
 def schedule(
     commands: dict[str, list[str]], interval: int, timeout: int, stopped: Event
 ) -> None:
     """Run sources serially, retaining an independent retry deadline per dataset."""
+    if not commands:
+        LOGGER.info("No datasets enabled for this stream, waiting for shutdown")
+        stopped.wait()
+        return
     next_runs = dict.fromkeys(commands, 0.0)
     while not stopped.is_set():
         for city, command in commands.items():
@@ -98,8 +110,7 @@ def main() -> None:
     try:
         with args.lock.open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            commands = {city: [*command, "--city", city] for city in DATASETS}
-            schedule(commands, args.interval, args.timeout, stopped)
+            schedule(scheduled_commands(command), args.interval, args.timeout, stopped)
     except OSError as error:
         parser.exit(1, f"Scheduler unavailable: {error}\n")
 

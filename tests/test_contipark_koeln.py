@@ -81,11 +81,11 @@ class OperatorTests(unittest.TestCase):
             self.assertIn(row["external_id"], GARAGES.expected)
 
     def test_no_observations(self) -> None:
-        """Demonstrate why automatic registration would fail the second stream."""
+        """Reject manual observation requests even if the pilot is registered."""
         self.assertNotIn(DATASET.code, {d.code for d in DATASETS.values()})
         with (
             patch.dict(DATASETS, {"pilot": DATASET}),
-            self.assertRaisesRegex(SourceError, "no dated occupancy"),
+            self.assertRaisesRegex(SourceError, "does not support observations"),
         ):
             asyncio.run(collect_observations("pilot"))
 

@@ -14,6 +14,7 @@ DATASET = Dataset(
     code="de-koeln-garages",
     selection="reviewed-garages",
     source=Municipality,
+    observations_enabled=False,
     description=SourceDescription(
         name="Parkplätze Köln",
         publisher="Stadt Köln",

@@ -68,4 +68,4 @@ Compare both operator feeds to the 31 [Düsseldorf](duesseldorf.md) and 31 [Köl
 
 ## Delivery gate
 
-Both [Compose services](../compose.yaml) invoke the [scheduler](../scheduler.py) over every DATASETS key. The observation job would call observe() on a catalog-only source and retry failures. The test exercises this path with temporary registration. Leave the pilot out of DATASETS until scheduling can select streams independently. Never generate an empty or fabricated observation. No R2 upload or production approval.
+The [scheduler](operations.md#catalog-only-registration) skips this dataset for observations when registered. The pilot has `observations_enabled=False` and remains outside DATASETS. No R2 upload or production approval.
