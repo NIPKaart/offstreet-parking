@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from app.cities.belgium import gent
-from app.cities.germany import hamburg
+from app.cities.germany import contipark_koeln, hamburg, koeln
 from app.cities.netherlands import amsterdam
 
 if TYPE_CHECKING:
@@ -152,6 +152,61 @@ DATASETS = {
             municipality_code="GM0363",
             municipality_name="Amsterdam",
             bounds=(4.65, 52.2, 5.15, 52.5),
+            expected_interval_hours=24,
+        ),
+    ),
+    "koeln": Dataset(
+        code="de-koeln-garages",
+        selection="reviewed-garages",
+        source=koeln.Municipality,
+        observations_enabled=False,
+        description=SourceDescription(
+            name="Parkplätze Köln",
+            publisher="Stadt Köln",
+            source_url=koeln.GARAGES.feed.value,
+            licence="DL-DE-ZERO-2.0",
+            terms_url="https://www.govdata.de/dl-de/zero-2-0",
+            attribution=(
+                "Stadt Köln, Parkplätze Köln (MOBIDROM), "
+                "Datenlizenz Deutschland - Zero - Version 2.0 "
+                "(https://www.govdata.de/dl-de/zero-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05315000",
+            municipality_name="Köln",
+            bounds=koeln.GARAGES.bounds,
+            expected_interval_hours=24,
+        ),
+    ),
+    "koeln-contipark": Dataset(
+        code="de-koeln-contipark",
+        selection="reviewed-garages",
+        source=contipark_koeln.Contipark,
+        observations_enabled=False,
+        description=SourceDescription(
+            name="Parkplätze Contipark",
+            publisher=(
+                "Contipark Parkgaragen GmbH und Contipark International Parking GmbH"
+            ),
+            source_url=contipark_koeln.GARAGES.feed.value,
+            licence="DL-DE-BY-2.0",
+            terms_url="https://www.govdata.de/dl-de/by-2-0",
+            attribution=(
+                "Contipark Parkgaragen GmbH und Contipark International Parking GmbH, "
+                "Parkplätze Contipark (MOBIDROM), "
+                "Datenlizenz Deutschland - Namensnennung - Version 2.0 "
+                "(https://www.govdata.de/dl-de/by-2-0), "
+                "durch NIPKaart ausgewählt und normalisiert."
+            ),
+            country="DE",
+            subdivision="DE-NW",
+            municipality_scheme="de-ags",
+            municipality_code="05315000",
+            municipality_name="Köln",
+            bounds=contipark_koeln.GARAGES.bounds,
             expected_interval_hours=24,
         ),
     ),

@@ -28,7 +28,7 @@ class KoelnTests(unittest.TestCase):
 
     def test_catalog(self) -> None:
         """Only fixed identities survive changes in occupancy."""
-        self.assertNotIn(DATASET.code, {d.code for d in DATASETS.values()})
+        self.assertIs(DATASET, DATASETS["koeln"])
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "catalog.json"
             for file in FILES:

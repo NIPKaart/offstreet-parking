@@ -1,4 +1,4 @@
-"""Replay both operator feeds and keep the Köln pilot catalog-only."""
+"""Replay both operator feeds and keep the Köln selection catalog-only."""
 
 import asyncio
 import json
@@ -7,7 +7,6 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
 
 from mobidrom import ParkingFeed
 
@@ -81,13 +80,10 @@ class OperatorTests(unittest.TestCase):
             self.assertIn(row["external_id"], GARAGES.expected)
 
     def test_no_observations(self) -> None:
-        """Reject manual observation requests even if the pilot is registered."""
-        self.assertNotIn(DATASET.code, {d.code for d in DATASETS.values()})
-        with (
-            patch.dict(DATASETS, {"pilot": DATASET}),
-            self.assertRaisesRegex(SourceError, "does not support observations"),
-        ):
-            asyncio.run(collect_observations("pilot"))
+        """Reject observation requests for the registered catalog."""
+        self.assertIs(DATASET, DATASETS["koeln-contipark"])
+        with self.assertRaisesRegex(SourceError, "does not support observations"):
+            asyncio.run(collect_observations("koeln-contipark"))
 
     def test_access(self) -> None:
         """New restrictions, uncertain closure or a relocated point require review."""
