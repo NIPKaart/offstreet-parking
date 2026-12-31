@@ -40,9 +40,9 @@ Pass the dataset code after the command. Short options include `-c` for `--count
 
 1. Review the exact selection, stable IDs, bounds, overlap and reuse rights. Register the original publisher, URL, licence, terms, required attribution and changes. Document limits and dated evidence in the [source notes](sources.md) linked to the adapter.
 2. Keep HTTP and parsing in the source package. Pin its version in `pyproject.toml` and update `uv.lock`. Put selection and mapping in a [country adapter](../app/adapters/), sharing provider logic in [providers](../app/providers/). Implement async `collect()` for a complete catalog. Add async `observe()` only for verified observations. Preserve unknown measurements and times.
-3. Add a unique dataset code and source URL/selection pair to [DATASETS](../app/datasets.py). Registration schedules daily catalog delivery on deployment. Leave observations off by default. Check `list` and `info`, then validate and export each supported stream locally.
+3. Add a unique dataset code and source URL/selection pair to [DATASETS](../app/datasets.py). New datasets default to `candidate` for local validation and export. A `rejected` dataset is also blocked from local CLI retrieval. Both states block scheduling, manual delivery and retries. Leave observations off by default. Check `list` and `info`, then validate and export each supported stream locally.
 4. Reuse the reviewed MOBIDROM fixture for the feed or pin a new UTC-named publication in [PUBLICATIONS](../tests/samples.py). For another provider, supply its response in [offline_dataset](../tests/conftest.py). Run `uv run python -m pytest tests/test_snapshots.py --snapshot-update` and review the diff for IDs, coordinates, attribution, counts and unknowns versus zero. Run `uv run python -m pytest` without updating snapshots.
-5. Review the catalog before merging. Set `observations_enabled=True` only after separate review of `observe()`, measurement times and polling limits. Check pending files, rebuild the services and verify the expected R2 keys for each stream. Track production acceptance separately.
+5. Apply the [shared admission policy](https://github.com/NIPKaart/core/blob/main/docs/development/integration-contracts.md#admission-policy-for-external-parking-data) here. Record evidence, reuse rights and the decision in the source issue or PR. Set `admission="active"` only after catalog acceptance. Set `observations_enabled=True` only after separate review of `observe()`, measurement times and polling limits. Check pending files, rebuild the services and verify the expected R2 keys for each stream. Track production acceptance separately.
 
 ## Delivery
 
@@ -62,10 +62,10 @@ docker compose up -d --build
 
 `compose.yaml` runs two independent services on one volume. Each has its own lock and a deadline for each run:
 
-- `collector`: all registered catalogs every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
+- `collector`: all active catalogs every `COLLECTOR_INTERVAL_SECONDS` (default 86,400); retries after at most 5 minutes.
 - `observations`: explicitly enabled observations every `OBSERVATION_INTERVAL_SECONDS` (default 120).
 
-The image entry point is `offstreet`. Each service runs `schedule` and starts one finite `offstreet collect DATASET --kind STREAM` command per enabled dataset, with a separate retry deadline per dataset and a shared-volume lock per stream. Catalog pending/last files remain under their dataset folders; Amsterdam's existing paths stay intact. A failed Hamburg command does not prevent the scheduler from trying Amsterdam and cannot replace its pending catalog.
+The image entry point is `offstreet`. Each service runs `schedule` and starts one finite `offstreet collect DATASET --kind STREAM` command per enabled dataset, with a separate retry deadline per dataset and a shared-volume lock per stream. Catalog pending/last files remain under their dataset folders; Amsterdam's existing paths stay intact. Disabling a dataset leaves its pending files untouched.
 
 ### Recovery and rollback
 

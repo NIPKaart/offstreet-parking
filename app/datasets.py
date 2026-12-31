@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from inspect import iscoroutinefunction
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from app.adapters import CatalogSource, ObservationSource
 from app.adapters.belgium import brussel, gent, liege
@@ -67,6 +67,9 @@ class SourceDescription:
         }
 
 
+Admission = Literal["candidate", "active", "rejected"]
+
+
 @dataclass(frozen=True)
 class Dataset:
     """One delivery identity, selection and isolated collector state location."""
@@ -75,6 +78,7 @@ class Dataset:
     selection: str
     source: type[CatalogSource]
     description: SourceDescription
+    admission: Admission = "candidate"
     observations_enabled: bool = False
 
     def __post_init__(self) -> None:
@@ -101,9 +105,9 @@ class Dataset:
     def enabled_for(self, kind: str) -> bool:
         """Apply the same delivery policy to scheduling, collection and retries."""
         if kind == "catalog":
-            return True
+            return self.admission == "active"
         if kind == "observations":
-            return self.observations_enabled
+            return self.admission == "active" and self.observations_enabled
         raise ValueError(kind)
 
 
@@ -138,6 +142,7 @@ def nrw_dataset(  # noqa: PLR0913 - keep attribution and area fields explicit
     licence: str,
     municipality: str,
     ags: str,
+    admission: Admission = "candidate",
     selection: str = "reviewed-garages",
     attribution_url: str | None = None,
 ) -> Dataset:
@@ -146,6 +151,7 @@ def nrw_dataset(  # noqa: PLR0913 - keep attribution and area fields explicit
     reference = f"{attribution_url}, " if attribution_url else ""
     return Dataset(
         code=code,
+        admission=admission,
         selection=selection,
         source=source,
         description=SourceDescription(
@@ -172,6 +178,7 @@ def nrw_dataset(  # noqa: PLR0913 - keep attribution and area fields explicit
 DATASETS = register(
     Dataset(
         code="be-brussel-garages",
+        admission="active",
         selection="reviewed-garages",
         source=brussel.Municipality,
         description=SourceDescription(
@@ -197,6 +204,7 @@ DATASETS = register(
     ),
     Dataset(
         code="be-liege-garages",
+        admission="active",
         selection="reviewed-garages",
         source=liege.Municipality,
         description=SourceDescription(
@@ -222,6 +230,7 @@ DATASETS = register(
     ),
     Dataset(
         code="be-gent-parking",
+        admission="active",
         selection="live-facilities-all",
         source=gent.Municipality,
         observations_enabled=True,
@@ -246,9 +255,9 @@ DATASETS = register(
     ),
     Dataset(
         code="de-hamburg-pr",
+        admission="rejected",  # See #800.
         selection="pr-all",
         source=hamburg.Municipality,
-        observations_enabled=True,
         description=SourceDescription(
             name="Hamburg Park + Ride Anlagen",
             publisher=(
@@ -273,6 +282,7 @@ DATASETS = register(
     ),
     Dataset(
         code="nl-amsterdam-garages",
+        admission="active",
         selection="car-garages-and-pr",
         source=amsterdam.Municipality,
         # Licence and terms verified on data.overheid.nl on 2026-09-28.
@@ -296,6 +306,7 @@ DATASETS = register(
     ),
     Dataset(
         code="de-muenster-garages",
+        admission="active",
         selection="pls-garages",
         source=muenster.Municipality,
         description=SourceDescription(
@@ -323,6 +334,7 @@ DATASETS = register(
     nrw_dataset(
         "de-koeln-garages",
         koeln.Municipality,
+        admission="active",
         name="Parkplätze Köln",
         publisher="Stadt Köln",
         licence="DL-DE-ZERO-2.0",
@@ -332,6 +344,7 @@ DATASETS = register(
     nrw_dataset(
         "de-koeln-contipark",
         contipark_koeln.Contipark,
+        admission="active",
         name="Parkplätze Contipark",
         publisher="Contipark Parkgaragen GmbH und Contipark International Parking GmbH",
         licence="DL-DE-BY-2.0",
@@ -341,6 +354,7 @@ DATASETS = register(
     nrw_dataset(
         "de-dortmund-garages",
         dortmund.Municipality,
+        admission="active",
         name="Parkplätze Dortmund",
         publisher="Stadt Dortmund",
         licence="DL-DE-ZERO-2.0",
@@ -350,6 +364,7 @@ DATASETS = register(
     nrw_dataset(
         "de-duesseldorf-garages",
         duesseldorf.Municipality,
+        admission="active",
         name="Parkplätze Düsseldorf",
         publisher="Landeshauptstadt Düsseldorf",
         licence="DL-DE-BY-2.0",
@@ -359,6 +374,7 @@ DATASETS = register(
     nrw_dataset(
         "de-wuppertal-garages",
         wuppertal.Municipality,
+        admission="active",
         name="Parkplätze Wuppertal",
         publisher="Stadt Wuppertal",
         licence="DL-DE-ZERO-2.0",
@@ -368,6 +384,7 @@ DATASETS = register(
     nrw_dataset(
         "de-dortmund-pr",
         dortmund_pr.ParkAndRide,
+        admission="active",
         name="Park+Ride Dortmund",
         publisher="Stadt Dortmund",
         licence="DL-DE-ZERO-2.0",
@@ -378,6 +395,7 @@ DATASETS = register(
     nrw_dataset(
         "de-bielefeld-garages",
         bielefeld.Municipality,
+        admission="active",
         name="Parkplätze Bielefeld",
         publisher="Stadt Bielefeld",
         licence="CC-BY-4.0",
@@ -388,6 +406,7 @@ DATASETS = register(
     nrw_dataset(
         "de-herne-garages",
         herne.Municipality,
+        admission="active",
         name="Parkplätze Herne",
         publisher="Stadt Herne",
         licence="DL-DE-ZERO-2.0",
