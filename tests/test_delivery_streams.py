@@ -13,12 +13,12 @@ from typer.testing import CliRunner
 
 from app import delivery
 from app.cli import app
-from app.datasets import DATASETS, register
+from app.datasets import DATASETS, Dataset, register
 from app.records import SourceError, capacity
 from app.scheduler import Shutdown, schedule, scheduled_commands
 
 # Observation delivery still requires explicit review.
-OBSERVATIONS = ("be-gent-parking", "de-hamburg-pr", "nl-amsterdam-garages")
+OBSERVATIONS = ("be-gent-parking", "nl-amsterdam-garages")
 COMMAND = str(Path(sys.executable).with_name("offstreet"))
 
 
@@ -41,11 +41,38 @@ class StreamTests(unittest.TestCase):
 
     def test_scheduled_commands(self) -> None:
         """Both Compose commands keep their arguments and per-source isolation."""
-        for kind, codes in (("catalog", DATASETS), ("observations", OBSERVATIONS)):
+        catalogs = [
+            code for code, dataset in DATASETS.items() if dataset.admission == "active"
+        ]
+        for kind, codes in (("catalog", catalogs), ("observations", OBSERVATIONS)):
             self.assertEqual(
                 scheduled_commands(kind),
                 {code: [COMMAND, "collect", code, "--kind", kind] for code in codes},
             )
+
+    def test_inactive_streams(self) -> None:
+        """Block manual delivery and retries before file, source or R2 access."""
+        gent = DATASETS["be-gent-parking"]
+        candidate = Dataset(
+            gent.code,
+            gent.selection,
+            gent.source,
+            gent.description,
+            observations_enabled=True,
+        )
+        self.assertEqual(candidate.admission, "candidate")
+        client = MagicMock()
+        with patch.dict(DATASETS, {candidate.code: candidate}):
+            for code in (candidate.code, "de-hamburg-pr"):
+                for kind in ("catalog", "observations"):
+                    self.assertNotIn(code, scheduled_commands(kind))
+                    result = CliRunner().invoke(app, ["collect", code, "--kind", kind])
+                    self.assertIn("disabled", result.output)
+                with self.assertRaisesRegex(SourceError, "disabled"):
+                    delivery.run_once(client, "test", MagicMock(), code)
+                with self.assertRaisesRegex(SourceError, "disabled"):
+                    delivery.deliver_observations(client, "test", code)
+        self.assertFalse(client.mock_calls)
 
     def test_observations_are_opt_in(self) -> None:
         """A local observation adapter cannot upload without explicit opt-in."""
@@ -78,7 +105,7 @@ class StreamTests(unittest.TestCase):
             client.assert_not_called()
 
     def test_scheduler_isolates_failed_delivery(self) -> None:
-        """Run real CLI parsing per child and continue after failed Hamburg delivery."""
+        """Run real CLI parsing per child and continue after failed Gent delivery."""
         stopped = Shutdown()
         results = []
         failure = SourceError("private source")
@@ -90,7 +117,8 @@ class StreamTests(unittest.TestCase):
             result = CliRunner().invoke(app, command[1:])
             if result.exit_code:
                 self.assertIn(
-                    "de-hamburg-pr observations failed (ClientResponseError, HTTP 503)",
+                    "be-gent-parking observations failed "
+                    "(ClientResponseError, HTTP 503",
                     result.output,
                 )
                 self.assertNotIn("private", result.output)
@@ -110,15 +138,15 @@ class StreamTests(unittest.TestCase):
             patch("app.delivery.boto3.client"),
             patch(
                 "app.delivery.deliver_observations",
-                side_effect=["gent-key", failure, "ams-key"],
+                side_effect=[failure, "ams-key"],
             ) as observe,
             patch("app.scheduler.run_command", side_effect=execute),
             patch.object(stopped, "wait", side_effect=stopped.stop),
             self.assertLogs("app.scheduler", level="ERROR") as logs,
         ):
             schedule(scheduled_commands("observations"), 120, 90, stopped)
-        self.assertEqual(results, [0, 1, 0])
-        self.assertIn("de-hamburg-pr", logs.output[0])
+        self.assertEqual(results, [1, 0])
+        self.assertIn("be-gent-parking", logs.output[0])
         self.assertEqual(
             [call.args[-1] for call in observe.call_args_list],
             list(OBSERVATIONS),

@@ -93,9 +93,11 @@ def test_area(code: str) -> None:
         assert dataset.source.selection.bounds == source.bounds
 
 
-@pytest.mark.parametrize("code", sorted(DATASETS))
+@pytest.mark.parametrize(
+    "code", sorted(c for c, d in DATASETS.items() if d.enabled_for("catalog"))
+)
 def test_catalog_delivery(offline_dataset: Dataset, tmp_path: Path) -> None:
-    """Deliver each registered catalog through the pending file to mock storage."""
+    """Deliver each active catalog through the pending file to mock storage."""
     client = MagicMock()
     code = offline_dataset.code
     key = run_once(client, "test", tmp_path, code)
@@ -164,7 +166,8 @@ def test_preserve_last_export(
 
 
 @pytest.mark.parametrize(
-    "code", [code for code, dataset in DATASETS.items() if dataset.observations_enabled]
+    "code",
+    [code for code, dataset in DATASETS.items() if dataset.enabled_for("observations")],
 )
 def test_invalid_observation_never_uploaded(offline_dataset: Dataset) -> None:
     """A broken adapter cannot upload an invalid general free count."""

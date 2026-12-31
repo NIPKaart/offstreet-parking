@@ -17,6 +17,8 @@ The selection includes car garages and P+R, with general short-stay counts only.
 
 ## Hamburg
 
+**Rejected for both streams** under [#800](https://github.com/NIPKaart/offstreet-parking/issues/800). Reassess only with evidence resolving the Langenhorn counts and showing reliable, fresh observations. The adapter and offline tests remain available.
+
 The [Hamburg P+R API](https://api.hamburg.de/datasets/v1/p_und_r) remains the registered source. Only on HTTP 503 does `hamburg` restart the same selection via the [municipal WFS](https://geodienste.hamburg.de/HH_WFS_P_und_R?SERVICE=WFS&REQUEST=GetCapabilities) (`de.hh.up:p_und_r`). Each call starts with the API. Credit Freie und Hansestadt Hamburg/BVM under [DL-DE-BY 2.0](https://suche.transparenz.hamburg.de/dataset/park-ride-anlagen-hamburg32). Keep `de-ags` / `02000000`, `DE-HH` and the complete P+R selection.
 
 On 2026-12-30 the WFS hits count and WGS84 GeoJSON download agreed on 37 facilities. The October catalog had 38, including a second Hochkamp point at 9.842514 E, 53.560717 N. Review its absence separately. Do not infer closure. Keep each complete WFS feature ID as supplied. IDs rotate, so core reconciles facility identity across revisions.

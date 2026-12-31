@@ -4,6 +4,7 @@ import asyncio
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -11,6 +12,7 @@ from hamburg import Collection as SourceCollection
 from hamburg.exceptions import UDPHamburgError
 
 from app.adapters.germany import hamburg
+from app.datasets import DATASETS
 from app.delivery import run_once
 from app.export import export_dataset
 from app.observations import collect_observations
@@ -139,7 +141,9 @@ class HamburgDeliveryTests(unittest.TestCase):
     """Keep retries and multi-source execution isolated by dataset."""
 
     def test_pending_catalog_is_retried_without_fetching_new_data(self) -> None:
-        """An uncertain upload preserves Hamburg's exact delivery identity."""
+        """If readmitted, an uncertain upload preserves the delivery identity."""
+        active = replace(DATASETS["de-hamburg-pr"], admission="active")
+        self.enterContext(patch.dict(DATASETS, {active.code: active}))
         result = SourceCollection([facility()], 1, 1, complete=True)
         client = MagicMock()
         client.put_object.side_effect = [OSError("interrupted"), None]

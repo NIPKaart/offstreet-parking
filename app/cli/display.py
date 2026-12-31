@@ -13,12 +13,15 @@ if TYPE_CHECKING:
 
 def summary(dataset: Dataset) -> dict[str, str]:
     """Describe support and delivery independently for both streams."""
-    observations = "enabled" if dataset.observations_enabled else "local-only"
+    catalog = "enabled" if dataset.enabled_for("catalog") else dataset.admission
+    observations = "enabled" if dataset.enabled_for("observations") else "local-only"
+    if dataset.admission != "active":
+        observations = dataset.admission
     return {
         "dataset": dataset.code,
         "municipality": dataset.description.municipality_name,
         "country": dataset.description.country,
-        "catalog": "enabled",
+        "catalog": catalog,
         "observations": observations
         if dataset.supports_observations
         else "unsupported",
@@ -27,7 +30,13 @@ def summary(dataset: Dataset) -> dict[str, str]:
 
 def state(value: str) -> Text:
     """Keep state labels readable even with colour disabled."""
-    styles = {"enabled": "green", "local-only": "yellow", "unsupported": "dim"}
+    styles = {
+        "enabled": "green",
+        "local-only": "yellow",
+        "unsupported": "dim",
+        "candidate": "yellow",
+        "rejected": "red",
+    }
     return Text(value, style=styles[value])
 
 

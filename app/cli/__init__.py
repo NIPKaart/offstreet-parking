@@ -64,6 +64,9 @@ def info(code: DatasetArg) -> None:
 def local(code: str, kind: str, snapshot: Path | None, output: Path | None) -> None:
     """Check local options and report failures without a traceback."""
     item = DATASETS[code]
+    if item.admission == "rejected":
+        msg = f"{code} is rejected"
+        raise typer.BadParameter(msg)
     if kind == "observations" and not item.supports_observations:
         msg = f"{item.code} does not support observations"
         raise typer.BadParameter(msg)

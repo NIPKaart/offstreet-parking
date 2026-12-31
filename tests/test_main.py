@@ -49,13 +49,23 @@ class CommandTests(unittest.TestCase):
         rows = json.loads(result.stdout)
         self.assertEqual(len(rows), len(DATASETS))
         states = {row["dataset"]: (row["catalog"], row["observations"]) for row in rows}
-        self.assertEqual({row["catalog"] for row in rows}, {"enabled"})
         self.assertEqual(states["de-dortmund-garages"], ("enabled", "unsupported"))
         self.assertEqual(states["de-wuppertal-garages"], ("enabled", "local-only"))
-        self.assertEqual(states["de-hamburg-pr"], ("enabled", "enabled"))
+        self.assertEqual(states["de-hamburg-pr"], ("rejected", "rejected"))
         self.assertEqual(
             json.loads(filtered.stdout), [r for r in rows if r["country"] == "DE"]
         )
+
+    def test_rejected_source(self) -> None:
+        """A rejected dataset must not fetch through local CLI commands."""
+        for command in ("validate", "export"):
+            args = [command, "de-hamburg-pr"]
+            if command == "export":
+                args.extend(["--output", "unused.json"])
+            with patch("app.cli.prepare") as prepare:
+                result = CliRunner().invoke(app, args)
+                self.assertIn("rejected", result.output)
+                prepare.assert_not_called()
 
     def test_info(self) -> None:
         """Read source terms and capabilities from the registration offline."""
